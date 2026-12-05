@@ -55,6 +55,7 @@ try:
         extract_file_blocks,
         strip_file_blocks,
         SYSTEM_BASE,
+        SYSTEM_TECNICO,
         AIClientError,
     )
 except ImportError:
@@ -69,6 +70,7 @@ except ImportError:
     extract_file_blocks = None
     strip_file_blocks = None
     SYSTEM_BASE = ""
+    SYSTEM_TECNICO = ""
     AIClientError = RuntimeError
 
 try:
@@ -706,6 +708,10 @@ class CookieIDEHandler(SimpleHTTPRequestHandler):
         api_key = data.get('api_key') or data.get('groq_api_key') or data.get('omniroute_api_key') or data.get('grok_api_key')
         files_in = data.get('files') or []
         save_files = bool(data.get('save_files', True))
+        modo_tecnico = str(data.get('mode') or '').strip().lower() == 'tecnico'
+        if modo_tecnico:
+            save_files = False
+            files_in = []
         # Chamadas vindas de OUTRO site nunca gravam arquivos no disco do servidor
         _origin = (self.headers.get('Origin') or '').strip()
         if _origin and urlparse(_origin).netloc != (self.headers.get('Host') or ''):
@@ -845,10 +851,11 @@ class CookieIDEHandler(SimpleHTTPRequestHandler):
         # Mensagens
         messages = build_messages(
             user_content,
+            system_override=(SYSTEM_TECNICO if modo_tecnico else ''),
             memory_block=mem_block,
             history=history,
             file_parts=file_parts if file_parts else None,
-            system_extra=(
+            system_extra=('' if modo_tecnico else
                 'O app cria imagens pelo botão "Criar imagem" (você só escreve texto, sem inventar links de imagem). Você cria códigos, planilhas (CSV/JSON), scripts e arquivos de texto. '
                 'Quando criar arquivos use o formato <<<FILE path="...>>> ... <<<END_FILE>>>. '
                 'OBRIGATÓRIO: use a MEMÓRIA DE LONGO PRAZO do system para personalizar a resposta '
@@ -859,7 +866,7 @@ class CookieIDEHandler(SimpleHTTPRequestHandler):
         council_members = []
         state_out = {}
         # pipeline = opção 1: DeepSeek Local → OmniRoute (valida) → Groq (central)
-        use_pipeline = provider in ('pipeline', 'auto', 'council', 'ensemble', 'conselho', '')
+        use_pipeline = provider in ('pipeline', 'auto', 'council', 'ensemble', 'conselho', '') and not modo_tecnico
 
         try:
             if file_parts and vision_chat is not None:
@@ -906,7 +913,10 @@ class CookieIDEHandler(SimpleHTTPRequestHandler):
                 )
         except AIClientError as e:
             # fallbacks legados
-            if CookieAIGenerator and os.getenv('ENABLE_LOCAL_AI', '').lower() in ('1', 'true', 'yes'):
+            if modo_tecnico:
+                self.send_json({'success': False, 'error': str(e)})
+                return
+            elif CookieAIGenerator and os.getenv('ENABLE_LOCAL_AI', '').lower() in ('1', 'true', 'yes'):
                 try:
                     gen = CookieAIGenerator()
                     texto = gen.responder(message)

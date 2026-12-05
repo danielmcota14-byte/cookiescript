@@ -52,7 +52,7 @@ function TechnicianPage() {
     const next = [...messages, { role: "user" as const, content: message }];
     setMessages(next); setInput(""); setBusy(true); setError("");
     try {
-      const response = await fetch("/jertruge/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, provider: "auto", session_id: sessionId.current, user_id: sessionId.current, history: messages.slice(-20), save_files: false }) });
+      const response = await fetch("/jertruge/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, provider: "auto", mode: "tecnico", session_id: sessionId.current, user_id: sessionId.current, history: messages.slice(-20), save_files: false }) });
       const data = await response.json();
       if (!response.ok || data.success === false) throw new Error(data.error || `Erro HTTP ${response.status}`);
       const answer = data.resposta || data.response || data.text || data.message || "O serviço de IA não retornou uma resposta.";
