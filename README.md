@@ -1,192 +1,53 @@
-## CommitAds
+# Bot 24/7 — o `octocookie.html` rodando sozinho no servidor
 
-[![Sponsored Ad by CommitAds](https://ads.softbridgelabs.in/api/serve/hwxMD9WGYcYKOPZKaNUhxCgjdkk1/rBwh2SDRl3KZX9ao4HeK)](https://ads.softbridgelabs.in/api/serve/hwxMD9WGYcYKOPZKaNUhxCgjdkk1/rBwh2SDRl3KZX9ao4HeK/check)
+O servidor abre **o próprio `octocookie.html`** num Chromium sem tela e o deixa operando **on-chain** (Uniswap V3, Ethereum)
+com uma carteira dedicada, mesmo com o site fechado. A lógica de trading é a do HTML; nada foi reescrito.
 
-# CookieScript IDE
+## Como a chave circula (Diffie-Hellman + AES-256)
+1. **Pareamento:** seu navegador pede ao servidor uma chave pública ECDH de uso único e faz Diffie-Hellman (P-256 → HKDF-SHA256 → AES-256-GCM).
+   Por esse canal vai a chave da carteira. O servidor decifra, gera uma chave **AES-256 aleatória (K)**, cifra a carteira com ela e
+   **devolve K a você** pelo mesmo canal. O servidor não guarda K.
+2. **K fica com você:** o site guarda K neste navegador e oferece "EXPORTAR K" (arquivo). Sem K o servidor não abre a carteira.
+3. **Ligar:** o site envia K ao servidor (de novo por Diffie-Hellman). O servidor abre a carteira **só na memória**, e a página do bot assina as ordens.
+4. **Se o servidor reiniciar,** o bot fica **trancado** até receber K de novo. O site reenvia sozinho quando está aberto (vigia a cada 5 min).
+   Para reiniciar sem ninguém, marque "Reiniciar sozinho": aí o servidor guarda K cifrada com `SERVER_MASTER_KEY` (menos seguro).
 
-Uma IDE web completa para a linguagem **CookieScript**, com suporte a Python, JavaScript e Lua, e IA local via **Claude Code** (ou Ollama).
+Só a chave privada da conta escolhida viaja (o site deriva da seed no seu navegador); a seed inteira não sobe.
 
-## Como Rodar
+## Deploy no Render
+1. Copie `bot-server/render.yaml` para a raiz do repositório (já copiado) e crie um **Blueprint** no Render. O build usa Docker (Chromium).
+2. Preencha no painel: `OWNER_TOKEN` (mín. 24 caracteres), `RPC_URL_ETHEREUM` (seu RPC https), e opcional `SERVER_MASTER_KEY` (`openssl rand -base64 32`).
+3. Plano: o `render.yaml` usa **standard** (2 GB). O Chromium + a página costumam estourar 512 MB; o plano free ainda dorme após 15 min.
+   Mantenha o disco `/data` (guarda o cofre cifrado; sem ele o cofre some a cada deploy). Uma VPS Linux com Docker também serve.
+4. No site: **Bot Trading → card "Bot 24/7 no servidor"** → URL do serviço + `OWNER_TOKEN` + seed/chave da carteira DEDICADA → **ATIVAR 24/7**.
 
-```bash
-pip install requests
-python cookie_ide_app.py
-```
+## Segurança
+- Rotas `/247/*` exigem `Authorization: Bearer OWNER_TOKEN` e têm limite de tentativas. `/status` público só mostra preço/estado, nunca endereço, saldo ou logs.
+- A página no servidor só carrega o app local, `ethers` e `chart.js` servidos do próprio servidor (não da CDN), Binance, seu RPC e Firebase. O resto é bloqueado.
+- Enquanto o bot roda, quem invadir o servidor consegue gastar o saldo da carteira do bot. Use uma carteira só para isso, com pouco dinheiro.
+- A taxa de serviço (2% do lucro) só é enviada se você marcar a autorização no card.
 
-Acesse: http://localhost:8080
+## Testes (sem rede, sem blockchain, sem Chromium)
+`npm install && npm test` — API + criptografia (usa o mesmo código do navegador), o `octocookie.html` real em jsdom e o runner com Chromium simulado.
 
-## Configurar IA Local — Claude Code (recomendado)
+## Aba Adm (`/adm.html`, item "Adm" no menu)
+Painel do dono, com **login do Firebase** (a mesma conta do site, projeto `octo-10d4f`): define a **carteira que recebe os 2%** e mostra a **receita do Adsterra**.
+1. **Login único: `danimcota@gmail.com`** (já é o padrão; só vale com e-mail verificado, então entre com o **Google**). Para trocar, defina `ADMIN_EMAILS`. No Render, defina também `FIREBASE_PROJECT_ID=octo-10d4f` e `ADSTERRA_TOKEN`. Opcional: `ADMIN_UIDS` (UID Firebase; a tela "Sem permissão" mostra o UID de quem tentou entrar).
+2. Abra `https://SEU-SITE/adm.html` (ou clique em **Adm** no menu), entre com e-mail/senha ou Google, conecte a MetaMask e clique em **Definir como destino dos 2%** (você assina uma mensagem; não gasta gás).
+3. Quem decide se você é admin é o **servidor**: ele valida a assinatura do ID token do Firebase e a lista de admins. Esconder a tela no navegador não protegeria nada. `ADMIN_TOKEN` (opcional) continua aceito como alternativa; nunca use o `OWNER_TOKEN`, que o site publica em `bot-config.js`.
+4. O site lê o destino em `GET /fee-recipient` ao abrir; os bots 24/7 recebem o novo destino em até 30 s. Se o servidor estiver fora do ar, vale o endereço padrão do código.
 
-A IA usa o **Claude Code CLI** já instalado/autenticado no seu computador — roda local, sem precisar configurar nenhuma chave de API no app.
+## Anúncios
+Dois banners 468x60 (Adsterra) **por página, dentro do conteúdo** (nunca no cabeçalho nem no rodapé), cada um numa moldura discreta com o rótulo "Publicidade".
+- **Site React:** componente `<AdSlot slot={1|2} />` (`src/components/ad-slot.tsx`), colocado entre blocos de cada página. Chave padrão embutida; `VITE_AD_KEY_1` / `VITE_AD_KEY_2` sobrescrevem cada espaço; `VITE_ADS_DISABLED=1` desliga tudo; `VITE_ADS_ORIGIN=https://ads.seudominio.com` serve o `/ad.html` de outro domínio (isolamento real, com sandbox + `allow-same-origin`); `VITE_ADS_SANDBOX=1` força o sandbox estrito (o Adsterra não renderiza nele).
+- **Páginas estáticas** (`public/octocookie-app/`: index, octocookie, cryptex, dashboard_analisador): espaços `<div class="octo-ad-slot" data-slot="1|2"></div>` no HTML, preenchidos por `ads.js`. Opções antes do script: `window.OCTO_ADS = { keys: [..], origin: 'https://ads.seudominio.com', sandbox: false, disabled: false }`. O Cryptex tem 2 espaços por aba interna. Login, frase secreta e importar carteira ficam sem anúncio de propósito.
+- **Carteira e Bot Trading** (`/` e `/octo-app`) são iframes dessas páginas estáticas, que já trazem os seus 2 espaços; a moldura React não adiciona outros.
+- O banner roda em iframe comum (`/ad.html?k=CHAVE`, **sem sandbox**: sandbox sem `allow-same-origin` deixa a origem "null" e o Adsterra fica em branco) e só é criado quando o espaço aparece na tela. Nunca roda no executor do servidor (`?headless=1`).
+- Se o Adsterra preencher só um banner por chave, crie outra zona 468x60 e use a segunda chave.
 
-### Windows
-```
-Execute: instalar_claude_code.bat
-```
 
-### Linux / Mac
-```bash
-chmod +x instalar_claude_code.sh
-./instalar_claude_code.sh
-```
+## Inicialização integrada da Jertruge
 
-### Manual
-```bash
-# 1. Instalar Node.js (https://nodejs.org/) se ainda não tiver
+O comando `node start.mjs` inicia agora o site, o bot 24/7 e o servidor Python da pasta `jetruge assistente`. A API da Jertruge fica disponível internamente na porta 3102 e é publicada pelo proxy em `/jertruge` (por exemplo, `POST /jertruge/api/chat`).
 
-# 2. Instalar o CLI do Claude Code
-npm install -g @anthropic-ai/claude-code
-
-# 3. Autenticar uma única vez (abre o navegador / pede login)
-claude
-
-# 4. Rodar a IDE
-python cookie_ide_app.py
-```
-
-Abra `index1.html` → selecione **"🤖 Claude Code Local (CLI)"** → pronto!
-
-> O backend chama `claude --print --output-format json "..."` (modo headless do
-> Claude Code) via subprocess. Nenhum prompt passa pelos servidores da Jertruge —
-> a chamada é local, direto para o binário `claude` já configurado na máquina.
-
-## Configurar IA Local — Ollama (alternativa, sem login)
-
-Se preferir um modelo totalmente offline (sem login, sem assinatura Claude), pode
-usar **Ollama** em vez do Claude Code.
-
-## CommitAds
-
-[![Sponsored Ad by CommitAds](https://ads.softbridgelabs.in/api/serve/hwxMD9WGYcYKOPZKaNUhxCgjdkk1/rBwh2SDRl3KZX9ao4HeK)](https://ads.softbridgelabs.in/api/serve/hwxMD9WGYcYKOPZKaNUhxCgjdkk1/rBwh2SDRl3KZX9ao4HeK/check)
-
-### Windows
-```
-Execute: instalar_ollama.bat
-```
-
-### Linux / Mac
-```bash
-chmod +x instalar_ollama.sh
-./instalar_ollama.sh
-```
-
-### Manual
-```bash
-# 1. Instalar Ollama
-# Windows: baixe em https://ollama.com/download
-# Linux/Mac:
-curl -fsSL https://ollama.com/install.sh | sh
-
-# 2. Baixar modelo leve (recomendado para 4GB RAM)
-ollama pull phi3
-
-# 3. Rodar IDE
-python cookie_ide_app.py
-```
-
-Abra `index1.html` → selecione **"🧠 DeepSeek Local (sem API)"** (ou veja o status
-do Ollama no endpoint `/api/ollama_status`) → pronto!
-
-## Modelos recomendados por RAM (Ollama)
-
-| RAM   | Modelo recomendado       | Comando               |
-|-------|--------------------------|-----------------------|
-| 4GB   | phi3 (2.3GB)             | `ollama pull phi3`    |
-| 8GB   | llama3.2 (2GB)           | `ollama pull llama3.2`|
-| 16GB+ | llama3.1:8b (4.7GB)      | `ollama pull llama3.1`|
-
-## Estrutura
-
-```
-cookiescript/
-├── cookie_ide_app.py      # Servidor backend
-├── claude_code_ai.py      # Integração com o Claude Code CLI local
-├── cookie_ai.py           # DeepSeek local / templates (fallback)
-├── cookiescript_vm.py     # Máquina virtual CookieScript
-├── index.html             # IDE principal
-├── index1.html            # Jertruge (chat com IA)
-├── index2.html             # Wiki / Documentação
-├── instalar_claude_code.bat/.sh  # Scripts de instalação do Claude Code
-└── instalar_ollama.bat/.sh       # Scripts de instalação do Ollama
-```
-
-## Variáveis de Ambiente
-
-| Variável               | Descrição                                  | Padrão                  |
-|------------------------|---------------------------------------------|-------------------------|
-| `PORT`                 | Porta do servidor                          | `8080`                  |
-| `CLAUDE_CODE_BIN`      | Caminho/nome do binário do Claude Code     | `claude`                |
-| `CLAUDE_CODE_MODEL`    | Modelo a usar no Claude Code (opcional)    | padrão do CLI           |
-| `CLAUDE_CODE_TIMEOUT`  | Timeout por chamada (segundos)             | `120`                   |
-| `CLAUDE_CODE_BARE`     | Usa `--bare` (requer `ANTHROPIC_API_KEY`)  | `0`                     |
-| `DISABLE_CLAUDE_CODE`  | Desativa o backend Claude Code             | `0`                     |
-| `OLLAMA_URL`           | URL do Ollama                              | `http://localhost:11434`|
-| `OLLAMA_MODEL`         | Modelo padrão do Ollama                    | `phi3`                  |
-| `GROQ_API_KEY`         | Chave da Groq para a Cookie Potencializada | —                       |
-
-## ⚠️ Aviso de segurança
-
-Durante a adaptação deste repositório, foi encontrada uma **chave de API da Groq
-exposta diretamente no código-fonte** (em `cookie_ide_app.py` e `index1.html`).
-Essa chave foi removida deste código atualizado, mas como ela já foi enviada a um
-repositório Git (possivelmente público), **revogue/recrie essa chave em
-https://console.groq.com/keys antes de publicar ou continuar usando o projeto**.
-A partir de agora, configure sua chave via variável de ambiente `GROQ_API_KEY`
-ou no campo de API Key da própria interface — nunca direto no código.
-
-## CommitAds
-
-[![Sponsored Ad by CommitAds](https://ads.softbridgelabs.in/api/serve/hwxMD9WGYcYKOPZKaNUhxCgjdkk1/rBwh2SDRl3KZX9ao4HeK)](https://ads.softbridgelabs.in/api/serve/hwxMD9WGYcYKOPZKaNUhxCgjdkk1/rBwh2SDRl3KZX9ao4HeK/check)
-
-## Jertruge 2.0 — OmniRoute + Grok + Memória + Arquivos
-
-### Variáveis de ambiente (Render / Fly)
-
-| Variável | Descrição | Exemplo |
-|----------|-----------|---------|
-| `OMNIROUTE_URL` | Endpoint OmniRoute | `http://54.227.158.25:20128/v1` |
-| `OMNIROUTE_API_KEY` | Chave OmniRoute | (dashboard OmniRoute) |
-| `OMNIROUTE_MODEL` | Modelo padrão | `auto` |
-| `GROK_API_KEY` | Chave xAI / Grok | `xai-...` |
-| `GROK_URL` | Base Grok | `https://api.x.ai/v1` |
-| `GROK_MODEL` | Modelo Grok | `grok-2-latest` |
-| `GROQ_API_KEY` | Chave Groq (fallback) | `gsk_...` |
-| `COOKIE_DATA_DIR` | Pasta da memória SQLite | `data` |
-
-Ordem no modo **Auto**: OmniRoute → Grok → Groq.
-
-### Funcionalidades
-
-1. **Provedores**: OmniRoute, Grok (xAI), Groq, Claude Code local, DeepSeek local, Gemini.
-2. **Criar arquivos**: a IA responde com blocos `<<<FILE path="...">>>...</<<<END_FILE>>>`; o servidor pode gravá-los automaticamente (códigos, CSV, scripts, etc.).
-3. **Analisar arquivos**: envie fotos, PDF, planilhas, código, qualquer tipo — texto é extraído; imagens vão para modelos de visão quando suportados.
-4. **Sem geração de imagens**: system prompt proíbe criar imagens.
-5. **Memória obrigatória**:
-   - Histórico de conversa por `session_id` (SQLite).
-   - Memória de longo prazo / aprendizagem (fatos e preferências). Frases como "lembre que…", "prefiro…", "meu nome é…" são gravadas automaticamente.
-6. Endpoints novos: `/api/chat`, `/api/upload_analyze`, `/api/memory/*`, `/api/sessions`, `/api/providers`, `/api/save_ai_files`.
-
-### Deploy no Render
-
-1. Defina no Environment:
-   - `OMNIROUTE_URL=http://54.227.158.25:20128/v1`
-   - `OMNIROUTE_API_KEY=sua_chave`
-   - `GROK_API_KEY=sua_chave` (opcional)
-   - `GROQ_API_KEY=sua_chave` (opcional)
-2. Build: Dockerfile (já inclui `requests` e pastas `data/` / `uploads/`).
-3. Disco persistente (recomendado): monte um volume em `/app/data` para a memória sobreviver a deploys.
-
-## CommitAds
-
-[![Sponsored Ad by CommitAds](https://ads.softbridgelabs.in/api/serve/hwxMD9WGYcYKOPZKaNUhxCgjdkk1/rBwh2SDRl3KZX9ao4HeK)](https://ads.softbridgelabs.in/api/serve/hwxMD9WGYcYKOPZKaNUhxCgjdkk1/rBwh2SDRl3KZX9ao4HeK/check)
-
-## Conselho de IAs (modo padrão Auto)
-
-No modo **Auto / Conselho**, várias IAs respondem à mesma pergunta e o **Grok** atua como coordenador central:
-
-1. **OmniRoute** e **Groq** geram respostas independentes (membros do conselho).
-2. **Grok** recebe todas as respostas, compara, corrige e funde numa resposta final potencializada.
-3. A resposta final mantém as regras: sem imagens, com blocos `<<<FILE>>>` quando criar arquivos, e memória de longo prazo.
-
-Providers isolados (`omniroute`, `grok`, `groq`) continuam disponíveis se quiser uma IA só.
-Envie `"council": true` no body de `/api/chat` para forçar o conselho mesmo com provider isolado.
+Antes do primeiro uso, instale as dependências Python: `python -m pip install -r "jetruge assistente/requirements.txt"`. Configure as credenciais dos provedores por variáveis de ambiente do sistema/host (use `.env.example` como referência). Por segurança, o `.env` local não é incluído no pacote distribuível. O endpoint `/healthz` informa o estado dos três serviços.
