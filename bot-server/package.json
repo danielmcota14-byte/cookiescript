@@ -1,0 +1,23 @@
+{
+  "name": "octocookie-bot-24x7",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/server.test.mjs && node test/page.test.mjs && node test/runner.test.mjs && node test/ads.test.cjs && node test/token.test.mjs && node test/adm.test.mjs"
+  },
+  "dependencies": {
+    "chart.js": "4.4.0",
+    "cors": "^2.8.5",
+    "ethers": "6.9.1",
+    "express": "^4.21.2",
+    "playwright": "1.49.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

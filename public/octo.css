@@ -1,0 +1,44 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap");
+/* OCTO · sistema visual único Robin Hood
+   Claro = sálvia · Escuro = musgo noturno. Todas as páginas leem os tokens daqui.
+   O tema é aplicado por /octo.js em <html data-theme>. */
+:root{
+  --octo-sans:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --octo-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --octo-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --rh-bg:#ffffff;--rh-surface:#ffffff;--rh-surface-2:#f7f6f4;--rh-surface-3:#fff0e9;--rh-ink:#151515;--rh-ink-2:#292522;--rh-muted:#77716c;--rh-faint:#99918b;
+--rh-line:#eee9e5;--rh-line-2:#ded7d1;--rh-brand:#ff5b1a;--rh-brand-soft:rgba(255,91,26,.12);--rh-accent:#ff5b1a;--rh-on-accent:#ffffff;--rh-accent-soft:#fff0e9;
+--rh-solid:#151515;--rh-ok:#1f7a4d;--rh-warn:#8a5a00;--rh-err:#b42318;--rh-info:#1d5fa8;--rh-overlay:rgba(22,40,31,.5);--rh-shadow:0 12px 30px -20px rgba(0,0,0,.24);--rh-r:16px;--rh-r-lg:22px;--rh-tap:44px;--rh-ease:cubic-bezier(.2,.8,.2,1);
+--rh-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--rh-sans:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;--rh-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --o-bg:var(--rh-bg);--o-bg2:var(--rh-surface-2);--o-surface:var(--rh-surface);--o-surface2:#f1f5ef;
+  --o-ink:var(--rh-ink);--o-mut:var(--rh-muted);--o-faint:var(--rh-faint);
+  --o-line:var(--rh-line);--o-line2:var(--rh-line-2);
+  --o-cyan:var(--rh-brand);--o-cyan-soft:var(--rh-brand-soft);
+  --o-gold:var(--rh-accent);--o-gold-soft:rgba(154,82,6,.13);
+  --o-ok:var(--rh-ok);--o-bad:var(--rh-err);--o-warn:var(--rh-warn);--o-info:var(--rh-info);
+  --o-on-accent:var(--rh-on-accent);--o-overlay:rgba(22,40,31,.05);--o-overlay2:rgba(22,40,31,.09);--o-overlay3:rgba(22,40,31,.14);
+  --o-shadow:var(--rh-shadow);--o-radius:14px;
+  color-scheme:light}
+:root[data-theme="dark"]{
+  --rh-bg:#0e1a15;--rh-surface:#15251e;--rh-surface-2:#1c3027;--rh-surface-3:#24392f;--rh-ink:#e9f1ea;--rh-ink-2:#d4e2d7;--rh-muted:#a9bbb0;--rh-faint:#8aa095;
+--rh-line:#2b4036;--rh-line-2:#3d5a4b;--rh-brand:#ff7843;--rh-brand-soft:rgba(255,120,67,.16);--rh-accent:#ff7843;--rh-on-accent:#1b2f26;--rh-accent-soft:#3a2c14;
+--rh-solid:#24392f;--rh-ok:#4ade80;--rh-warn:#fbbf24;--rh-err:#f87171;--rh-info:#7cb6f0;--rh-overlay:rgba(0,0,0,.6);--rh-shadow:0 14px 34px -18px rgba(0,0,0,.8);
+  --o-surface2:#1a2d24;--o-gold-soft:rgba(240,178,74,.15);
+  --o-overlay:rgba(255,255,255,.04);--o-overlay2:rgba(255,255,255,.08);--o-overlay3:rgba(255,255,255,.13);
+  color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){
+  --rh-bg:#0e1a15;--rh-surface:#15251e;--rh-surface-2:#1c3027;--rh-surface-3:#24392f;--rh-ink:#e9f1ea;--rh-ink-2:#d4e2d7;--rh-muted:#a9bbb0;--rh-faint:#8aa095;
+--rh-line:#2b4036;--rh-line-2:#3d5a4b;--rh-brand:#ff7843;--rh-brand-soft:rgba(255,120,67,.16);--rh-accent:#ff7843;--rh-on-accent:#1b2f26;--rh-accent-soft:#3a2c14;
+--rh-solid:#24392f;--rh-ok:#4ade80;--rh-warn:#fbbf24;--rh-err:#f87171;--rh-info:#7cb6f0;--rh-overlay:rgba(0,0,0,.6);--rh-shadow:0 14px 34px -18px rgba(0,0,0,.8);
+  --o-surface2:#1a2d24;--o-gold-soft:rgba(240,178,74,.15);
+  --o-overlay:rgba(255,255,255,.04);--o-overlay2:rgba(255,255,255,.08);--o-overlay3:rgba(255,255,255,.13);color-scheme:dark}}
+
+/* selo: o anel do arqueiro (centro âmbar, aro verde) */
+.o-holo{background:conic-gradient(from var(--holo-a,200deg) at var(--holo-x,50%) var(--holo-y,50%),var(--rh-brand),var(--rh-accent),var(--rh-brand))}
+.o-grad-text{background:linear-gradient(100deg,var(--o-cyan),var(--o-gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* base compartilhada */
+:focus-visible{outline:3px solid var(--rh-accent);outline-offset:2px}
+::selection{background:var(--rh-brand-soft)}
+@media(pointer:coarse){button,.btn,[role=button]{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

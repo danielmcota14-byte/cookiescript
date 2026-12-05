@@ -1,0 +1,2950 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light" data-octo="bot">
+<head>
+<link rel="stylesheet" href="/octo.css"><link rel="stylesheet" href="/octo-legacy.css"><script src="/octo.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>OCTOCOOKIE | Trader de Ações</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.9.1/dist/ethers.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}:root{--bg:var(--rh-solid);--bg2:rgba(255,255,255,0.04);--bg3:rgba(255,255,255,0.08);--bg4:rgba(255,255,255,0.13);--border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.2);--text:#ffffff;--text2:rgba(240,240,240,0.6);--text3:rgba(240,240,240,0.3);--green:var(--rh-ok);--red:var(--rh-err);--yellow:var(--rh-warn);--blue:var(--rh-info);--radius:18px;--radius2:12px;--radius3:8px;--font-mono:'Space Mono',monospace;--font-head:'Syne',sans-serif}html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);font-family:var(--rh-mono);font-size:14px;line-height:1.5;min-height:100vh;overflow-x:hidden}body::before{content:'';position:fixed;inset:0;background:rgba(255,255,255,0.03),radial-gradient(ellipse 40% 60% at 80% 70%,rgba(255,255,255,0.02) 0%,transparent 70%);pointer-events:none;z-index:0}.cursor-glow{position:fixed;width:480px;height:480px;border-radius:50%;background:rgba(255,255,255,0.07);pointer-events:none;z-index:1;transform:translate(-50%,-50%);transition:left 0.06s linear,top 0.06s linear;mix-blend-mode:screen}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}.logo{display:flex;align-items:center;gap:10px}.logo-icon{width:44px;height:44px;image-rendering:pixelated;border-radius:var(--rh-r-lg);display:flex;align-items:center;justify-content:center;overflow:visible;flex-shrink:0}.logo-name{font-family:var(--font-head);font-size:18px;font-weight:800;letter-spacing:0.1em;color:var(--text);text-transform:uppercase}.api-dot{width:8px;height:8px;border-radius:50%;background:var(--text3);display:inline-block;flex-shrink:0}.api-dot.online,.api-dot.api-online{background:var(--green);box-shadow:var(--rh-shadow);animation:pulse 1.5s infinite}.api-dot.offline,.api-dot.api-offline{background:var(--red)}.api-dot.paused,.api-dot.api-paused{background:var(--yellow)}body{overflow-y:auto;height:auto}.app-wrapper{position:relative;z-index:2;width:100%;min-height:100vh;padding:16px;display:flex;flex-direction:column;align-items:center}.oc-top-bar{width:100%;max-width:960px;display:flex;align-items:center;justify-content:space-between;padding:12px 0;margin-bottom:20px;border-bottom:1px solid var(--border)}.app-title{font-family:var(--font-head);font-size:22px;font-weight:800;letter-spacing:0.06em;color:var(--text)}.oc-content{width:100%;max-width:960px}.card{background:rgba(255,255,255,0.055);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--rh-shadow);transition:border-color 0.25s}.card:hover{border-color:rgba(255,255,255,0.15)}.card-header{font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:0.08em;color:var(--text2);margin-bottom:14px;text-transform:uppercase;display:flex;align-items:center;gap:8px}.grid-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.grid-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}.grid-4col{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+@media(max-width:700px){.grid-2col,.grid-3col,.grid-4col{grid-template-columns:1fr}}.flex-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}label{display:block;font-size:10px;font-weight:700;letter-spacing:0.1em;color:var(--text3);margin-bottom:5px;text-transform:uppercase}input[type="text"],input[type="password"],input[type="number"],select,textarea{width:100%;padding:10px 13px;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:var(--radius2);color:var(--text);font-family:var(--rh-mono);font-size:13px;outline:none;transition:border-color 0.2s,background 0.2s;margin-bottom:8px;appearance:none}input:focus,select:focus{border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.09)}input::placeholder{color:var(--text3)}input[type="range"]{width:100%;background:transparent;border:none;padding:4px 0;accent-color:var(--text)}button{padding:10px 18px;background:rgba(255,255,255,0.1);border:1px solid var(--border2);border-radius:var(--radius2);color:var(--text);font-family:var(--rh-mono);font-size:12px;font-weight:700;letter-spacing:0.06em;cursor:pointer;transition:all 0.2s}button:hover{background:rgba(255,255,255,0.18);transform:translateY(-1px)}button:active{transform:translateY(0)}button.primary{background:var(--text);color:var(--rh-ink);border-color:var(--text)}button.primary:hover{opacity:0.88}button.success{background:var(--rh-brand-soft);color:var(--green);border-color:var(--rh-line-2)}button.success:hover{background:var(--rh-brand-soft)}button.warning{background:var(--rh-brand-soft);color:var(--yellow);border-color:var(--rh-line-2)}button.warning:hover{background:var(--rh-brand-soft)}button.danger{background:var(--rh-brand-soft);color:var(--red);border-color:var(--rh-line-2)}button.danger:hover{background:var(--rh-brand-soft)}button.info{background:var(--rh-brand-soft);color:var(--blue);border-color:var(--rh-line-2)}button.info:hover{background:var(--rh-brand-soft)}.positive{color:var(--green);font-weight:700}.negative{color:var(--red);font-weight:700}table{width:100%;border-collapse:collapse;font-size:12px}th{font-size:10px;font-weight:700;letter-spacing:0.1em;color:var(--text3);text-transform:uppercase;padding:8px 6px;border-bottom:1px solid var(--border);text-align:left}td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text2)}tr:hover td{background:var(--bg3)}.log-box{background:rgba(14,26,21,0.40);border:1px solid var(--border);border-radius:var(--radius2);padding:12px;max-height:220px;overflow-y:auto;font-family:var(--rh-mono);font-size:11px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.1) transparent}.log-entry{padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);line-height:1.4}.log-time{color:var(--text3);margin-right:6px}.log-success{color:var(--green)}.log-error{color:var(--red)}.log-warn{color:var(--yellow)}.log-info{color:var(--text2)}.log-swap{color:#9fe0bd}.conn-status-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--rh-brand-soft);border:1px solid var(--rh-line-2);border-radius:var(--radius2);margin-bottom:14px;font-size:11px;color:var(--red);transition:all 0.3s}.conn-status-bar.connected{background:var(--rh-brand-soft);border-color:var(--rh-line-2);color:var(--green)}.conn-status-bar.connecting{background:var(--rh-brand-soft);border-color:var(--rh-line-2);color:var(--yellow)}.conn-spinner{width:12px;height:12px;border:2px solid var(--rh-line-2);border-top-color:var(--yellow);border-radius:50%;animation:spin 0.8s linear infinite;display:none}.conn-status-bar.connecting .conn-spinner{display:inline-block}.risk-alert{display:none;background:var(--rh-brand-soft);border:1px solid var(--rh-line-2);border-radius:var(--radius2);padding:12px 16px;font-size:12px;color:var(--red);margin-bottom:14px;animation:pulse 0.5s infinite}.risk-alert.show{display:flex;align-items:center;gap:8px}.simulation-panel{display:none;background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:var(--radius2);padding:16px;margin-bottom:14px}.simulation-panel.simulation-active{display:block;animation:fadeIn 0.2s ease}.simulation-timer{font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--blue);margin-bottom:8px}.simulation-result{margin-top:10px;font-size:12px}.simulation-good{color:var(--green);font-weight:700;display:block}.simulation-bad{color:var(--red);font-weight:700;display:block}.status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.08em;padding:4px 10px;border-radius:20px;background:var(--bg3)}.status.online{color:var(--green)}.status.offline{color:var(--red)}.status.paused{color:var(--yellow)}.api-status{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}.api-badge{display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;font-size:11px;color:var(--text2)}.dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}.dash-card{background:rgba(255,255,255,0.055);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:var(--radius2);padding:14px;transition:border-color 0.25s}.dash-card:hover{border-color:rgba(255,255,255,0.15)}.dash-card-title{font-size:10px;font-weight:700;letter-spacing:0.1em;color:var(--text3);text-transform:uppercase;margin-bottom:6px}.dash-card-value{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--text)}.swap-panel{background:var(--rh-brand-soft);border:1px solid var(--rh-line-2);border-radius:var(--radius2);padding:16px;margin-bottom:14px}.swap-arrow{text-align:center;font-size:20px;margin:4px 0;color:var(--text3)}.pending-swap{background:var(--rh-brand-soft);border:1px solid var(--rh-line-2);border-radius:var(--radius2);padding:10px 14px;font-size:12px;color:var(--yellow);margin-top:8px;display:none}.pending-swap.show{display:flex;align-items:center;gap:8px}.popup-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(14,26,21,0.70);backdrop-filter:blur(8px);z-index:1200}.popup-overlay[style*="display:flex"]{display:flex}.popup-container{background:var(--rh-solid);color:var(--text);border-radius:var(--radius);padding:24px;box-shadow:var(--rh-shadow);width:100%;max-width:820px;border:1px solid var(--border2)}.popup-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}.popup-header h2{margin:0;font-family:var(--font-head);font-size:16px;font-weight:800;color:var(--text)}.close-btn{background:transparent;border:1px solid var(--border);font-size:20px;line-height:1;cursor:pointer;color:var(--text2);border-radius:var(--rh-r);width:32px;height:32px;display:flex;align-items:center;justify-content:center;transition:all 0.2s}.close-btn:hover{background:var(--bg3);color:var(--text)}.popup-content{max-height:65vh;overflow:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.1) transparent}.popup-content p,.popup-content li{color:var(--text2);font-size:13px;line-height:1.7;margin-bottom:8px}.popup-content h2,.popup-content h3{font-family:var(--font-head);color:var(--text);margin-bottom:8px;margin-top:14px}.popup-footer{display:flex;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--border);gap:10px}
+@media(max-width:600px){.app-wrapper{padding:10px}.oc-top-bar{flex-wrap:wrap;gap:8px}.card{padding:14px}table{font-size:11px}th,td{padding:6px 4px}.log-box{max-height:140px;font-size:10px}.dashboard{grid-template-columns:1fr 1fr}}.lim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}.lim-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius3);padding:8px 10px}.lim-box span{display:block;font-size:10px;color:var(--text3)}.lim-box b{font-size:13px}.hg-head{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;padding:22px 24px;border-color:var(--rh-line-2)}.hg-title{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text2)}.hg-title small{color:var(--yellow);text-transform:none;letter-spacing:0}.hg-big{font-size:52px;font-weight:800;line-height:1.1;margin:4px 0 8px}.hg-left input[type=range]{width:100%;height:34px}.hg-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--text3)}.hg-auto{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px;margin-top:6px}.hg-auto input[type=number]{width:60px;padding:4px 8px}.hg-right{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}.hg-stat{background:var(--bg3);border-radius:var(--rh-r-lg);padding:12px 14px}.hg-stat span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3)}.hg-num{display:block;font-size:26px;font-weight:700;margin:2px 0}.hg-stat em{display:block;font-size:10px;font-style:normal;color:var(--text3);line-height:1.3}.hg-status{grid-column:1/-1;font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:10px}.hg-warn{background:var(--rh-brand-soft);border:1px solid var(--rh-line-2);border-radius:var(--rh-r);padding:8px 10px;font-size:11px;margin-top:8px}
+@media(max-width:760px){.hg-head{grid-template-columns:1fr}.hg-big{font-size:42px}}.lim-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:11px;margin-top:8px}.lim-row input[type=number]{width:64px;padding:5px 8px}.lim-row select{width:auto;padding:5px 8px}#limCurva{width:100%;font-size:11px;border-collapse:collapse}#limCurva th,#limCurva td{padding:4px 6px;text-align:left}
+
+/* ---- pele Robin Hood ---- */
+:focus-visible{outline:3px solid var(--rh-accent);outline-offset:2px}
+@media(pointer:coarse){button,.btn,[role=button]{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+</style>
+
+<style id="octo-light-override">
+:root{--bg:var(--o-bg) !important;--bg2:var(--o-surface2) !important;--bg3:var(--o-overlay2) !important;--bg4:var(--o-overlay3) !important;--border:var(--o-line) !important;--border2:var(--o-line2) !important;--text:var(--o-ink) !important;--text2:var(--o-mut) !important;--text3:var(--o-faint) !important;--green:var(--o-ok) !important;--red:var(--o-bad) !important;--yellow:var(--o-warn) !important;--blue:var(--o-info) !important;--purple:var(--rh-info) !important;--orange:var(--rh-accent) !important}html, body{background:var(--o-bg) !important;color:var(--o-ink) !important;font-family:var(--octo-sans) !important}body::before, .cursor-glow{display:none !important}.card, .dash-card, .feature-card, .popup-container, .topnav, .oc-top-bar, .stats-bar{background:var(--o-surface) !important;border-color:var(--o-line) !important;box-shadow:var(--o-shadow) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}input, select, textarea{background:var(--o-surface) !important;border:1px solid var(--o-line2) !important;color:var(--o-ink) !important}button{background:var(--o-surface) !important;border:1px solid var(--o-line2) !important;color:var(--o-ink) !important}button.primary, .btn-hero-primary, .nav-cta{background:var(--o-ink) !important;color:var(--o-bg) !important;border-color:var(--o-ink) !important}.log-box, .cmd-log, .reasons-box, .counter-box, .progress-wrap, #cooldownBar, .reconn-box, .reconn-bar, .simulation-panel{background:var(--o-surface2) !important;border-color:var(--o-line) !important;color:var(--o-ink) !important}th{color:var(--o-mut) !important;border-bottom:1px solid var(--o-line) !important}td{color:var(--o-ink) !important;border-bottom:1px solid var(--o-line) !important}a{color:var(--o-cyan)}
+
+</style>
+</head>
+<body>
+<div class="cursor-glow" id="cursorGlow"></div>
+<script>(function(){var g=document.getElementById('cursorGlow');if(!g)return;document.addEventListener('mousemove',function(e){g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';});})();</script>
+
+<div class="app-wrapper">
+  <!-- TOP BAR -->
+  <div class="oc-top-bar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" width="44" height="44">
+          <rect x="16" y="0" width="64" height="8" fill="#dcdcdc"/>
+          <rect x="8" y="8" width="80" height="8" fill="#dcdcdc"/>
+          <rect x="0" y="16" width="96" height="48" fill="#dcdcdc"/>
+          <rect x="8" y="64" width="80" height="8" fill="#dcdcdc"/>
+          <rect x="16" y="72" width="64" height="8" fill="#dcdcdc"/>
+          <rect x="16" y="24" width="16" height="16" fill="#ffffff"/>
+          <rect x="24" y="32" width="8" height="8" fill="#111111"/>
+          <rect x="56" y="24" width="16" height="16" fill="#ffffff"/>
+          <rect x="64" y="32" width="8" height="8" fill="#111111"/>
+          <rect x="24" y="56" width="48" height="8" fill="#333333"/>
+        </svg>
+      </div>
+      <span class="logo-name">OCTOCOOKIE</span>
+    </div>
+    <div class="flex-between" style="gap:12px">
+      <div class="flex-between" style="gap:6px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:var(--rh-r-lg);padding:3px">
+        <button id="tabBotBtn" onclick="switchView('bot')" style="padding:6px 14px;font-size:11px" class="primary">Bot</button>
+        <button id="tabDashBtn" onclick="switchView('dashboard')" style="padding:6px 14px;font-size:11px;background:transparent;border-color:transparent">Dashboard</button>
+      </div>
+      <div id="currentTime" style="font-size:11px;color:var(--text3);font-family:var(--rh-mono)">--:--:--</div>
+      <div id="botStatus" class="status offline"><span class="api-dot offline" id="botStatusDot"></span> OFFLINE</div>
+    </div>
+  </div>
+
+  <div class="oc-content" id="botView">
+    <div class="flex-between" style="margin-bottom:20px">
+      <div>
+        <div class="app-title"><i class="fas fa-bolt"></i> TRADER DE AÇÕES</div>
+        <div style="font-size:10px;color:var(--text3)">Ações Tokenizadas · 7 perfis · Holograma / clássico / quântico · Mercado Acionário</div>
+      </div>
+    </div>
+
+    <!-- CONNECTION BAR -->
+    <div id="connStatusBar" class="conn-status-bar">
+      <span class="conn-spinner" id="connSpinner"></span>
+      <i class="fas fa-circle" style="font-size:8px"></i>
+      <span id="connStatusText">Desconectado — configure a carteira e clique em INICIAR</span>
+    </div>
+
+    <!-- RISK ALERT -->
+    <div id="riskAlertBox" class="risk-alert"><i class="fas fa-exclamation-triangle"></i> <span id="riskAlertMessage"></span></div>
+
+    <!-- MODAL: CONFIRMAÇÃO DA TAXA DE SERVIÇO -->
+    <div id="feeConsentOverlay" class="popup-overlay">
+      <div class="popup-container" style="max-width:520px">
+        <div class="popup-header">
+          <h2><i class="fas fa-percentage"></i> Confirme a taxa de serviço</h2>
+        </div>
+        <div class="popup-content">
+          <p>Antes de iniciar o bot, confirme que você entende como funciona a taxa de serviço da OctoCookie:</p>
+          <ul style="padding-left:18px;margin-bottom:10px">
+            <li>A taxa é de <strong id="feeConsentPct"></strong> e incide <strong>somente sobre o lucro</strong> de cada operação vencedora — nunca sobre o seu saldo total.</li>
+            <li>Cada cobrança é uma <strong>transação separada</strong>, exibida na sua própria wallet (MetaMask), com o valor exato visível.</li>
+            <li>Nada é cobrado automaticamente: você aprova (ou recusa) cada cobrança individualmente, no momento em que ela ocorre.</li>
+            <li>Você pode pausar o bot a qualquer momento, e nenhuma taxa é cobrada sobre operações com perda.</li>
+          </ul>
+          <p style="font-size:11px;color:var(--text3)">Detalhes completos no <a href="#" onclick="closeFeeConsent();showTerms();return false;" style="color:var(--blue)">Termo de Uso</a>.</p>
+        </div>
+        <div class="popup-footer">
+          <button onclick="closeFeeConsent()">Cancelar</button>
+          <button class="primary" onclick="confirmFeeConsentAndStart()">Entendi, iniciar bot</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENDING SWAP -->
+    <div id="pendingSwapBox" class="pending-swap">
+      <i class="fas fa-spinner fa-spin"></i> <span id="pendingSwapText">Swap em andamento...</span>
+    </div>
+
+    <!-- CARTEIRA / CREDENCIAIS -->
+    <div class="card">
+      <div class="card-header"><i class="fas fa-key"></i> Configuração da Carteira</div>
+      <div class="grid-2col">
+        <div>
+          <label>Carteira (não-custodial)</label>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:8px;line-height:1.5">
+            A OctoCookie nunca pede nem armazena sua chave privada ou seed phrase.
+            A conexão é feita via sua própria wallet (MetaMask ou compatível) —
+            cada transação, incluindo a taxa de serviço, precisa da sua aprovação explícita.
+          </div>
+          <button onclick="connectWallet()" style="width:100%"><i class="fas fa-wallet"></i> Conectar com MetaMask</button>
+          <div id="walletAddress" style="font-size:10px;color:var(--text3);margin-top:4px;word-break:break-all"></div>
+        </div>
+        <div>
+          <label>Rede</label>
+          <select id="networkSelect" onchange="changeNetwork()">
+            <option value="ethereum">Ações Tokenizadas (rede principal)</option>
+          </select>
+          <label>Par de Ações</label>
+          <div id="pairSearchWrap" style="display:flex;flex-direction:column;gap:6px;min-width:220px;max-width:360px">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <select id="tradePairSelect" onchange="changePair()" style="width:100%;padding:8px;border-radius:var(--rh-r);border:1px solid var(--border,var(--rh-line-2));background:var(--surface,var(--rh-solid));color:inherit">
+                <option value="AAPL_USDC">Carregando catálogo xStocks…</option>
+              </select>
+              <span style="font-size:12px;opacity:.85">Quote: <strong>USDC</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);padding:8px;background:var(--bg3);border-radius:var(--rh-r);margin-top:4px">
+        <i class="fas fa-shield-alt"></i> Sua chave privada nunca é enviada a nenhum servidor — fica apenas na memória do browser durante a sessão.
+      </div>
+    </div>
+
+    <!-- CONTROLE DO BOT -->
+    <div class="card">
+      <div class="card-header"><i class="fas fa-play-circle"></i> Controle do Bot</div>
+      <div class="grid-3col" style="margin-bottom:10px">
+        <button class="primary" onclick="startBot()"><i class="fas fa-play"></i> INICIAR</button>
+        <button class="warning" onclick="pauseBot()"><i class="fas fa-pause"></i> PAUSAR</button>
+        <button class="danger" onclick="stopBot()"><i class="fas fa-stop"></i> PARAR</button>
+      </div>
+      <div class="grid-2col">
+        <button id="buyManualBtn" class="success" onclick="manualSwap('BUY')"><i class="fas fa-arrow-up"></i> BUY MANUAL</button>
+        <button id="sellManualBtn" class="danger" onclick="manualSwap('SELL')"><i class="fas fa-arrow-down"></i> SELL MANUAL</button>
+      </div>
+      <div class="flex-between" style="margin-top:10px">
+        <button onclick="resetDaily()" style="width:100%"><i class="fas fa-redo"></i> RESET DIÁRIO</button>
+      </div>
+    </div>
+
+
+    <!-- BOT 24/7 NO SERVIDOR: o card é montado por modo247.js -->
+    <div id="o247Mount"></div>
+
+    <!-- CABEÇALHO DO HOLOGRAMA: potência do risco + dados básicos -->
+    <div class="card hg-head" id="hgHead">
+      <div class="hg-left">
+        <label class="hg-auto" style="display:block;margin-bottom:10px"><b>Modo do trader:</b> <select id="hgTrader" style="max-width:100%"><option value="original">Trader original (RSI+SMA+MACD+Bollinger)</option><option value="combinado">Trader original + limitador do Holograma</option><option value="holograma" selected>Só Holograma (regra do Python) · padrão</option></select></label>
+        <div id="hgTraderTxt" style="font-size:10px;color:var(--text3);margin:-4px 0 10px"></div>
+        <div class="hg-title"><i class="fas fa-atom"></i> Potência do risco <small id="hgAutoTag"></small></div>
+        <div class="hg-big" id="hgBarraVal">100%</div>
+        <input type="range" id="hgBarra" min="0" max="100" value="100" step="5">
+        <div class="hg-scale"><span>0% · cauteloso</span><span>100% · como foi testado</span></div>
+        <div id="hgParams" class="lim-grid"></div>
+        <label class="hg-auto"><input type="checkbox" id="hgAuto"> Automática · queda máx. aceita <input type="number" id="hgQmax" value="25" min="5" max="90"> %</label>
+      </div>
+      <div class="hg-right">
+        <div class="hg-stat"><span>Saldo</span><b class="hg-num" id="hgSaldo">—</b><em id="hgSaldoSub"></em></div>
+        <div class="hg-stat" id="cryptexSaldoCard"><span>Saldo da carteira Cryptex</span><b class="hg-num" id="cryptexSaldo">Aguardando</b><em id="cryptexSaldoSub">Abra o Cryptex para sincronizar a carteira</em></div>
+        <div class="hg-stat"><span>Lucro</span><b class="hg-num" id="hgLucro">—</b><em id="hgLucroSub"></em></div>
+        <div class="hg-stat"><span>Probabilidade</span><b class="hg-num" id="hgProb">—</b><em id="hgProbSub"></em></div>
+        <div class="hg-stat"><span>Posição da regra</span><b class="hg-num" id="hgPos">—</b><em id="hgPosSub"></em></div>
+      </div>
+      <div class="hg-status" id="hgStatus">Carregando velas e preço da Binance...</div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="dashboard">
+      <div class="dash-card">
+        <div class="dash-card-title" id="profitCardTitle">Lucro Última Op.</div>
+        <div id="tradeProfit" class="dash-card-value positive">+0.00%</div>
+        <div id="tradeProfitAbs" style="font-size:11px;color:var(--text2);margin-top:4px">—</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">Operações Hoje</div>
+        <div id="tradesCount" class="dash-card-value">0/5</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px">Último: <span id="lastTrade">--:--</span></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">Taxa de Acerto</div>
+        <div id="winRate" class="dash-card-value positive">0%</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px">
+          <span id="winCount">0</span>W / <span id="lossCount">0</span>L
+        </div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">Preço Atual</div>
+        <div id="currentPrice" class="dash-card-value">—</div>
+        <div id="priceChange" style="font-size:11px;color:var(--text2);margin-top:4px">Aguardando...</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">Sinal / IA</div>
+        <div id="aiDecision" class="dash-card-value" style="font-size:16px">—</div>
+        <div id="aiReason" style="font-size:10px;color:var(--text2);margin-top:4px">Aguardando...</div>
+      </div>
+    </div>
+
+    <div class="octo-ad-slot" data-slot="1"></div>
+
+    <!-- PARÂMETROS -->
+    <div class="card">
+      <div class="card-header"><i class="fas fa-sliders-h"></i> Parâmetros de Trade <small style="color:var(--text3);font-weight:400">· stake e horário valem só para ordens manuais</small></div>
+      <div class="grid-2col">
+        <div>
+          <label>% do Portfólio por Swap</label>
+          <input type="number" id="stakePct" value="5" min="0.1" max="100" step="0.1">
+          <div style="font-size:10px;color:var(--text3);margin-top:3px">= <span id="stakeUSD">0.0000</span> tokens</div>
+          <label>Stop Loss % do portfólio</label>
+          <input type="number" id="slPct" value="3" min="0.1" max="100" step="0.1">
+          <div style="font-size:10px;color:var(--text3);margin-top:3px">= <span id="slUSD">0.00</span>%</div>
+          <label>Take Profit % do portfólio</label>
+          <input type="number" id="tpPct" value="8" min="0.1" max="100" step="0.1">
+          <div style="font-size:10px;color:var(--text3);margin-top:3px">= <span id="tpUSD">0.00</span>%</div>
+        </div>
+        <div>
+          <label>Operações Máx./Dia</label>
+          <input type="number" id="maxTradesInput" value="5" min="1" step="1">
+          <label>Horário Início (hora)</label>
+          <input type="number" id="tradeStartHour" value="9" min="0" max="23" step="1">
+          <label>Horário Fim (hora)</label>
+          <input type="number" id="tradeEndHour" value="23" min="1" max="24" step="1">
+          <div style="background:var(--bg3);border-radius:var(--rh-r);padding:8px 10px;font-size:11px;text-align:center;margin-top:4px">
+            🕐 <strong id="currentHourDisplay">--:--</strong>
+            <span id="tradingHourStatus" style="margin-left:6px"></span>
+          </div>
+        </div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:11px;margin-top:10px"><input type="checkbox" id="usarLimDia"> Aplicar stop/meta diários à regra (desligado = como no Python; ligado zera a posição e para o bot)</label>
+      <div class="flex-between" style="margin-top:10px;background:var(--bg3);padding:10px;border-radius:var(--rh-r-lg);font-size:11px">
+        <span><i class="fas fa-crosshairs"></i> Meta: <strong id="dailyTarget">+0.00%</strong></span>
+        <span><i class="fas fa-hand-paper"></i> Stop: <strong id="dailyStop">-0.00%</strong></span>
+        <span><i class="fas fa-coins"></i> Saldo: <strong id="balanceDisplay">0.0000</strong> <span id="balanceToken">ETH</span></span>
+      </div>
+    </div>
+
+    <!-- SLIDERS DE SEGURANÇA -->
+    <div class="grid-2col">
+      <div class="card">
+        <div class="card-header"><i class="fas fa-shield-alt"></i> Segurança <small style="color:var(--text3);font-weight:400">· só ordens manuais</small></div>
+        <input type="range" id="securityLevel" min="10" max="100" value="70" step="5">
+        <div class="flex-between" style="font-size:11px;margin-top:4px">
+          <span>Nível: <strong id="securityValue">70%</strong></span>
+          <span style="color:var(--text3)">RSI: <span id="rsiRange">30/70</span></span>
+        </div>
+        <div style="font-size:10px;color:var(--text3);margin-top:6px">10% = Agressivo | 100% = Conservador</div>
+      </div>
+      <div class="card">
+        <div class="card-header"><i class="fas fa-bolt"></i> Agressividade <small style="color:var(--text3);font-weight:400">· só ordens manuais</small></div>
+        <input type="range" id="riskLevel" min="10" max="100" value="40" step="5">
+        <div class="flex-between" style="font-size:11px;margin-top:4px">
+          <span>Nível: <strong id="riskValue">40%</strong></span>
+          <span style="color:var(--text3)">Score mín.: <span id="minScoreDisplay">28</span></span>
+        </div>
+        <div style="font-size:10px;color:var(--yellow);margin-top:6px">10% = Conservador | 100% = MUITO AGRESSIVO</div>
+      </div>
+    </div>
+
+    <!-- SIMULAÇÃO / ANÁLISE -->
+    <div id="simulationPanel" class="simulation-panel">
+      <div class="card-header"><i class="fas fa-chart-line"></i> Análise em Progresso</div>
+      <div class="simulation-timer" id="simulationTimer">ANALISANDO: 0.0s</div>
+      <div style="font-size:11px;color:var(--text2)">Verificando indicadores antes de executar swap...</div>
+      <div id="simulationResult" class="simulation-result"></div>
+    </div>
+
+    <!-- HOLOGRAMA QUÂNTICO: detalhes da regra que decide as ordens -->
+    <div class="card" id="hgDetalhes">
+      <div class="card-header"><i class="fas fa-atom"></i> Regra do Holograma Quântico · detalhes (decide as ordens do bot)</div>
+      <div id="hgMotor" style="font-size:10px;color:var(--text3)"></div>
+      <div class="lim-row">
+        <label>Decisão: <select id="hgModo"><option value="quantica">quântica (o circuito decide)</option><option value="tendencia" selected>tendência (preço puro)</option><option value="escala">escala (experimental)</option></select></label>
+        <label>Limiar Q <input type="number" id="hgLq" value="0.3" min="0.05" max="0.95" step="0.05"></label>
+        <label><input type="checkbox" id="hgStopVivo"> Stop no preço ao vivo (não testado)</label>
+      </div>
+      <div class="lim-row">
+        <label>Filtro de entrada (só no modo "Só Holograma"): <select id="hgFiltro"><option value="votacao">votação (RSI, SMA20, MACD, Bollinger)</option><option value="estrito">estrito (os 4 precisam confirmar)</option><option value="off" selected>desligado (só a regra decide)</option></select></label>
+        <label>Mín. de votos <input type="number" id="hgFiltroN" value="3" min="1" max="4"></label>
+      </div>
+      <div id="hgFiltroSt" style="font-size:10px;color:var(--text3);margin-bottom:6px"></div>
+      <div id="hgAviso" class="hg-warn" style="display:none">Neste histórico o circuito NÃO superou a tendência pura. Considere o modo "tendência".</div>
+      <div class="card-header" style="margin-top:14px"><i class="fas fa-crosshairs"></i> Sinal agora</div>
+      <div id="hgSinal" class="lim-grid"></div>
+      <div class="card-header" style="margin-top:14px"><i class="fas fa-history"></i> Histórico (velas de 8h, custo 0,10%)</div>
+      <div id="hgHist" class="lim-grid"></div>
+      <div style="font-size:10px;color:var(--text3)">"Chance de perda em 30 dias" = fração das janelas históricas de 30 dias que terminaram no negativo. É passado, não previsão.</div>
+      <div class="card-header" style="margin-top:14px"><i class="fas fa-atom"></i> Circuito de 8 qubits (simulado, sem hardware quântico)</div>
+      <div class="grid-2col"><div id="hgMapa"></div><div id="hgHolo"></div></div>
+      <div id="hgQ" class="lim-grid"></div>
+      <div class="card-header" style="margin-top:14px"><i class="fas fa-wallet"></i> Carteira virtual (usada quando não há carteira conectada)</div>
+      <div class="lim-row"><label>Saldo inicial (USDC) <input type="number" id="hgSaldoIni" value="1000" min="10" step="100"></label><button class="close-btn" id="hgZerar" style="width:auto;padding:4px 12px;font-size:11px">Zerar carteira virtual</button></div>
+      <div class="card-header" style="margin-top:14px"><i class="fas fa-table"></i> Curva da barra (histórico)</div>
+      <div style="overflow-x:auto"><table id="hgCurva"></table></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:8px">Só o ponto de 100% foi testado; os intermediários são interpolação sem teste próprio. O circuito usa as mesmas variáveis de preço da tendência: confira no histórico acima se ele supera a tendência pura antes de confiar nele. Conteúdo educacional, sem recomendação de investimento. Operar ações (incluindo tokenizadas) pode causar perda total.</div>
+    </div>
+
+    <!-- GRÁFICOS -->
+    <div class="grid-2col">
+      <div class="card">
+        <div class="card-header"><i class="fas fa-chart-line"></i> Preço (Tempo Real)</div>
+        <div style="position:relative;height:160px;width:100%"><canvas id="priceChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><i class="fas fa-coins"></i> Performance (P&L %)</div>
+        <div style="position:relative;height:160px;width:100%"><canvas id="profitChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- STATUS DAS APIs -->
+    <div class="api-status">
+      <div class="api-badge"><div id="providerStatus" class="api-dot api-offline"></div><span>RPC Provider</span></div>
+      <div class="api-badge"><div id="coinGeckoStatus" class="api-dot api-paused"></div><span>Binance</span></div>
+      <div class="api-badge"><div id="dexStatus" class="api-dot api-paused"></div><span>DEX Router</span></div>
+      <div class="api-badge"><div id="botEngineStatus" class="api-dot api-offline"></div><span>Bot Engine</span></div>
+    </div>
+
+    <div class="octo-ad-slot" data-slot="2"></div>
+
+    <!-- TABELA DE SWAPS -->
+    <div class="card">
+      <div class="card-header"><i class="fas fa-list-ul"></i> Últimas Operações</div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Hora</th><th>Par</th><th>Tipo</th><th>Valor</th><th>Resultado</th><th>P&L</th><th>TX</th></tr></thead>
+          <tbody id="tradesTable">
+            <tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text3)">Nenhuma operação ainda</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="card">
+      <div class="card-header"><i class="fas fa-terminal"></i> Console / Logs</div>
+      <div id="logs" class="log-box">
+        <div class="log-entry"><span class="log-time">[00:00:00]</span><span class="log-info">Sistema iniciado. Configure a carteira e clique em INICIAR.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW (embutido via iframe) -->
+  <div class="oc-content" id="dashboardView" style="display:none">
+    <div class="card" style="padding:0;overflow:hidden">
+      <iframe id="dashFrame" style="width:100%;height:85vh;border:none;display:block;background:var(--rh-surface)"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- TERMS POPUP -->
+<div class="popup-overlay" id="termsPopup">
+  <div class="popup-container">
+    <div class="popup-header">
+      <h2><i class="fas fa-file-contract"></i> Termos de Uso — Bot de Swap Automatizado</h2>
+      <button class="close-btn" id="closeTermsBtn">&times;</button>
+    </div>
+    <div class="popup-content">
+      <h2>Bot Trader de Ações Automatizado — OCTOCOOKIE</h2>
+      <p>⚠️ AVISO IMPORTANTE: O uso deste bot envolve riscos significativos, incluindo perda de capital.</p>
+      <p>1. <strong>Riscos de mercado:</strong> Operações com ações tokenizadas podem incorrer em slippage, taxas de rede, falhas de liquidez e volatilidade. Nunca invista mais do que pode perder.</p>
+      <p>2. <strong>Responsabilidade:</strong> Você é o único responsável pelas operações executadas com sua carteira.</p>
+      <p>3. <strong>Não-custodial:</strong> No modo normal, a OctoCookie nunca solicita, recebe ou armazena sua chave privada ou seed phrase. A conexão é feita via sua própria wallet (MetaMask ou compatível); toda transação — swaps e taxa de serviço — é assinada individualmente por você, na sua wallet. <strong>Exceção — Bot 24/7 no servidor (opcional):</strong> se você ativar esse modo, a chave de uma carteira dedicada ao bot é enviada ao servidor que VOCÊ configurou, cifrada por Diffie-Hellman + AES-256, e guardada cifrada com uma chave K que volta para você. Enquanto o bot roda, o servidor mantém a chave em memória e assina as transações sozinho. Use só valores que aceita perder.</p>
+      <p>4. <strong>Estratégia:</strong> Por padrão o bot usa a regra do Holograma Quântico em modo tendência (preço em velas de 8h, stop móvel, potência 100%). Opcionalmente, pode usar o trader original (RSI, Bollinger, MACD e SMA), o limitador do Holograma sobre o trader original, ou o circuito quântico simulado de 8 qubits. Não prevê preços e não garante lucro; performance passada não garante resultados futuros.</p>
+      <p>5. <strong>Gas:</strong> Cada swap incorre em taxas de gas. Configure adequadamente o stake % para cobrir os custos.</p>
+      <p>6. <strong>Taxa de serviço:</strong> A OctoCookie cobra <span id="termsFeePct">2%</span> sobre o <em>lucro</em> de cada operação vencedora (nunca sobre seu saldo total, nunca em operações com perda). Essa cobrança é uma transação separada, exibida na sua wallet com o valor exato, que você pode aprovar ou recusar individualmente a cada ocorrência. Recusar a taxa não afeta o resultado do trade em si.</p>
+      <p>7. <strong>Consentimento:</strong> Ao usar, você aceita estes termos e assume todos os riscos. A aceitação destes termos não constitui, em nenhuma hipótese, autorização para movimentações automáticas ou ilimitadas de fundos — cada transferência exige sua aprovação específica no momento em que ocorre.</p>
+    </div>
+    <div class="popup-footer">
+      <button id="acceptTermsBtn" class="primary">Aceitar e Continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTerms() {
+  document.getElementById('termsFeePct').textContent = (SERVICE_FEE_BPS/100).toFixed(2) + '%';
+  document.getElementById('termsPopup').style.display = 'flex';
+}
+</script>
+
+<script>
+// =============================================
+//  OCTOCOOKIE — CRYPTO TRADER DE AÇÕES
+//  Estratégia: Holograma tendência 100% (padrão) · opcional: trader original (RSI/SMA/MACD/Bollinger), combinado, ou circuito quântico
+//  Execução: Troca de Ações via ethers.js
+//  Preços: Binance API
+// =============================================
+
+// --- FIREBASE ---
+let db;
+try {
+  firebase.initializeApp({
+    apiKey:"AIzaSyD7teSvQ2Xmymr7zNhqi1KvY_fyXEtr0hE",
+    authDomain:"cookiescript-bf257.firebaseapp.com",
+    databaseURL:"https://cookiescript-bf257-default-rtdb.firebaseio.com",
+    projectId:"cookiescript-bf257",
+    storageBucket:"cookiescript-bf257.firebasestorage.app",
+    messagingSenderId:"652455430126",
+    appId:"1:652455430126:web:7956298f2cf00bbfb1b0ff"
+  });
+  db = firebase.database();
+} catch(e){ console.warn("Firebase não inicializado:", e); }
+
+// =============================================
+//  REDE / TOKENS / ROTEADORES
+// =============================================
+const NETWORKS = {
+  ethereum:{ name:"Ethereum",  chainId:1,     symbol:"ETH",  rpc:"https://mainnet.infura.io/v3/1f56a4faa8e2403da1ed011dc2895a2f", dex:"Mercado de Ações", router:"0xE592427A0AEce92De3Edee1F18E0157C05861564", explorer:"https://etherscan.io" },
+  bsc:     { name:"BNB Chain", chainId:56,    symbol:"BNB",  rpc:"https://bsc-dataseed.binance.org/",                                dex:"Mercado de Ações",router:"0x13f4EA83D0bd40E75C8222255bc855a974568Dd4", explorer:"https://bscscan.com" },
+  polygon: { name:"Polygon",   chainId:137,   symbol:"MATIC",rpc:"https://polygon-rpc.com/",                                          dex:"Mercado de Ações",  router:"0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff", explorer:"https://polygonscan.com" },
+  arbitrum:{ name:"Arbitrum",  chainId:42161, symbol:"ETH",  rpc:"https://arb1.arbitrum.io/rpc",                                      dex:"Mercado de Ações", router:"0xE592427A0AEce92De3Edee1F18E0157C05861564", explorer:"https://arbiscan.io" }
+};
+
+
+// Catálogo completo xStocks (API) — carregado de xstocks-tokens.json
+// Fonte: https://api.xstocks.fi/api/v2/public/assets
+let XSTOCKS_CATALOG = null; // { ethereum: [{s,a,n,u,d}], bsc, arbitrum }
+let TOKEN_PAIRS = {};
+const QUOTE_STABLE = 'USDC'; // apenas USDC
+
+const STABLES = {
+  ethereum: { USDC: { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', decimals: 6 } },
+  bsc: { USDC: { address: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', decimals: 18 } },
+  arbitrum: { USDC: { address: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', decimals: 6 } },
+  polygon: { USDC: { address: '0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174', decimals: 6 } }
+};
+
+function netKey() {
+  return 'ethereum'; // única rede suportada
+}
+
+const ALLOWED_ASSETS = ['AAPLx','TSLAx','NVDAx','MSFTx','AMZNx']; // apenas estes 5
+
+function buildTokenPairs(filterText) {
+  TOKEN_PAIRS = {};
+  const net = netKey();
+  const list = (XSTOCKS_CATALOG && XSTOCKS_CATALOG[net]) || [];
+  const stable = STABLES[net] && STABLES[net][QUOTE_STABLE]
+    ? STABLES[net][QUOTE_STABLE]
+    : STABLES.ethereum.USDC;
+  const q = (filterText || '').trim().toLowerCase();
+  let count = 0;
+  for (const t of list) {
+    if (!ALLOWED_ASSETS.includes(t.s)) continue;
+    if (q) {
+      const hay = (t.s + ' ' + (t.n || '') + ' ' + (t.u || '')).toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+    const key = t.s + '_' + QUOTE_STABLE;
+    TOKEN_PAIRS[key] = {
+      tokenIn: t.a,
+      tokenOut: stable.address,
+      symbolIn: t.s,
+      symbolOut: QUOTE_STABLE,
+      cgIn: (t.u || t.s).toLowerCase(),
+      cgOut: 'usd-coin',
+      decimalsIn: t.d || 18,
+      decimalsOut: stable.decimals,
+      name: t.n || t.s
+    };
+    count++;
+  }
+  return count;
+}
+
+function repopulatePairSelect(filterText) {
+  const sel = document.getElementById('tradePairSelect');
+  if (!sel) return;
+  const n = buildTokenPairs(filterText);
+  const prev = sel.value;
+  sel.innerHTML = '';
+  const prefer = ['AAPLx','TSLAx','NVDAx','MSFTx','AMZNx','GOOGLx','METAx','SPYx','QQQx'];
+  let keys = Object.keys(TOKEN_PAIRS);
+  keys.sort((a,b) => {
+    const sa = a.split('_')[0], sb = b.split('_')[0];
+    const ia = prefer.indexOf(sa), ib = prefer.indexOf(sb);
+    if (ia >= 0 || ib >= 0) return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+    return a.localeCompare(b);
+  });
+  keys = ALLOWED_ASSETS.map(x => x + '_' + QUOTE_STABLE).filter(k => TOKEN_PAIRS[k]);
+  for (const k of keys) {
+    const p = TOKEN_PAIRS[k];
+    if (!p) continue;
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = p.symbolIn + ' → USDC' + (p.name && p.name !== p.symbolIn ? ' — ' + p.name : '');
+    sel.appendChild(opt);
+  }
+  if (prev && TOKEN_PAIRS[prev]) sel.value = prev;
+  else if (TOKEN_PAIRS['AAPLx_USDC']) sel.value = 'AAPLx_USDC';
+  else if (keys.length) sel.value = keys[0];
+  if (typeof CONFIG !== 'undefined') CONFIG.pair = sel.value;
+}
+
+function changeQuoteStable() { /* apenas USDC */ }
+
+async function loadXStocksCatalog() {
+  try {
+    const res = await fetch('/octocookie-app/xstocks-tokens.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    XSTOCKS_CATALOG = await res.json();
+    repopulatePairSelect('');
+    if (typeof addLog === 'function') addLog(`Catálogo xStocks: ${Object.keys(TOKEN_PAIRS).length} ativos carregados`, 'success');
+  } catch (e) {
+    console.error('loadXStocksCatalog', e);
+    // fallback mínimo
+    TOKEN_PAIRS = {
+      AAPL_USDC: { tokenIn:'0x9d275685dC284C8eB1C79f6ABA7a63Dc75ec890a', tokenOut:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', symbolIn:'AAPLx', symbolOut:'USDC', cgIn:'apple', cgOut:'usd-coin', decimalsIn:18, decimalsOut:6 }
+    };
+    const sel = document.getElementById('tradePairSelect');
+    if (sel) sel.innerHTML = '<option value="AAPL_USDC">AAPLx → USDC (fallback)</option>';
+  }
+}
+
+// boot catalog ASAP
+if (typeof window !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadXStocksCatalog);
+  else loadXStocksCatalog();
+}
+
+
+const COINGECKO_KEY = "CG-8o9D3j5kmHipYh4ayEFGXjDt"; // não usada mais, mantida só de referência
+// Mapa dos ids internos (cgIn) para os símbolos de ticker da Binance.
+// A Binance não exige API key para o endpoint público de preço e tem CORS liberado.
+const BINANCE_SYMBOLS = { ethereum: "ETHUSDT", "wrapped-bitcoin": "BTCUSDT", binancecoin: "BNBUSDT", "matic-network": "POLUSDT" }; // MATIC migrou para POL na Binance em 2024 — MATICUSDT foi deslistado
+// Preços aproximados usados apenas para destravar o histórico se a API
+// falhar logo na primeira chamada (currentPrice nunca sai de 0 sem isso).
+// São só uma semente inicial — assim que a API voltar, os preços reais assumem.
+const SEED_PRICES = { ethereum: 3500, "wrapped-bitcoin": 65000, tether: 1, "usd-coin": 1, binancecoin: 600, "matic-network": 0.6 };
+const INFURA_KEY = "1f56a4faa8e2403da1ed011dc2895a2f";
+
+// =============================================
+//  CONFIG
+// =============================================
+// =============================================
+//  TAXA DE SERVIÇO DA OCTOCOOKIE
+//  - Cobrada SOMENTE sobre operações com lucro (P&L > 0), nunca sobre o saldo total.
+//  - Enviada como transação separada, visível e assinada individualmente
+//    pelo usuário na própria wallet — nunca descontada "por trás".
+//  - Percentual e endereço declarados aqui, e também exibidos no Termo de Uso
+//    (botão "Termos de Uso" na tela) e na tela de conexão da carteira.
+// =============================================
+const SERVICE_FEE_BPS = 200; // 200 basis points = 2% do LUCRO (não do saldo) de cada operação vencedora
+let SERVICE_FEE_RECIPIENT = "0xa2C5379027266BF2AC2cd1324A47F0E6Ad59D0De"; // padrão; o admin troca em /adm.html (carteira que recebe os 2%)
+
+// Carteira de recebimento definida no painel /adm.html: o site pergunta ao servidor ao abrir; se não responder, vale o padrão acima.
+function setFeeRecipient(a) {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(a || '')) return false;
+  SERVICE_FEE_RECIPIENT = a;
+  document.querySelectorAll('.fee-recipient').forEach((el) => { el.textContent = a; });
+  return true;
+}
+window.setFeeRecipient = setFeeRecipient;
+window.addEventListener('load', async () => {
+  try {
+    if (/[?&]headless=1/.test(location.search)) return; // no servidor, quem informa o destino é o próprio servidor
+    const u = String((window.OCTO_BOT_CONFIG && window.OCTO_BOT_CONFIG.url) || '').replace(/\/+$/, '');
+    if (!/^https:\/\//.test(u)) return;
+    const r = await fetch(u + '/fee-recipient', { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+    const j = await r.json();
+    if (j && j.recipient && setFeeRecipient(j.recipient)) { try { addLog('💳 Destino da taxa de serviço: ' + j.recipient.slice(0, 8) + '…' + j.recipient.slice(-4), 'info'); } catch (e) {} }
+  } catch (e) { /* servidor fora do ar: mantém o destino padrão */ }
+});
+
+const CONFIG = {
+  network: 'ethereum',
+  pair: 'AAPL_USDC',
+  stake: 0.01,
+  stakePct: 5,
+  stopLoss: -3,
+  takeProfit: 8,
+  maxTrades: 5,
+  tradeStartHour: 9,
+  tradeEndHour: 23,
+  securityLevel: 70,
+  riskLevel: 40,
+  rsiLow: 30,
+  rsiHigh: 70,
+  minScore: 28,
+  maxVolatility: 0.002,
+  slippage: 0.5, // %
+  gasMultiplier: 1.2
+};
+
+// =============================================
+//  STATE
+// =============================================
+let state = {
+  botRunning: false,
+  strategyActive: false,
+  dailyProfitPct: 0.0,
+  lastProfitPct: 0.0,
+  tradesToday: 0,
+  wins: 0,
+  losses: 0,
+  currentPrice: 0.0,
+  priceHistory: [],
+  trades: [],
+  provider: null,
+  wallet: null,
+  walletAddress: null,
+  balance: 0,
+  apiStatus: { provider: false, coingecko: false, dex: false },
+  charts: { profit: null, price: null },
+  consecutiveLosses: 0,
+  isWaitingForRecovery: false,
+  openSwap: false,
+  priceInterval: null,
+  strategyInterval: null,
+  startedAt: new Date().toISOString(),
+  snapshotCount: 0,
+  lastLatencyMs: 0,
+  latencyHistory: []
+};
+
+// =============================================
+//  UI HELPERS
+// =============================================
+function addLog(message, type='info') {
+  const logsEl = document.getElementById('logs');
+  const time = new Date().toLocaleTimeString('pt-BR');
+  const entry = document.createElement('div');
+  entry.className = 'log-entry';
+  entry.innerHTML = `<span class="log-time">[${time}]</span><span class="log-${type}">${message}</span>`;
+  logsEl.prepend(entry);
+  if(logsEl.children.length > 80) logsEl.removeChild(logsEl.lastChild);
+}
+
+function updateConnectionBar(status, message) {
+  const bar = document.getElementById('connStatusBar');
+  const text = document.getElementById('connStatusText');
+  bar.className = `conn-status-bar ${status==='connected'?'connected':status==='connecting'?'connecting':''}`;
+  text.textContent = message;
+}
+
+function updateStatus(status) {
+  const el = document.getElementById('botStatus');
+  const labels = {online:'ONLINE', offline:'OFFLINE', paused:'PAUSADO', connecting:'CONECTANDO'};
+  el.innerHTML = '';
+  const dotEl = document.createElement('span');
+  dotEl.className = `api-dot ${status==='online'?'online':status==='paused'?'paused':'offline'}`;
+  el.appendChild(dotEl);
+  el.appendChild(document.createTextNode(' ' + (labels[status]||status.toUpperCase())));
+  el.className = `status ${status}`;
+}
+
+function updateAPIStatus() {
+  document.getElementById('providerStatus').className = 'api-dot ' + (state.apiStatus.provider ? 'api-online' : 'api-offline');
+  document.getElementById('coinGeckoStatus').className = 'api-dot ' + (state.apiStatus.coingecko ? 'api-online' : 'api-paused');
+  document.getElementById('dexStatus').className = 'api-dot ' + (state.apiStatus.dex ? 'api-online' : 'api-paused');
+  document.getElementById('botEngineStatus').className = 'api-dot ' + (state.botRunning ? 'api-online' : 'api-offline');
+}
+
+function showPendingSwap(msg) {
+  const box = document.getElementById('pendingSwapBox');
+  document.getElementById('pendingSwapText').textContent = msg;
+  box.classList.add('show');
+}
+function hidePendingSwap() {
+  document.getElementById('pendingSwapBox').classList.remove('show');
+}
+
+// =============================================
+//  WALLET CONNECTION
+// =============================================
+
+// =============================================
+//  CONEXÃO NÃO-CUSTODIAL (MetaMask / injected wallet)
+//  Modo normal: a OctoCookie NUNCA solicita, recebe ou armazena chave
+//  privada / seed phrase. O signer vem da extensão da própria pessoa e
+//  cada transação (swap ou taxa) exige aprovação dela.
+//  Modo 24/7 (opcional, modo247.js): a chave de uma carteira DEDICADA vai
+//  para o servidor do próprio usuário (Diffie-Hellman + AES-256) e é
+//  guardada cifrada com uma chave K que volta para o usuário.
+// =============================================
+async function connectWallet() {
+  try {
+    if(window.OCTO247 && OCTO247.active) { addLog('Modo 24/7 ativo: o signer é a carteira pareada. Pare o 24/7 antes de conectar a MetaMask.', 'warn'); return; }
+    if(typeof window.ethereum === 'undefined') {
+      addLog('❌ Nenhuma wallet detectada. Instale a MetaMask (ou compatível) para continuar.', 'error');
+      updateConnectionBar('', 'Wallet não encontrada — instale a MetaMask');
+      return;
+    }
+    const net = NETWORKS[CONFIG.network];
+
+    // Pede à extensão para trocar/adicionar a rede selecionada.
+    try {
+      await window.ethereum.request({
+        method: 'wallet_switchEthereumChain',
+        params: [{ chainId: '0x' + net.chainId.toString(16) }]
+      });
+    } catch (switchErr) {
+      if (switchErr.code === 4902) {
+        await window.ethereum.request({
+          method: 'wallet_addEthereumChain',
+          params: [{
+            chainId: '0x' + net.chainId.toString(16),
+            chainName: net.name,
+            rpcUrls: [net.rpc],
+            nativeCurrency: { name: net.symbol, symbol: net.symbol, decimals: 18 },
+            blockExplorerUrls: [net.explorer]
+          }]
+        });
+      } else if (switchErr.code === 4001) {
+        addLog('Conexão cancelada pelo usuário.', 'warn');
+        return;
+      }
+    }
+
+    // Solicita as contas — isso abre o popup da própria wallet do usuário.
+    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    if(!accounts || !accounts.length) throw new Error('Nenhuma conta autorizada.');
+
+    state.browserProvider = new ethers.BrowserProvider(window.ethereum);
+    state.provider = state.browserProvider;
+    state.wallet = await state.browserProvider.getSigner(); // signer da extensão, nunca uma chave crua
+    state.walletAddress = accounts[0];
+
+    const trunc = state.walletAddress.slice(0,6)+'...'+state.walletAddress.slice(-4);
+    document.getElementById('walletAddress').textContent = '✅ Conectado: ' + trunc;
+    addLog(`✅ Carteira conectada via wallet do usuário: ${trunc} | Rede: ${net.name}`, 'success');
+    state.apiStatus.provider = true;
+    updateAPIStatus();
+    updateConnectionBar('connected', `Conectado à ${net.name} — ${trunc}`);
+    await refreshBalance();
+    updateBalance();
+    addLog(`💡 Taxa de serviço da OctoCookie: ${(SERVICE_FEE_BPS/100).toFixed(2)}% por operação lucrativa, sempre aprovada por você antes de sair da carteira.`, 'info');
+    addLog('💡 Clique em INICIAR para ativar o bot.', 'info');
+
+    // Se o usuário trocar de conta ou rede na própria extensão, refletimos aqui.
+    window.ethereum.removeListener?.('accountsChanged', handleAccountsChanged);
+    window.ethereum.on?.('accountsChanged', handleAccountsChanged);
+    window.ethereum.removeListener?.('chainChanged', () => window.location.reload());
+    window.ethereum.on?.('chainChanged', () => window.location.reload());
+  } catch(e) {
+    addLog('❌ Erro ao conectar carteira: ' + e.message, 'error');
+    updateConnectionBar('', 'Erro na carteira — veja o log');
+  }
+}
+
+async function handleAccountsChanged(accounts) {
+  if(!accounts || !accounts.length) {
+    addLog('Carteira desconectada.', 'warn');
+    state.wallet = null; state.walletAddress = null;
+    updateConnectionBar('', 'Desconectado');
+    return;
+  }
+  state.wallet = await state.browserProvider.getSigner();
+  state.walletAddress = accounts[0];
+  const trunc = accounts[0].slice(0,6)+'...'+accounts[0].slice(-4);
+  addLog(`Conta trocada: ${trunc}`, 'info');
+  await refreshBalance();
+  updateBalance();
+}
+
+async function changeNetwork() {
+  CONFIG.network = 'ethereum'; // única rede suportada
+  if(state.wallet) {
+    // Reconecta pedindo à extensão para trocar de rede — mantém o mesmo padrão não-custodial.
+    await connectWallet();
+  }
+}
+
+
+/** Garante que o par selecionado existe e tem contratos válidos. */
+function assertActivePair() {
+  const key = (typeof CONFIG !== 'undefined' && CONFIG.pair) || '';
+  const pair = TOKEN_PAIRS[key];
+  if (!pair) throw new Error('Par não encontrado: ' + key + ' — selecione um ativo na lista.');
+  if (!pair.tokenIn || !/^0x[a-fA-F0-9]{40}$/.test(pair.tokenIn))
+    throw new Error('Contrato do ativo inválido: ' + pair.symbolIn);
+  if (!pair.tokenOut || !/^0x[a-fA-F0-9]{40}$/.test(pair.tokenOut))
+    throw new Error('Contrato USDC inválido no par ' + pair.symbolIn);
+  if (pair.symbolOut !== 'USDC')
+    throw new Error('Quote deve ser USDC, recebido: ' + pair.symbolOut);
+  // bloqueia confusão ETH/WETH legado
+  const WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'.toLowerCase();
+  if (pair.tokenIn.toLowerCase() === WETH)
+    throw new Error('Par aponta para WETH em vez do ativo — recarregue o catálogo.');
+  return { key, pair };
+}
+
+function logPairGuard(direction) {
+  const { key, pair } = assertActivePair();
+  addLog(
+    `🔒 Trade ${direction}: ${pair.symbolIn} (${pair.tokenIn.slice(0,8)}…) ↔ ${pair.symbolOut} (${pair.tokenOut.slice(0,8)}…) · chave=${key}`,
+    'info'
+  );
+  return pair;
+}
+
+
+function changePair() {
+  // rebuild if catalog ready and pair missing
+  if (XSTOCKS_CATALOG && !TOKEN_PAIRS[document.getElementById('tradePairSelect')?.value]) {
+    repopulatePairSelect('');
+  }
+
+  CONFIG.pair = document.getElementById('tradePairSelect').value;
+  const p = TOKEN_PAIRS[CONFIG.pair];
+  addLog(`Par alterado: ${p.symbolIn} ↔ ${p.symbolOut}`, 'info');
+  state.priceHistory = [];
+  try { HG.reset(); } catch(e) {}
+}
+
+async function refreshBalance() {
+  if(!state.wallet) return;
+  try {
+    const bal = await state.provider.getBalance(state.walletAddress);
+    state.balance = parseFloat(ethers.formatEther(bal));
+    const netSymbol = NETWORKS[CONFIG.network].symbol;
+    document.getElementById('balanceDisplay').textContent = state.balance.toFixed(6);
+    document.getElementById('balanceToken').textContent = netSymbol;
+    addLog(`Saldo: ${state.balance.toFixed(6)} ${netSymbol}`, 'info');
+  } catch(e) {
+    addLog('Não foi possível ler saldo: ' + e.message, 'warn');
+  }
+}
+
+
+// =============================================
+//  PREÇO: 1) Uniswap via Infura/RPC (on-chain)  2) Binance API pública
+// =============================================
+function underlyingTicker(pair) {
+  // AAPLx / AAPLon / MSFTx -> AAPL / MSFT
+  let s = (pair.symbolIn || pair.cgIn || '').toString();
+  s = s.replace(/on$/i, '').replace(/x$/i, '');
+  return s.toUpperCase();
+}
+
+function binanceSymbolForPair(pair) {
+  const u = underlyingTicker(pair);
+  return u ? (u + 'USDT') : null;
+}
+
+async function fetchPriceFromBinance(pair) {
+  const symbol = binanceSymbolForPair(pair) || BINANCE_SYMBOLS[pair.cgIn];
+  if (!symbol) throw new Error('Sem símbolo Binance para ' + (pair.symbolIn || pair.cgIn));
+  const bases = [
+    'https://data-api.binance.vision/api/v3',
+    'https://api1.binance.com/api/v3',
+    'https://api.binance.com/api/v3',
+  ];
+  let lastErr = 'falha de rede';
+  for (const base of bases) {
+    try {
+      const res = await fetch(`${base}/ticker/price?symbol=${symbol}`, { cache: 'no-store' });
+      if (!res.ok) { lastErr = 'Binance HTTP ' + res.status; continue; }
+      const data = await res.json();
+      if (data?.price) return parseFloat(data.price);
+      lastErr = 'Preço não retornado';
+    } catch (e) { lastErr = e.message || lastErr; }
+  }
+  throw new Error(lastErr + ' (' + symbol + ')');
+}
+
+/** Preço on-chain via Quoter Uniswap V3 no RPC (Infura quando CONFIG.network=ethereum). */
+async function fetchPriceFromInfura(pair) {
+  if (!state.provider) throw new Error('Sem provider RPC');
+  const net = NETWORKS[CONFIG.network] || NETWORKS.ethereum;
+  // Uniswap V3 QuoterV2 ethereum
+  const QUOTER = {
+    ethereum: '0x61fFE014bA17989E743c5F6cB21bF9697530B21e',
+    arbitrum: '0x61fFE014bA17989E743c5F6cB21bF9697530B21e',
+  };
+  const quoterAddr = QUOTER[CONFIG.network];
+  if (!quoterAddr || !net.router) throw new Error('Quoter não configurado nesta rede');
+  const quoterAbi = [
+    'function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96)) view returns (uint256 amountOut,uint160,uint32,uint256)'
+  ];
+  const quoter = new ethers.Contract(quoterAddr, quoterAbi, state.provider);
+  const amountIn = ethers.parseUnits('1', pair.decimalsIn || 18);
+  // tenta fees comuns
+  for (const fee of [3000, 500, 10000, 100]) {
+    try {
+      const r = await quoter.quoteExactInputSingle({
+        tokenIn: pair.tokenIn,
+        tokenOut: pair.tokenOut,
+        amountIn,
+        fee,
+        sqrtPriceLimitX96: 0
+      });
+      const out = r.amountOut ?? r[0];
+      const price = parseFloat(ethers.formatUnits(out, pair.decimalsOut || 6));
+      if (price > 0) return price;
+    } catch (_) { /* próximo fee */ }
+  }
+  throw new Error('Sem pool Uniswap com liquidez para este par');
+}
+
+async function fetchPrice() {
+  const pair = TOKEN_PAIRS[CONFIG.pair];
+  if (!pair) return 0;
+  const t0 = performance.now();
+  // 1) Tenta preço on-chain via Infura/RPC se carteira/provider ativo
+  if (state.provider && state.apiStatus.provider) {
+    try {
+      const price = await fetchPriceFromInfura(pair);
+      state.apiStatus.coingecko = true;
+      updateAPIStatus();
+      state.cgFailCount = 0;
+      state.priceOk = true;
+      state.lastLatencyMs = performance.now() - t0;
+      state.latencyHistory.push(state.lastLatencyMs);
+      if (state.latencyHistory.length > 30) state.latencyHistory.shift();
+      state.priceSource = 'infura-uniswap';
+      return price;
+    } catch (e) {
+      if (state.cgFailCount === 0 || state.cgFailCount % 10 === 0) {
+        addLog(`RPC/Infura preço: ${e.message} — tentando Binance`, 'info');
+      }
+    }
+  }
+  // 2) Binance API pública
+  try {
+    const price = await fetchPriceFromBinance(pair);
+    state.apiStatus.coingecko = true;
+    updateAPIStatus();
+    state.cgFailCount = 0;
+    state.priceOk = true;
+    state.lastLatencyMs = performance.now() - t0;
+    state.latencyHistory.push(state.lastLatencyMs);
+    if (state.latencyHistory.length > 30) state.latencyHistory.shift();
+    state.priceSource = 'binance';
+    return price;
+  } catch (e) {
+    state.apiStatus.coingecko = false;
+    state.priceOk = false;
+    updateAPIStatus();
+    state.cgFailCount = (state.cgFailCount || 0) + 1;
+    if (state.cgFailCount === 1 || state.cgFailCount % 5 === 0) {
+      addLog(`❌ Feed de preço falhou (${state.cgFailCount}x): ${e.message}`, 'error');
+    }
+    if (state.currentPrice > 0) return state.currentPrice * (1 + (Math.random() - 0.5) * 0.001);
+    if (state.cgFailCount >= 3) {
+      addLog('⚠️ Feed de preço indisponível — usando preço-semente.', 'warn');
+      return SEED_PRICES[pair.cgIn] || SEED_PRICES[underlyingTicker(pair)] || 0;
+    }
+    return 0;
+  }
+}
+
+// =============================================
+//  HELPERS UNISWAP V3
+// =============================================
+// Testa exactInputSingle nas fee tiers mais comuns (0.3% / 0.05% / 1%) via
+// staticCall antes de enviar de verdade — evita queimar gas em pool inexistente
+// e evita o CALL_EXCEPTION "silencioso" de tentar a tier errada.
+async function trySwapV3ExactInputSingle(router, baseParams, feeTiers, overrides) {
+  let lastErr;
+  for(const fee of feeTiers) {
+    const params = { ...baseParams, fee };
+    try {
+      await router.exactInputSingle.staticCall(params, overrides);
+      return await router.exactInputSingle(params, overrides);
+    } catch(err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error('Nenhuma pool Mercado de Ações encontrada para este par.');
+}
+
+// Mesma lógica, mas via multicall (swap + unwrapWETH9) para o caminho Token → ETH
+async function trySwapV3Multicall(router, baseParams, feeTiers, deadline, recipient, overrides) {
+  let lastErr;
+  for(const fee of feeTiers) {
+    const params = { ...baseParams, fee };
+    const swapData = router.interface.encodeFunctionData("exactInputSingle", [params]);
+    const unwrapData = router.interface.encodeFunctionData("unwrapWETH9", [baseParams.amountOutMinimum || 0n, recipient]);
+    try {
+      await router.multicall.staticCall([swapData, unwrapData], overrides);
+      return await router.multicall([swapData, unwrapData], overrides);
+    } catch(err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error('Nenhuma pool Mercado de Ações encontrada para este par.');
+}
+
+// =============================================
+//  EXECUÇÃO REAL DE SWAP (ethers.js + DEX)
+// =============================================
+async function executeSwap(direction, opts) {
+  opts = opts || {};
+  // direction: 'BUY' = USDC → ativo (tokenIn) | 'SELL' = ativo → USDC
+  if(!state.wallet) { addLog('Sem carteira conectada.', 'error'); return null; }
+  if(state.openSwap) { addLog('Swap já em andamento.', 'warn'); return null; }
+
+  let pair;
+  try {
+    pair = logPairGuard(direction);
+  } catch (e) {
+    addLog('❌ ' + e.message, 'error');
+    return null;
+  }
+
+  const net = NETWORKS[CONFIG.network];
+  state.openSwap = true;
+  showPendingSwap(`Executando ${direction} ${pair.symbolIn}/${pair.symbolOut}...`);
+
+  const tokenABI = [
+    "function approve(address spender, uint256 amount) external returns (bool)",
+    "function balanceOf(address) view returns (uint256)",
+    "function allowance(address owner, address spender) view returns (uint256)",
+    "function decimals() view returns (uint8)",
+    "function symbol() view returns (string)"
+  ];
+
+  try {
+    // Confirma on-chain que o contrato do ativo responde com símbolo compatível (quando possível)
+    try {
+      const stock = new ethers.Contract(pair.tokenIn, tokenABI, state.provider);
+      const sym = await stock.symbol();
+      if (sym && pair.symbolIn && !String(sym).toUpperCase().includes(String(pair.symbolIn).replace(/x$/i,'').toUpperCase().slice(0,3)) && String(sym).toUpperCase() !== String(pair.symbolIn).toUpperCase()) {
+        addLog(`⚠️ Símbolo on-chain "${sym}" ≠ selecionado "${pair.symbolIn}" — abortando por segurança.`, 'error');
+        state.openSwap = false;
+        hidePendingSwap();
+        return null;
+      }
+      addLog(`✅ Contrato ativo ok: on-chain symbol=${sym}`, 'success');
+    } catch (e) {
+      addLog(`⚠️ Não foi possível ler symbol() do ativo (${e.message}) — seguindo com endereço do catálogo.`, 'warn');
+    }
+
+    const deadline = Math.floor(Date.now()/1000) + 300;
+    const isV3 = (CONFIG.network === 'ethereum' || CONFIG.network === 'arbitrum');
+    const FEE_TIERS_V3 = [3000, 500, 10000, 100];
+    const routerABIv2 = [
+      "function swapExactTokensForTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external returns (uint[] memory amounts)",
+      "function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts)"
+    ];
+    const routerABIv3 = [
+      "function exactInputSingle((address tokenIn,address tokenOut,uint24 fee,address recipient,uint256 deadline,uint256 amountIn,uint256 amountOutMinimum,uint160 sqrtPriceLimitX96)) external payable returns (uint256 amountOut)"
+    ];
+    const router = new ethers.Contract(net.router, isV3 ? routerABIv3 : routerABIv2, state.wallet);
+    const gasPrice = await state.provider.getFeeData();
+    const gasOpts = { gasLimit: isV3 ? 450000n : 350000n, maxFeePerGas: gasPrice.maxFeePerGas, maxPriorityFeePerGas: gasPrice.maxPriorityFeePerGas };
+
+    const usdc = new ethers.Contract(pair.tokenOut, tokenABI, state.wallet);
+    const stock = new ethers.Contract(pair.tokenIn, tokenABI, state.wallet);
+    const priceAtExec = state.currentPrice || 0;
+
+    let tx;
+    if (direction === 'BUY') {
+      // USDC → ativo
+      const usdcBal = await usdc.balanceOf(state.walletAddress);
+      if (usdcBal === 0n) {
+        addLog('Saldo USDC insuficiente para BUY.', 'error');
+        state.openSwap = false; hidePendingSwap(); return null;
+      }
+      let amountIn = usdcBal;
+      if (opts.amountToken != null) amountIn = opts.amountToken < usdcBal ? opts.amountToken : usdcBal;
+      else if (CONFIG.stakePct && CONFIG.stakePct < 100) {
+        amountIn = (usdcBal * BigInt(Math.floor(CONFIG.stakePct * 100))) / 10000n;
+      }
+      const allow = await usdc.allowance(state.walletAddress, net.router);
+      if (allow < amountIn) {
+        const approveTx = await usdc.approve(net.router, amountIn);
+        await approveTx.wait();
+        addLog('Approve USDC ok', 'info');
+      }
+      let amountOutMin = 0n;
+      if (priceAtExec > 0) {
+        const usdcHuman = Number(ethers.formatUnits(amountIn, pair.decimalsOut || 6));
+        const expectedStock = usdcHuman / priceAtExec;
+        const raw = BigInt(Math.floor(expectedStock * Math.pow(10, pair.decimalsIn || 18) * (1 - (CONFIG.slippage || 1) / 100)));
+        amountOutMin = raw > 0n ? raw : 0n;
+      }
+      addLog(`BUY path: ${pair.tokenOut.slice(0,10)}… → ${pair.tokenIn.slice(0,10)}… amountIn=${amountIn}`, 'swap');
+      if (isV3) {
+        const baseParams = {
+          tokenIn: pair.tokenOut,   // USDC
+          tokenOut: pair.tokenIn,   // ativo
+          recipient: state.walletAddress,
+          deadline,
+          amountIn,
+          amountOutMinimum: amountOutMin,
+          sqrtPriceLimitX96: 0n
+        };
+        tx = await trySwapV3ExactInputSingle(router, baseParams, FEE_TIERS_V3, gasOpts);
+      } else {
+        tx = await router.swapExactTokensForTokens(
+          amountIn, amountOutMin,
+          [pair.tokenOut, pair.tokenIn],
+          state.walletAddress, deadline, gasOpts
+        );
+      }
+    } else {
+      // SELL: ativo → USDC
+      const stockBal = await stock.balanceOf(state.walletAddress);
+      if (stockBal === 0n) {
+        addLog(`Saldo de ${pair.symbolIn} insuficiente para SELL.`, 'error');
+        state.openSwap = false; hidePendingSwap(); return null;
+      }
+      let amountIn = stockBal;
+      if (opts.amountToken != null) amountIn = opts.amountToken < stockBal ? opts.amountToken : stockBal;
+      else if (CONFIG.stakePct && CONFIG.stakePct < 100) {
+        amountIn = (stockBal * BigInt(Math.floor(CONFIG.stakePct * 100))) / 10000n;
+      }
+      const allow = await stock.allowance(state.walletAddress, net.router);
+      if (allow < amountIn) {
+        const approveTx = await stock.approve(net.router, amountIn);
+        await approveTx.wait();
+        addLog('Approve ' + pair.symbolIn + ' ok', 'info');
+      }
+      let amountOutMin = 0n;
+      if (priceAtExec > 0) {
+        const stockHuman = Number(ethers.formatUnits(amountIn, pair.decimalsIn || 18));
+        const expectedUsdc = stockHuman * priceAtExec;
+        const raw = BigInt(Math.floor(expectedUsdc * Math.pow(10, pair.decimalsOut || 6) * (1 - (CONFIG.slippage || 1) / 100)));
+        amountOutMin = raw > 0n ? raw : 0n;
+      }
+      addLog(`SELL path: ${pair.tokenIn.slice(0,10)}… → ${pair.tokenOut.slice(0,10)}… amountIn=${amountIn}`, 'swap');
+      if (isV3) {
+        const baseParams = {
+          tokenIn: pair.tokenIn,    // ativo
+          tokenOut: pair.tokenOut,  // USDC
+          recipient: state.walletAddress,
+          deadline,
+          amountIn,
+          amountOutMinimum: amountOutMin,
+          sqrtPriceLimitX96: 0n
+        };
+        tx = await trySwapV3ExactInputSingle(router, baseParams, FEE_TIERS_V3, gasOpts);
+      } else {
+        tx = await router.swapExactTokensForTokens(
+          amountIn, amountOutMin,
+          [pair.tokenIn, pair.tokenOut],
+          state.walletAddress, deadline, gasOpts
+        );
+      }
+    }
+
+    addLog(`📤 TX enviada: ${tx.hash.slice(0,16)}... · ${direction} ${pair.symbolIn}/USDC`, 'swap');
+    state.apiStatus.dex = true;
+    updateAPIStatus();
+    const receipt = await tx.wait();
+    hidePendingSwap();
+    state.openSwap = false;
+    return { hash: tx.hash, gasUsed: receipt.gasUsed.toString(), priceAtExec, symbol: pair.symbolIn, tokenIn: pair.tokenIn, tokenOut: pair.tokenOut };
+  } catch(e) {
+    hidePendingSwap();
+    state.openSwap = false;
+    state.apiStatus.dex = false;
+    updateAPIStatus();
+    addLog('❌ Erro no swap: ' + e.message, 'error');
+    return null;
+  }
+}
+
+
+// Versão SIMULADA do swap (sem carteira ou modo demo)
+async function simulateSwap(direction, priceAtExec) {
+  const pair = TOKEN_PAIRS[CONFIG.pair];
+  const stakeAmount = state.balance > 0 ? state.balance * (CONFIG.stakePct/100) : 1.0;
+  await new Promise(r => setTimeout(r, 800 + Math.random()*400));
+  // Simula resultado com base na variação de preço após o sinal
+  const priceAfter = state.currentPrice;
+  let pnlPct;
+  if(direction === 'BUY') {
+    pnlPct = ((priceAfter - priceAtExec) / priceAtExec) * 100;
+  } else {
+    pnlPct = ((priceAtExec - priceAfter) / priceAtExec) * 100;
+  }
+  const fakeHash = '0xSIM' + Math.random().toString(16).slice(2,12);
+  return { hash: fakeHash, gasUsed: '120000', priceAtExec, pnlPct, simulated: true };
+}
+
+// =============================================
+//  INDICADORES TÉCNICOS
+// =============================================
+function calculateRSI(prices, period=14) {
+  if(prices.length < period+1) return 50;
+  let gains=0, losses=0;
+  for(let i=prices.length-period; i<prices.length; i++) {
+    const ch = prices[i]-prices[i-1];
+    if(ch>=0) gains+=ch; else losses+=Math.abs(ch);
+  }
+  const avgGain=gains/period, avgLoss=losses/period;
+  if(avgLoss===0) return 100;
+  return 100-(100/(1+avgGain/avgLoss));
+}
+function calculateVolatility(prices) {
+  if(prices.length<2) return 0;
+  const mean=prices.reduce((a,b)=>a+b,0)/prices.length;
+  const variance=prices.reduce((a,b)=>a+Math.pow(b-mean,2),0)/prices.length;
+  return Math.sqrt(variance)/mean;
+}
+function calculateSMA(prices, period) {
+  if(prices.length<period) return null;
+  return prices.slice(-period).reduce((a,b)=>a+b,0)/period;
+}
+function calculateEMA(prices, period) {
+  if(prices.length<period) return null;
+  const mult=2/(period+1);
+  let ema=prices.slice(0,period).reduce((a,b)=>a+b,0)/period;
+  for(let i=period;i<prices.length;i++) ema=(prices[i]-ema)*mult+ema;
+  return ema;
+}
+function calculateMACD(prices) {
+  if(prices.length<26) return {macd:0,signal:0,histogram:0};
+  const ema12=calculateEMA(prices,12), ema26=calculateEMA(prices,26);
+  if(ema12===null||ema26===null) return {macd:0,signal:0,histogram:0};
+  const macd=ema12-ema26;
+  const macdHistory=[];
+  for(let i=26;i<prices.length;i++) {
+    const sl=prices.slice(0,i+1);
+    const e12=calculateEMA(sl,12), e26=calculateEMA(sl,26);
+    if(e12!==null&&e26!==null) macdHistory.push(e12-e26);
+  }
+  if(macdHistory.length<9) return {macd,signal:0,histogram:0};
+  const signal=calculateEMA(macdHistory,9);
+  return {macd,signal:signal||0,histogram:macd-(signal||0)};
+}
+function calculateBollingerBands(prices, period=20, mult=2) {
+  if(prices.length<period) return null;
+  const sma=calculateSMA(prices,period);
+  const slice=prices.slice(-period);
+  const variance=slice.reduce((s,p)=>s+Math.pow(p-sma,2),0)/period;
+  const stdDev=Math.sqrt(variance);
+  return {upper:sma+(mult*stdDev),middle:sma,lower:sma-(mult*stdDev)};
+}
+
+// =============================================
+//  21 SECURITY CHECKS (todos os originais, adaptados para DEX)
+// =============================================
+function performSecurityChecks() {
+  const checks = {
+    // 18. Price history length — min 25 candles
+    priceHistoryCheck: { passed: false, reason: 'Dados insuficientes', value: 0 },
+    // 8. RSI
+    rsiCheck:         { passed: true, reason: 'OK', value: 0 },
+    // 9. Volatility
+    volatilityCheck:  { passed: true, reason: 'OK', value: 0 },
+    // 10. Bollinger Bands
+    bollingerCheck:   { passed: true, reason: 'OK', value: 0 },
+    // 11. SMA 20
+    smaCheck:         { passed: true, reason: 'OK', value: 0 },
+    // 12. MACD histogram
+    macdCheck:        { passed: true, reason: 'OK', value: 0 },
+    // 5. Max trades per day
+    dailyLimitCheck:  { passed: true, reason: 'OK', value: 0 },
+    // 14. Taxa de Acerto (when >= 5 trades)
+    winRateCheck:     { passed: true, reason: 'OK', value: 0 },
+    // 13. Consecutive losses
+    consecutiveLossCheck: { passed: true, reason: 'OK', value: 0 },
+    // 15/16. Daily P&L vs stop/take
+    balanceCheck:     { passed: true, reason: 'OK', value: 0 },
+    // 20. Open contract
+    openSwapCheck:    { passed: true, reason: 'OK', value: 0 },
+    // 6. Trading hours
+    tradingHoursCheck:{ passed: true, reason: 'OK', value: 0 },
+    // Wallet connected (substitui Deriv WS connection #19)
+    walletConnCheck:  { passed: true, reason: 'OK', value: 0 },
+    allChecksPassed: false
+  };
+
+  // 18. Histórico de preços
+  if(state.priceHistory.length < 25) { checks.allChecksPassed = false; return checks; }
+  checks.priceHistoryCheck = { passed: true, reason: `${state.priceHistory.length} candles`, value: state.priceHistory.length };
+
+  // 8. RSI
+  const rsi = calculateRSI(state.priceHistory, 14);
+  checks.rsiCheck.value = rsi.toFixed(2);
+  checks.rsiCheck.passed = (rsi > CONFIG.rsiLow && rsi < CONFIG.rsiHigh);
+  checks.rsiCheck.reason = `RSI: ${rsi.toFixed(2)} (${checks.rsiCheck.passed?'Normal':'Extremo'})`;
+
+  // 9. Volatilidade
+  const vol = calculateVolatility(state.priceHistory.slice(-20));
+  checks.volatilityCheck.value = (vol*10000).toFixed(4);
+  checks.volatilityCheck.passed = vol < CONFIG.maxVolatility;
+  checks.volatilityCheck.reason = `Vol: ${(vol*10000).toFixed(4)}% (${checks.volatilityCheck.passed?'OK':'Alta'})`;
+
+  // 10. Bollinger Bands
+  const bb = calculateBollingerBands(state.priceHistory, 20);
+  checks.bollingerCheck.value = bb ? 'Dentro' : 'Fora';
+  checks.bollingerCheck.passed = !!(bb && state.currentPrice > bb.lower && state.currentPrice < bb.upper);
+  checks.bollingerCheck.reason = `Preço ${checks.bollingerCheck.passed?'dentro':'fora'} das bandas`;
+
+  // 11. SMA 20
+  const sma20 = calculateSMA(state.priceHistory, 20);
+  checks.smaCheck.value = sma20 ? sma20.toFixed(2) : 'N/A';
+  checks.smaCheck.passed = !!sma20;
+  if(sma20) checks.smaCheck.reason = `${state.currentPrice>sma20?'Acima':'Abaixo'} da SMA20 (${sma20.toFixed(2)})`;
+
+  // 12. MACD
+  const macd = calculateMACD(state.priceHistory);
+  checks.macdCheck.value = macd.histogram.toFixed(6);
+  checks.macdCheck.passed = !isNaN(macd.histogram);
+  checks.macdCheck.reason = `MACD hist: ${macd.histogram>0?'Positivo':'Negativo'} (${macd.histogram.toFixed(6)})`;
+
+  // 5. Limite diário de trades
+  checks.dailyLimitCheck.passed = state.tradesToday < CONFIG.maxTrades;
+  checks.dailyLimitCheck.reason = `${state.tradesToday}/${CONFIG.maxTrades} swaps hoje`;
+  checks.dailyLimitCheck.value = `${state.tradesToday}/${CONFIG.maxTrades}`;
+
+  // 14. Taxa de Acerto (só verifica quando >= 5 trades)
+  const total = state.wins + state.losses;
+  if(total >= 5) {
+    const wr = (state.wins/total)*100;
+    checks.winRateCheck.passed = wr >= 55;
+    checks.winRateCheck.reason = `Taxa de Acerto: ${wr.toFixed(1)}%`;
+  } else {
+    checks.winRateCheck.passed = true;
+    checks.winRateCheck.reason = 'Histórico < 5 trades';
+  }
+
+  // 13. Perdas consecutivas (max 5 antes de aviso, max 3 antes de reduzir stake)
+  checks.consecutiveLossCheck.passed = state.consecutiveLosses < 3;
+  checks.consecutiveLossCheck.reason = `${state.consecutiveLosses} perdas consecutivas (max 3)`;
+  if(state.consecutiveLosses >= 5) addLog('⚠️ 5 perdas consecutivas! Reduzindo stake.', 'warn');
+
+  // 15/16. Lucro diário vs stop/take
+  checks.balanceCheck.passed = state.dailyProfitPct > CONFIG.stopLoss && state.dailyProfitPct < CONFIG.takeProfit;
+  checks.balanceCheck.reason = `P&L diário: ${state.dailyProfitPct.toFixed(2)}% (SL:${CONFIG.stopLoss}% TP:+${CONFIG.takeProfit}%)`;
+
+  // 20. Sem swap em aberto
+  checks.openSwapCheck.passed = !state.openSwap;
+  checks.openSwapCheck.reason = state.openSwap ? 'Swap em andamento' : 'Sem operação aberta';
+
+  // 6. Horário de trading
+  checks.tradingHoursCheck.passed = isWithinTradingHours();
+  checks.tradingHoursCheck.reason = `Horário: ${CONFIG.tradeStartHour}h–${CONFIG.tradeEndHour}h`;
+
+  // 19. Carteira conectada (substitui Deriv WS)
+  checks.walletConnCheck.passed = !!(state.wallet && state.provider && state.apiStatus.provider);
+  checks.walletConnCheck.reason = state.wallet ? `Conectado: ${state.walletAddress?.slice(0,10)}...` : 'Sem carteira';
+
+  checks.allChecksPassed = Object.keys(checks).filter(k=>k!=='allChecksPassed').every(k=>checks[k].passed);
+  return checks;
+}
+
+function displaySecurityResults(analyses, direction, resultEl) {
+  const items = [
+    {key:'priceHistoryCheck',  label:'Histórico (≥25 candles)'},
+    {key:'rsiCheck',           label:'RSI'},
+    {key:'volatilityCheck',    label:'Volatilidade'},
+    {key:'bollingerCheck',     label:'Bollinger Bands'},
+    {key:'smaCheck',           label:'SMA 20'},
+    {key:'macdCheck',          label:'MACD Histograma'},
+    {key:'dailyLimitCheck',    label:'Limite Diário'},
+    {key:'winRateCheck',       label:'Taxa de Acerto'},
+    {key:'consecutiveLossCheck',label:'Perdas Consecutivas'},
+    {key:'balanceCheck',       label:'P&L Diário'},
+    {key:'openSwapCheck',      label:'Sem Swap Aberto'},
+    {key:'tradingHoursCheck',  label:'Horário de Trading'},
+    {key:'walletConnCheck',    label:'Carteira Conectada'}
+  ];
+  let html = '<div style="font-size:11px;line-height:1.7;margin-top:8px">';
+  items.forEach(item => {
+    const c = analyses[item.key];
+    if(!c) return;
+    const color = c.passed ? 'var(--green)' : 'var(--red)';
+    html += `<div style="color:${color}">${c.passed?'✅':'❌'} ${item.label}: ${c.reason}</div>`;
+  });
+  html += '</div>';
+  const header = analyses.allChecksPassed
+    ? `<div class="simulation-good">✅ CONDIÇÕES OK — Executando ${direction}...</div>`
+    : `<div class="simulation-bad">⚠️ CONDIÇÕES NÃO IDEAIS — Swap bloqueado</div>`;
+  resultEl.innerHTML = header + html;
+  resultEl.style.display = 'block';
+}
+
+// =============================================
+//  SLIDERS
+// =============================================
+function updateSecurity() {
+  const level = parseInt(document.getElementById('securityLevel').value);
+  CONFIG.securityLevel = level;
+  document.getElementById('securityValue').textContent = level + '%';
+  const factor = (level - 10) / 90;
+  CONFIG.rsiLow = 40 - (20 * factor);
+  CONFIG.rsiHigh = 60 + (20 * factor);
+  document.getElementById('rsiRange').textContent = `${Math.floor(CONFIG.rsiLow)}/${Math.floor(CONFIG.rsiHigh)}`;
+  checkRiskAlert();
+}
+
+function updateRisk() {
+  const risk = parseInt(document.getElementById('riskLevel').value);
+  CONFIG.riskLevel = risk;
+  document.getElementById('riskValue').textContent = risk + '%';
+  CONFIG.minScore = Math.max(10, 40 - (risk-10)*0.3);
+  CONFIG.maxVolatility = 0.001 + (risk-10)*0.00001;
+  document.getElementById('minScoreDisplay').textContent = CONFIG.minScore.toFixed(0);
+  checkRiskAlert();
+}
+
+function checkRiskAlert() {
+  const box = document.getElementById('riskAlertBox');
+  const msg = document.getElementById('riskAlertMessage');
+  const risky = CONFIG.riskLevel > 80 || CONFIG.securityLevel < 30;
+  if(risky) {
+    let m = '';
+    if(CONFIG.riskLevel > 80 && CONFIG.securityLevel < 30) m = 'PERIGO CRÍTICO! Risco alto + Segurança baixa.';
+    else if(CONFIG.riskLevel > 80) m = `Risco MUITO ALTO (${CONFIG.riskLevel}%) — Reduza para 60% ou menos.`;
+    else m = `Segurança MUITO BAIXA (${CONFIG.securityLevel}%) — Aumente para 50% ou mais.`;
+    msg.textContent = m;
+    box.classList.add('show');
+  } else {
+    box.classList.remove('show');
+  }
+}
+
+function updateBalance() {
+  const sPct  = parseFloat(document.getElementById('stakePct').value)  || 5;
+  const slPct = parseFloat(document.getElementById('slPct').value)     || 3;
+  const tpPct = parseFloat(document.getElementById('tpPct').value)     || 8;
+  const maxT  = parseInt(document.getElementById('maxTradesInput').value) || 5;
+  CONFIG.stakePct = sPct;
+  CONFIG.stopLoss = -Math.abs(slPct);
+  CONFIG.takeProfit = tpPct;
+  CONFIG.maxTrades = maxT;
+  const stake = state.balance > 0 ? state.balance * sPct/100 : 0;
+  document.getElementById('stakeUSD').textContent = stake.toFixed(6);
+  document.getElementById('slUSD').textContent = slPct.toFixed(1);
+  document.getElementById('tpUSD').textContent = tpPct.toFixed(1);
+  document.getElementById('dailyTarget').textContent = `+${tpPct.toFixed(1)}%`;
+  document.getElementById('dailyStop').textContent = `-${slPct.toFixed(1)}%`;
+}
+
+// =============================================
+
+//  BOT CONTROLS
+// =============================================
+// =============================================
+//  CONSENTIMENTO DA TAXA (exibido a cada início de sessão do bot)
+//  Isso é só uma tela de confirmação DENTRO do app — não substitui,
+//  em nenhuma hipótese, a assinatura individual de cada transação de
+//  taxa na wallet do usuário. Ver chargeServiceFee().
+// =============================================
+function startBot() {
+  if(state.botRunning) { addLog('Bot já está rodando.', 'warn'); return; }
+  if(!state.wallet) {
+    if(window.HG && HG.modo()==='holograma') addLog('ℹ️ Sem carteira conectada: a regra vai operar em SIMULAÇÃO (carteira virtual, preço real). Conecte a MetaMask para operar on-chain.', 'warn');
+    else { addLog('Conecte a carteira primeiro!', 'error'); return; }
+  }
+  document.getElementById('feeConsentPct').textContent = (SERVICE_FEE_BPS/100).toFixed(2) + '%';
+  document.getElementById('feeConsentOverlay').style.display = 'flex';
+}
+
+function closeFeeConsent() {
+  document.getElementById('feeConsentOverlay').style.display = 'none';
+}
+
+function confirmFeeConsentAndStart() {
+  closeFeeConsent();
+  addLog('🚀 Iniciando bot de swap...', 'info');
+  addLog((window.OCTO247 && OCTO247.active)
+    ? `💡 Taxa de serviço: ${(SERVICE_FEE_BPS/100).toFixed(2)}% sobre lucro, ${OCTO247.feeConsent ? 'enviada automaticamente conforme a autorização que você deu no pareamento 24/7' : 'DESLIGADA (você não autorizou no pareamento 24/7)'}.`
+    : `💡 Taxa de serviço: ${(SERVICE_FEE_BPS/100).toFixed(2)}% sobre lucro, cobrada por transação separada e aprovada por você a cada operação vencedora.`, 'info');
+  state.botRunning = true;
+  updateStatus('online');
+  updateConnectionBar('connected', `Bot ativo — ${NETWORKS[CONFIG.network].dex} | Par: ${TOKEN_PAIRS[CONFIG.pair].symbolIn}/${TOKEN_PAIRS[CONFIG.pair].symbolOut}`);
+  updateAPIStatus();
+  startPriceFeed();
+  startTradingStrategy();
+}
+
+function pauseBot() {
+  if(!state.botRunning) { addLog('Bot já está parado.', 'warn'); return; }
+  state.botRunning = false;
+  state.strategyActive = false;
+  updateStatus('paused');
+  updateConnectionBar('connecting', 'Bot pausado pelo usuário.');
+  addLog('⏸ Bot pausado.', 'warn');
+}
+
+function stopBot() {
+  state.botRunning = false;
+  state.strategyActive = false;
+  if(state.priceInterval) { clearInterval(state.priceInterval); state.priceInterval = null; }
+  if(state.strategyInterval) { clearTimeout(state.strategyInterval); state.strategyInterval = null; }
+  updateStatus('offline');
+  updateConnectionBar('', 'Bot parado pelo usuário.');
+  addLog('⏹ Bot parado.', 'error');
+  updateUI();
+}
+
+function resetDaily() {
+  try { HG.resetDia(); } catch(e) {}
+  state.dailyProfitPct = 0; state.tradesToday = 0; state.wins = 0; state.losses = 0;
+  state.trades = []; state.consecutiveLosses = 0; state.isWaitingForRecovery = false;
+  updateUI(); updateTradesTable();
+  addLog('🔄 Estatísticas diárias resetadas.', 'info');
+}
+
+// =============================================
+//  PRICE FEED
+// =============================================
+function startPriceFeed() {
+  if(state.priceInterval) clearInterval(state.priceInterval);
+  const tick = async () => {
+    if(!state.botRunning) return;
+    const price = await fetchPrice();
+    if(price > 0) updatePrice(price);
+  };
+  tick();
+  state.priceInterval = setInterval(tick, 8000); // Binance tem rate limit bem mais folgado, mas mantemos 8s
+}
+
+function updatePrice(price) {
+  const prev = state.currentPrice;
+  state.currentPrice = price;
+  state.priceTs = Date.now();
+  state.priceHistory.push(price);
+  if(state.priceHistory.length > 120) state.priceHistory.shift();
+  document.getElementById('currentPrice').textContent = '$' + price.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:4});
+  if(prev > 0) {
+    const chg = ((price-prev)/prev)*100;
+    const el = document.getElementById('priceChange');
+    el.textContent = (chg>=0?'+':'')+chg.toFixed(4)+'%';
+    el.style.color = chg >= 0 ? 'var(--green)' : 'var(--red)';
+  }
+  updateCharts();
+  // Publica o estado ao vivo no Firebase para o Dashboard Analisador ler
+  state.snapshotCount++;
+  if(db) {
+    const avg = state.latencyHistory.length ? state.latencyHistory.reduce((a,b)=>a+b,0)/state.latencyHistory.length : 0;
+    const max = state.latencyHistory.length ? Math.max(...state.latencyHistory) : 0;
+    db.ref('live_state').set({
+      // campos equivalentes a /api/latest
+      currentPrice: state.currentPrice, priceHistory: state.priceHistory.slice(-100),
+      dailyProfit: state.dailyProfitPct, wins: state.wins, losses: state.losses,
+      tradesToday: state.tradesToday, maxTrades: CONFIG.maxTrades, balance: state.balance,
+      securityLevel: CONFIG.securityLevel, riskLevel: CONFIG.riskLevel,
+      stopLoss: CONFIG.stopLoss, takeProfit: CONFIG.takeProfit, maxVolatility: CONFIG.maxVolatility,
+      botRunning: state.botRunning, openContract: state.openSwap,
+      consecutiveLosses: state.consecutiveLosses, symbol: CONFIG.pair,
+      walletAddress: state.walletAddress,
+      // campos equivalentes a /api/dashboard
+      snapshots: state.snapshotCount, uptime_since: state.startedAt,
+      circuit_breaker: 'CLOSED', data_fresh: true,
+      latency: { last_ms: state.lastLatencyMs, avg_ms: avg, max_ms: max, history: state.latencyHistory },
+      updatedAt: Date.now()
+    }).catch(e => console.warn('Falha ao publicar live_state:', e.message));
+  }
+}
+
+// =============================================
+//  MANUAL TRADE
+// =============================================
+function manualSwap(direction) {
+  if(!state.botRunning) { addLog('Inicie o bot primeiro.', 'error'); return; }
+  addLog(`Iniciando análise de segurança para ${direction}...`, 'info');
+  runSecurityAnalysis(direction);
+}
+
+// =============================================
+//  SECURITY ANALYSIS + SIMULATION
+// =============================================
+function runSecurityAnalysis(direction) {
+  const panel = document.getElementById('simulationPanel');
+  const resultEl = document.getElementById('simulationResult');
+  const timerEl = document.getElementById('simulationTimer');
+  panel.classList.add('simulation-active');
+  resultEl.style.display = 'none';
+  let timeRemaining = 2.0;
+  timerEl.textContent = `ANALISANDO: ${timeRemaining.toFixed(1)}s`;
+  const tickInterval = setInterval(() => {
+    timeRemaining -= 0.3;
+    timerEl.textContent = `ANALISANDO: ${Math.max(0,timeRemaining).toFixed(1)}s`;
+    if(timeRemaining <= 0) {
+      clearInterval(tickInterval);
+      const analyses = performSecurityChecks();
+      displaySecurityResults(analyses, direction, resultEl);
+      if(analyses.allChecksPassed) {
+        setTimeout(() => {
+          addLog(`✅ Análise OK! Executando swap ${direction}...`, 'success');
+          processSwap(direction);
+        }, 300);
+      } else {
+        addLog(`⚠️ Análise detectou risco. Swap bloqueado.`, 'warn');
+      }
+      setTimeout(() => { panel.classList.remove('simulation-active'); }, 3000);
+    }
+  }, 300);
+}
+
+async function processSwap(direction) {
+  const priceAtExec = state.currentPrice;
+  let result = null;
+
+  // Redução de stake por perdas consecutivas (#13)
+  let effectiveStakePct = CONFIG.stakePct;
+  if(state.consecutiveLosses >= 3) {
+    effectiveStakePct = CONFIG.stakePct * 0.5;
+    addLog(`Stake reduzido para ${effectiveStakePct.toFixed(1)}% (${state.consecutiveLosses} perdas consecutivas)`, 'warn');
+  }
+  if(state.consecutiveLosses >= 5) {
+    addLog('⚠️ 5+ perdas consecutivas — aguardando recuperação.', 'warn');
+  }
+
+  if(state.wallet && state.apiStatus.provider && state.balance > 0.001) {
+    result = await executeSwap(direction);
+  } else {
+    // Modo simulado
+    addLog('Carteira não conectada ou saldo baixo — modo SIMULAÇÃO', 'warn');
+    result = await simulateSwap(direction, priceAtExec);
+  }
+
+  if(result) {
+    await refreshBalance();
+    // Calcula P&L: comparar preço após vs preço ao executar
+    await new Promise(r => setTimeout(r, 2000));
+    const priceAfter = state.currentPrice;
+    let pnlPct;
+    if(result.simulated) {
+      pnlPct = result.pnlPct || 0;
+    } else {
+      pnlPct = direction === 'BUY'
+        ? ((priceAfter - priceAtExec) / priceAtExec) * 100
+        : ((priceAtExec - priceAfter) / priceAtExec) * 100;
+    }
+    await handleSwapResult(direction, pnlPct, priceAtExec, priceAfter, result.hash, result.simulated);
+  }
+}
+
+// =============================================
+//  RESULTADO DO SWAP
+// =============================================
+async function handleSwapResult(direction, pnlPct, priceIn, priceOut, txHash, wasSimulated) {
+  const isWin = pnlPct > 0;
+  state.tradesToday++;
+  state.dailyProfitPct += pnlPct;
+  state.lastProfitPct = pnlPct;
+  const pair = TOKEN_PAIRS[CONFIG.pair];
+  const trade = {
+    id: Date.now(),
+    time: new Date().toLocaleTimeString('pt-BR'),
+    pair: `${pair.symbolIn}/${pair.symbolOut}`,
+    direction,
+    priceIn: priceIn.toFixed(2),
+    priceOut: priceOut.toFixed(2),
+    result: isWin ? 'WIN' : 'LOSS',
+    pnlPct: pnlPct.toFixed(3),
+    txHash: txHash ? txHash.slice(0,12)+'...' : 'SIM',
+    feeStatus: null
+  };
+  state.trades.unshift(trade);
+  if(isWin) { state.wins++; state.consecutiveLosses = 0; }
+  else { state.losses++; state.consecutiveLosses++; }
+  addLog(`${isWin?'✅ WIN':'❌ LOSS'} | ${direction} ${pair.symbolIn}/${pair.symbolOut} | P&L: ${pnlPct>=0?'+':''}${pnlPct.toFixed(3)}%`, isWin?'success':'error');
+  document.getElementById('lastTrade').textContent = new Date().toLocaleTimeString('pt-BR').slice(0,5);
+  updateUI();
+  updateTradesTable();
+  updateCharts();
+  checkDailyLimits();
+  saveToStorage();
+
+  // Taxa de serviço: só em operações VENCEDORAS, só com carteira real
+  // conectada (nunca em modo simulado), e sempre como transação própria,
+  // assinada individualmente pelo usuário. Se ele recusar no popup da
+  // wallet, o trade continua valendo — só a taxa não é cobrada.
+  if(isWin && !wasSimulated && state.wallet) {
+    trade.feeStatus = await chargeServiceFee(pnlPct);
+    updateTradesTable();
+  }
+}
+
+// =============================================
+//  COBRANÇA DA TAXA DE SERVIÇO (transação separada e opt-in por operação)
+// =============================================
+async function chargeServiceFee(pnlPct) {
+  try {
+    if(!SERVICE_FEE_RECIPIENT || SERVICE_FEE_RECIPIENT === "0x0000000000000000000000000000000000dEaD") {
+      addLog('⚠️ SERVICE_FEE_RECIPIENT ainda não configurado — taxa não cobrada.', 'warn');
+      return 'not-configured';
+    }
+    const auto = !!(window.OCTO247 && OCTO247.active);
+    if(auto && !OCTO247.feeConsent) { addLog('ℹ️ Modo 24/7 sem autorização de taxa automática — taxa não cobrada.', 'warn'); return 'skipped'; }
+    const net = NETWORKS[CONFIG.network];
+    const profitAmount = state.balance * (pnlPct / 100); // lucro estimado em unidades do token nativo
+    if(profitAmount <= 0) return 'no-profit';
+    const feeAmount = profitAmount * (SERVICE_FEE_BPS / 10000);
+    if(feeAmount <= 0) return 'no-profit';
+
+    addLog(`💳 Solicitando aprovação da taxa de serviço (${(SERVICE_FEE_BPS/100).toFixed(2)}% do lucro ≈ ${feeAmount.toFixed(6)} ${net.symbol}) na sua wallet...`, 'info');
+
+    // A própria wallet do usuário exibe o valor exato antes de assinar —
+    // esse popup não pode ser pulado ou automatizado por este código.
+    const feeTx = await state.wallet.sendTransaction({
+      to: SERVICE_FEE_RECIPIENT,
+      value: ethers.parseEther(feeAmount.toFixed(18))
+    });
+    addLog(`📤 Taxa enviada: ${feeTx.hash.slice(0,16)}...`, 'success');
+    await feeTx.wait();
+    return 'paid';
+  } catch(e) {
+    if(e.code === 'ACTION_REJECTED' || e.code === 4001) {
+      addLog('ℹ️ Taxa de serviço recusada pelo usuário nesta operação. O lucro do trade não é afetado.', 'warn');
+      return 'rejected';
+    }
+    addLog('❌ Erro ao cobrar taxa de serviço: ' + e.message, 'error');
+    return 'error';
+  }
+}
+
+// =============================================
+//  ESTRATÉGIA DE TRADING
+// =============================================
+function isWithinTradingHours() {
+  const startH = parseInt(document.getElementById('tradeStartHour')?.value ?? 9);
+  const endH   = parseInt(document.getElementById('tradeEndHour')?.value   ?? 23);
+  const now = new Date();
+  const h = now.getHours() + now.getMinutes()/60;
+  return h >= startH && h < endH;
+}
+
+function startTradingStrategy() {
+  // Modo "Só Holograma": a regra do Python decide. Nos outros modos vale o SEU trader (código abaixo, igual ao original).
+  if(window.HG && HG.modo()==='holograma') { if(!state.botRunning) return; HG.iniciar(); return; }
+  if(!state.botRunning || state.strategyActive) return;
+  state.strategyActive = true;
+
+  // 6. Horário de trading
+  if(!isWithinTradingHours()) {
+    document.getElementById('aiDecision').textContent = '⏸ Fora do horário';
+    document.getElementById('aiReason').textContent = `Opera das ${CONFIG.tradeStartHour}h às ${CONFIG.tradeEndHour}h`;
+    state.strategyActive = false;
+    state.strategyInterval = setTimeout(startTradingStrategy, 30000);
+    return;
+  }
+
+  // 21. Closing flag / swap em aberto
+  if(state.openSwap) {
+    state.strategyActive = false;
+    state.strategyInterval = setTimeout(startTradingStrategy, 2000);
+    return;
+  }
+
+  // 18. Price history length
+  if(state.priceHistory.length < 25) {
+    document.getElementById('aiDecision').textContent = '⏳ Carregando...';
+    document.getElementById('aiReason').textContent = `${state.priceHistory.length}/25 preços carregados`;
+    state.strategyActive = false;
+    state.strategyInterval = setTimeout(startTradingStrategy, 2000);
+    return;
+  }
+
+  // Checks 10+: win rate, perdas consecutivas, daily limits
+  const total = state.wins + state.losses;
+  if(total >= 10) {
+    const wr = (state.wins/total)*100;
+    if(wr < 55) {
+      if(!state.isWaitingForRecovery) {
+        state.isWaitingForRecovery = true;
+        addLog(`Win rate ${wr.toFixed(1)}% < 55%. Aguardando recuperação...`, 'warn');
+      }
+      state.strategyActive = false;
+      state.strategyInterval = setTimeout(startTradingStrategy, 5000);
+      return;
+    } else if(state.isWaitingForRecovery) {
+      state.isWaitingForRecovery = false;
+      addLog(`Win rate recuperado: ${wr.toFixed(1)}%.`, 'info');
+    }
+  }
+
+  // Checar limites diários
+  if(checkDailyLimits()) return;
+
+  // Calcular indicadores
+  const rsi   = calculateRSI(state.priceHistory, 14);
+  const sma20 = calculateSMA(state.priceHistory, 20);
+  const macd  = calculateMACD(state.priceHistory);
+  const bb    = calculateBollingerBands(state.priceHistory, 20);
+  const vol   = calculateVolatility(state.priceHistory.slice(-20));
+
+  document.getElementById('aiDecision').textContent = '— Analisando —';
+  document.getElementById('aiReason').textContent = `RSI:${rsi.toFixed(1)} | SMA:${sma20?sma20.toFixed(2):'—'} | Vol:${(vol*10000).toFixed(3)}%`;
+
+  // 5. Max trades
+  if(state.tradesToday >= CONFIG.maxTrades) { checkDailyLimits(); state.strategyActive=false; return; }
+
+  // 9. Volatilidade
+  if(vol >= CONFIG.maxVolatility) {
+    document.getElementById('aiReason').textContent = `⚠️ Volatilidade alta: ${(vol*10000).toFixed(3)}%`;
+    state.strategyActive = false;
+    state.strategyInterval = setTimeout(startTradingStrategy, 2000);
+    return;
+  }
+
+  // 10. Bollinger Bands (preço dentro = mercado normal)
+  if(!bb || state.currentPrice <= bb.lower || state.currentPrice >= bb.upper) {
+    state.strategyActive = false;
+    state.strategyInterval = setTimeout(startTradingStrategy, 2000);
+    return;
+  }
+
+  // 13. Perdas consecutivas máximas
+  if(state.consecutiveLosses >= 5) {
+    addLog('5+ perdas consecutivas — pausando por 60s', 'warn');
+    state.strategyActive = false;
+    state.strategyInterval = setTimeout(startTradingStrategy, 60000);
+    return;
+  }
+
+  // Geração de sinal: RSI + SMA + MACD
+  let dir = null;
+  // 8. RSI + 11. SMA + 12. MACD
+  if(rsi < CONFIG.rsiLow && sma20 !== null && state.currentPrice > sma20 && macd.histogram > 0) {
+    dir = 'BUY';
+  } else if(rsi > CONFIG.rsiHigh && sma20 !== null && state.currentPrice < sma20 && macd.histogram < 0) {
+    dir = 'SELL';
+  }
+
+  if(dir) {
+    document.getElementById('aiDecision').textContent = `→ ${dir}`;
+    document.getElementById('aiReason').textContent = `RSI:${rsi.toFixed(1)} | MACD:${macd.histogram>0?'+':''} ${macd.histogram.toFixed(6)}`;
+    addLog(`📊 SINAL ${dir}: RSI=${rsi.toFixed(1)}, Vol OK, BB OK, MACD ${dir==='BUY'?'positivo':'negativo'}`, 'success');
+        if(window.HG && HG.modo()==='combinado') {
+      const v = HG.permite(dir);
+      if(!v.ok) {
+        if(v.log) addLog(`🛡️ Limitador do Holograma vetou ${dir}: ${v.motivo}`, 'warn');
+        document.getElementById('aiReason').textContent = `🛡️ ${dir} vetado pelo Holograma (${v.curto})`;
+        state.strategyActive = false;
+        state.strategyInterval = setTimeout(startTradingStrategy, 3000);
+        return;
+      }
+    }
+    runSecurityAnalysis(dir);
+  }
+
+  state.strategyActive = false;
+  state.strategyInterval = setTimeout(startTradingStrategy, 3000);
+}
+
+// =============================================
+//  DAILY LIMITS (#3 Stop Loss, #4 Take Profit)
+// =============================================
+function checkDailyLimits() {
+  if(window.HG && HG.modo()==='holograma') return checkDailyLimitsHolograma();
+  // 15. Daily P&L stop loss
+  if(state.dailyProfitPct <= CONFIG.stopLoss) {
+    addLog(`🛑 Stop Loss diário atingido (${state.dailyProfitPct.toFixed(2)}% / ${CONFIG.stopLoss}%). Bot encerrado.`, 'error');
+    stopBot();
+    return true;
+  }
+  // 15. Daily P&L take profit
+  if(state.dailyProfitPct >= CONFIG.takeProfit) {
+    addLog(`🏁 Meta diária atingida (+${state.dailyProfitPct.toFixed(2)}%). Bot encerrado.`, 'success');
+    stopBot();
+    return true;
+  }
+  // 5. Max trades
+  if(state.tradesToday >= CONFIG.maxTrades) {
+    addLog(`🔒 ${CONFIG.maxTrades} swaps realizados hoje. Bot encerrado.`, 'warn');
+    stopBot();
+    return true;
+  }
+  return false;
+}
+
+function checkDailyLimitsHolograma() {
+  // Opcional (caixa "Aplicar stop/meta diários à regra"). Desligado = como no Python, que não tem limite diário.
+  if(!(window.HG && HG.limitesDia())) return false;
+  const parar = async (msg, tipo) => {
+    addLog(msg, tipo);
+    try { await HG.sairAgora('Limite diário atingido'); } catch(e) { addLog('Falha ao zerar a posição: ' + e.message, 'error'); }
+    stopBot();
+  };
+  if(state.dailyProfitPct <= CONFIG.stopLoss) {
+    parar(`🛑 Stop Loss diário atingido (${state.dailyProfitPct.toFixed(2)}% / ${CONFIG.stopLoss}%). Zerando e encerrando.`, 'error');
+    return true;
+  }
+  if(state.dailyProfitPct >= CONFIG.takeProfit) {
+    parar(`🏁 Meta diária atingida (+${state.dailyProfitPct.toFixed(2)}%). Zerando e encerrando.`, 'success');
+    return true;
+  }
+  return false;
+}
+
+// =============================================
+//  UI UPDATE
+// =============================================
+function updateUI() {
+  document.getElementById('tradesCount').textContent = `${state.tradesToday}/${CONFIG.maxTrades}`;
+  const pnlEl = document.getElementById('tradeProfit');
+  pnlEl.textContent = (state.lastProfitPct>=0?'+':'')+state.lastProfitPct.toFixed(3)+'%';
+  pnlEl.className = state.lastProfitPct >= 0 ? 'dash-card-value positive' : 'dash-card-value negative';
+  document.getElementById('tradeProfitAbs').textContent = `Diário: ${state.dailyProfitPct>=0?'+':''}${state.dailyProfitPct.toFixed(3)}%`;
+  const total = state.wins + state.losses;
+  const wr = total > 0 ? Math.round((state.wins/total)*100) : 0;
+  const wrEl = document.getElementById('winRate');
+  wrEl.textContent = wr + '%';
+  wrEl.className = wr >= 55 ? 'dash-card-value positive' : wr < 40 ? 'dash-card-value negative' : 'dash-card-value';
+  document.getElementById('winCount').textContent = state.wins;
+  document.getElementById('lossCount').textContent = state.losses;
+}
+
+function updateTradesTable() {
+  const tbody = document.getElementById('tradesTable');
+  tbody.innerHTML = '';
+  if(!state.trades.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text3)">Nenhuma operação ainda</td></tr>';
+    return;
+  }
+  state.trades.slice(0,10).forEach(t => {
+    const isBuy = t.direction === 'BUY';
+    const pnl = parseFloat(t.pnlPct);
+    const row = tbody.insertRow();
+    row.innerHTML = `<td>${t.time}</td>
+      <td style="color:var(--text2)">${t.pair}</td>
+      <td style="color:${isBuy?'var(--green)':'var(--red)'};font-weight:700">${t.direction}</td>
+      <td>$${t.valor || t.priceIn}</td>
+      <td class="${t.result==='WIN'?'positive':t.result==='LOSS'?'negative':''}">${t.result}</td>
+      <td class="${isNaN(pnl)?'':pnl>=0?'positive':'negative'}">${isNaN(pnl)?'—':(pnl>=0?'+':'')+pnl.toFixed(3)+'%'}</td>
+      <td style="font-size:10px;color:var(--text3)">${t.txHash}</td>`;
+  });
+}
+
+// =============================================
+//  GRÁFICOS
+// =============================================
+function initCharts() {
+  const baseOpts = () => ({
+    responsive:true, maintainAspectRatio:false, animation:false,
+    plugins:{ legend:{display:false}, tooltip:{backgroundColor:'rgba(10,10,10,0.85)',titleColor:'rgba(240,240,240,0.5)',bodyColor:'#f0f0f0',borderColor:'rgba(255,255,255,0.1)',borderWidth:1} },
+    scales:{
+      x:{ grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'rgba(240,240,240,0.3)',maxRotation:0,maxTicksLimit:5,font:{size:10}} },
+      y:{ grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'rgba(240,240,240,0.3)',font:{size:10}} }
+    }
+  });
+  state.charts.profit = new Chart(document.getElementById('profitChart').getContext('2d'), {
+    type:'line', data:{ labels:[], datasets:[{ label:'P&L%', data:[], borderColor:'#34d399', backgroundColor:'rgba(52,211,153,0.07)', fill:true, tension:0.35, pointRadius:0, borderWidth:1.5 }] },
+    options: baseOpts()
+  });
+  state.charts.price = new Chart(document.getElementById('priceChart').getContext('2d'), {
+    type:'line', data:{ labels:[], datasets:[{ label:'Preço', data:[], borderColor:'#60a5fa', backgroundColor:'rgba(96,165,250,0.07)', fill:true, tension:0.35, pointRadius:0, borderWidth:1.5 }] },
+    options: baseOpts()
+  });
+}
+
+function updateCharts() {
+  if(!state.charts.profit || !state.charts.price) return;
+  const time = new Date().toLocaleTimeString('pt-BR').slice(0,5);
+  const MAX = 60;
+  const pf = state.charts.profit;
+  pf.data.labels.push(time); pf.data.datasets[0].data.push(state.dailyProfitPct);
+  if(pf.data.labels.length > MAX) { pf.data.labels.shift(); pf.data.datasets[0].data.shift(); }
+  pf.update('none');
+  const pc = state.charts.price;
+  pc.data.labels.push(time); pc.data.datasets[0].data.push(state.currentPrice);
+  if(pc.data.labels.length > MAX) { pc.data.labels.shift(); pc.data.datasets[0].data.shift(); }
+  pc.update('none');
+}
+
+// =============================================
+//  STORAGE
+// =============================================
+function saveToStorage() {
+  try {
+    const data = {
+      dailyProfitPct: state.dailyProfitPct, tradesToday: state.tradesToday,
+      wins: state.wins, losses: state.losses, trades: state.trades.slice(0,50),
+      consecutiveLosses: state.consecutiveLosses, lastUpdate: new Date().toISOString(),
+      cfg_stakePct: CONFIG.stakePct, cfg_slPct: -CONFIG.stopLoss,
+      cfg_tpPct: CONFIG.takeProfit, cfg_maxTrades: CONFIG.maxTrades
+    };
+    localStorage.setItem('octocookieSwapBot', JSON.stringify(data));
+    if(db) {
+      const uid = (state.walletAddress||'anonymous').replace(/[.#$[\]]/g,'_').slice(0,30);
+      db.ref('swap_sessions/'+uid).set(data);
+    }
+  } catch(e) { console.warn('Save error:', e); }
+}
+
+function loadFromStorage() {
+  try {
+    const saved = localStorage.getItem('octocookieSwapBot');
+    if(!saved) return;
+    const data = JSON.parse(saved);
+    // Verificar se é novo dia
+    const lastDate = new Date(data.lastUpdate), today = new Date();
+    if(lastDate.getDate() !== today.getDate() || lastDate.getMonth() !== today.getMonth()) {
+      addLog('Novo dia — estatísticas resetadas.', 'info');
+      return;
+    }
+    state.dailyProfitPct = data.dailyProfitPct || 0;
+    state.tradesToday = data.tradesToday || 0;
+    state.wins = data.wins || 0; state.losses = data.losses || 0;
+    state.trades = data.trades || []; state.consecutiveLosses = data.consecutiveLosses || 0;
+    if(data.cfg_stakePct) { const el=document.getElementById('stakePct'); if(el) el.value=data.cfg_stakePct; }
+    if(data.cfg_slPct)    { const el=document.getElementById('slPct');    if(el) el.value=data.cfg_slPct; }
+    if(data.cfg_tpPct)    { const el=document.getElementById('tpPct');    if(el) el.value=data.cfg_tpPct; }
+    if(data.cfg_maxTrades){ const el=document.getElementById('maxTradesInput'); if(el) el.value=data.cfg_maxTrades; }
+    updateUI(); updateTradesTable();
+    addLog('Dados anteriores carregados.', 'info');
+  } catch(e) { console.warn('Load error:', e); }
+}
+
+// =============================================
+//  INIT
+// =============================================
+// =============================================
+//  RECEBE SINAL DO DASHBOARD (clica no botão MANUAL)
+// =============================================
+let lastDashClickTs = 0;
+const DASH_CLICK_COOLDOWN_MS = 15000; // evita clique repetido em sequência
+window.addEventListener('message', (ev) => {
+  const msg = ev.data;
+  if(!msg || msg.type !== 'octocookie-signal') return;
+  const now = Date.now();
+  if(now - lastDashClickTs < DASH_CLICK_COOLDOWN_MS) return;
+  lastDashClickTs = now;
+  if(window.HG && HG.ativo() && HG.modo()==='holograma') { addLog(`🖱️ Sinal ${msg.action} do Dashboard ignorado: quem decide as ordens é a regra do Holograma.`, 'warn'); return; }
+  const btnId = msg.action === 'BUY' ? 'buyManualBtn' : msg.action === 'SELL' ? 'sellManualBtn' : null;
+  if(!btnId) return;
+  const btn = document.getElementById(btnId);
+  if(!btn) return;
+  addLog(`🖱️ Dashboard sinalizou ${msg.action} (score ${Number(msg.score||0).toFixed(1)}%) — clicando em ${msg.action} MANUAL`, 'info');
+  btn.click(); // passa pela mesma análise de segurança de um clique manual
+});
+
+// =============================================
+//  TROCA DE ABA: BOT / DASHBOARD
+// =============================================
+let dashFrameLoaded = false;
+function switchView(view) {
+  const botBtn = document.getElementById('tabBotBtn');
+  const dashBtn = document.getElementById('tabDashBtn');
+  const botView = document.getElementById('botView');
+  const dashView = document.getElementById('dashboardView');
+
+  if(view === 'dashboard') {
+    botView.style.display = 'none';
+    dashView.style.display = '';
+    botBtn.className = ''; botBtn.style.background = 'transparent'; botBtn.style.borderColor = 'transparent';
+    dashBtn.className = 'primary'; dashBtn.style.background = ''; dashBtn.style.borderColor = '';
+    if(!dashFrameLoaded) {
+      document.getElementById('dashFrame').src = 'dashboard_analisador.html';
+      dashFrameLoaded = true;
+    }
+  } else {
+    dashView.style.display = 'none';
+    botView.style.display = '';
+    dashBtn.className = ''; dashBtn.style.background = 'transparent'; dashBtn.style.borderColor = 'transparent';
+    botBtn.className = 'primary'; botBtn.style.background = ''; botBtn.style.borderColor = '';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  try { initCharts(); } catch(e) { console.warn('initCharts:', e); }
+  try { loadFromStorage(); } catch(e) {}
+  try { updateBalance(); } catch(e) {}
+  try { updateSecurity(); } catch(e) {}
+  try { updateRisk(); } catch(e) {}
+  try { checkRiskAlert(); } catch(e) {}
+
+  document.getElementById('securityLevel').addEventListener('input', updateSecurity);
+  document.getElementById('riskLevel').addEventListener('input', updateRisk);
+  ['stakePct','slPct','tpPct','maxTradesInput'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', updateBalance);
+  });
+
+  function updateTradingHourDisplay() {
+    const now = new Date();
+    const hStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+    const el = document.getElementById('currentHourDisplay');
+    const st = document.getElementById('tradingHourStatus');
+    if(el) el.textContent = hStr;
+    if(st) st.innerHTML = isWithinTradingHours()
+      ? '<span style="color:var(--green)">● Ativo</span>'
+      : '<span style="color:var(--red)">● Fora do horário</span>';
+  }
+  updateTradingHourDisplay();
+  setInterval(updateTradingHourDisplay, 10000);
+  setInterval(() => { document.getElementById('currentTime').textContent = new Date().toLocaleTimeString('pt-BR'); }, 1000);
+  setInterval(saveToStorage, 15000);
+  // Midnight reset
+  const now = new Date();
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0,0,5);
+  setTimeout(() => { resetDaily(); addLog('🌅 Novo dia — reset automático.', 'info'); }, nextMidnight-now);
+
+  // Terms
+  const termsPopup = document.getElementById('termsPopup');
+  const closeBtn = document.getElementById('closeTermsBtn');
+  const acceptBtn = document.getElementById('acceptTermsBtn');
+  const closeTerms = () => { if(termsPopup) { termsPopup.style.display='none'; document.body.style.overflow=''; } };
+  if(closeBtn) closeBtn.addEventListener('click', closeTerms);
+  if(acceptBtn) acceptBtn.addEventListener('click', () => { try{ localStorage.setItem('termsAcceptedSwap','1'); }catch(e){} closeTerms(); });
+  if(termsPopup) termsPopup.addEventListener('click', e => { if(e.target===termsPopup) closeTerms(); });
+  document.addEventListener('keydown', e => { if(e.key==='Escape') closeTerms(); });
+  try {
+    if(!localStorage.getItem('termsAcceptedSwap') && !localStorage.getItem('octocookie.perfil.v1') && !window.OctoPerfis) setTimeout(() => { if(termsPopup) termsPopup.style.display='flex'; }, 400);
+  } catch(e) { if(termsPopup) termsPopup.style.display='flex'; }
+
+  addLog('✅ OCTOCOOKIE Swap Trader Bot pronto. Conecte sua carteira e clique INICIAR.', 'success');
+  addLog('APIs: Binance (preços) · ethers.js (execução) · Mercado de Ações/Mercado de Ações (DEX)', 'info');
+});
+</script>
+<script>
+/* HOLOGRAMA QUÂNTICO — a regra do holograma_quantico.py decide as ordens do trader (porte validado contra o Python). */
+(function(){
+const Q=(function(){
+// Circuito de 8 qubits simulado em Node (sem Qiskit). Mesmo circuito do Python:
+// RY codifica a demanda (ETH, qubits 0-3), CNOT+X faz o complemento (USDC, qubits 4-7), CZ encadeia 0-1-2-3.
+// Todas as portas são reais, então o vetor de estado é real.
+const ARESTAS = [[0, 1], [1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+const N = 8;
+/** Autovalores/autovetores de matriz simétrica real (Jacobi cíclico). Autovetor i = coluna i de V. */
+function eigSym(M) {
+    const n = M.length;
+    const A = M.map((r) => r.slice());
+    const V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+    for (let sw = 0; sw < 80; sw++) {
+        let off = 0;
+        for (let i = 0; i < n; i++)
+            for (let j = i + 1; j < n; j++)
+                off += A[i][j] ** 2;
+        if (off < 1e-24)
+            break;
+        for (let p = 0; p < n - 1; p++)
+            for (let q = p + 1; q < n; q++) {
+                if (Math.abs(A[p][q]) < 1e-300)
+                    continue;
+                const th = (A[q][q] - A[p][p]) / (2 * A[p][q]);
+                const t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+                const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+                for (let k = 0; k < n; k++) {
+                    const a = A[k][p], b = A[k][q];
+                    A[k][p] = c * a - s * b;
+                    A[k][q] = s * a + c * b;
+                }
+                for (let k = 0; k < n; k++) {
+                    const a = A[p][k], b = A[q][k];
+                    A[p][k] = c * a - s * b;
+                    A[q][k] = s * a + c * b;
+                }
+                for (let k = 0; k < n; k++) {
+                    const a = V[k][p], b = V[k][q];
+                    V[k][p] = c * a - s * b;
+                    V[k][q] = s * a + c * b;
+                }
+            }
+    }
+    return { w: A.map((r, i) => r[i]), V };
+}
+function estado(f) {
+    const psi = new Float64Array(1 << N);
+    psi[0] = 1;
+    const bit = (i, q) => (i >> q) & 1;
+    const ry = (th, q) => {
+        const c = Math.cos(th / 2), s = Math.sin(th / 2);
+        for (let i = 0; i < psi.length; i++)
+            if (!bit(i, q)) {
+                const j = i | (1 << q), a = psi[i], b = psi[j];
+                psi[i] = c * a - s * b;
+                psi[j] = s * a + c * b;
+            }
+    };
+    const cx = (c, t) => { for (let i = 0; i < psi.length; i++)
+        if (bit(i, c) && !bit(i, t)) {
+            const j = i | (1 << t);
+            [psi[i], psi[j]] = [psi[j], psi[i]];
+        } };
+    const x = (q) => { for (let i = 0; i < psi.length; i++)
+        if (!bit(i, q)) {
+            const j = i | (1 << q);
+            [psi[i], psi[j]] = [psi[j], psi[i]];
+        } };
+    const cz = (a, b) => { for (let i = 0; i < psi.length; i++)
+        if (bit(i, a) && bit(i, b))
+            psi[i] = -psi[i]; };
+    f.forEach((v, i) => { ry((Math.PI * (1 + v)) / 2, i); cx(i, i + 4); x(i + 4); });
+    for (let i = 0; i < 3; i++)
+        cz(i, i + 1);
+    return psi;
+}
+function rho(psi, keep) {
+    const rest = [...Array(N).keys()].filter((q) => !keep.includes(q));
+    const dk = 1 << keep.length, de = 1 << rest.length;
+    const R = Array.from({ length: dk }, () => new Array(dk).fill(0));
+    for (let e = 0; e < de; e++) {
+        let base = 0;
+        rest.forEach((q, b) => { if ((e >> b) & 1)
+            base |= 1 << q; });
+        const v = new Array(dk).fill(0);
+        for (let k = 0; k < dk; k++) {
+            let idx = base;
+            keep.forEach((q, b) => { if ((k >> b) & 1)
+                idx |= 1 << q; });
+            v[k] = psi[idx];
+        }
+        for (let a = 0; a < dk; a++)
+            for (let b = 0; b < dk; b++)
+                R[a][b] += v[a] * v[b];
+    }
+    return R;
+}
+const ent = (R) => -eigSym(R).w.reduce((s, l) => (l > 1e-12 ? s + l * Math.log2(l) : s), 0);
+/** 4 features direcionais em [-1,1] (tendência longa, base, curta e momentum), só com o passado. */
+function features(c, janela, limPct) {
+    const lim = limPct / 100, i = c.length - 1;
+    return [janela * 2, janela, Math.max(2, Math.floor(janela / 3)), 3].map((h) => Math.tanh(Math.log(c[i] / c[Math.max(0, i - h)]) / (lim * Math.sqrt(h / janela))));
+}
+function analisarQuantico(f) {
+    const psi = estado(f), todos = [...Array(N).keys()];
+    const p1 = todos.map((i) => psi.reduce((s, a, k) => (((k >> i) & 1) ? s + a * a : s), 0));
+    const S = todos.map((i) => ent(rho(psi, [i])));
+    const mi = todos.map(() => new Array(N).fill(0));
+    for (let a = 0; a < N; a++)
+        for (let b = a + 1; b < N; b++)
+            mi[a][b] = mi[b][a] = Math.max(0, (S[a] + S[b] - ent(rho(psi, [a, b]))) / 2);
+    const mx = Math.max(...mi.flat(), 1e-9);
+    const D2 = mi.map((r, a) => r.map((m, b) => (a === b ? 0 : (1 - m / mx) ** 2)));
+    const rm = D2.map((r) => r.reduce((s, x) => s + x, 0) / N), tm = rm.reduce((s, x) => s + x, 0) / N;
+    const B = D2.map((r, a) => r.map((x, b) => -0.5 * (x - rm[a] - rm[b] + tm)));
+    const { w, V } = eigSym(B);
+    const ord = w.map((x, i) => [x, i]).sort((a, b) => b[0] - a[0]).slice(0, 3).map((x) => x[1]);
+    const xyz = todos.map((r) => ord.map((k) => V[r][k] * Math.sqrt(Math.max(w[k], 0))));
+    const mz = Math.max(...xyz.map((p) => Math.abs(p[2])), 1e-9);
+    xyz.forEach((p) => { p[2] /= mz; });
+    const sGrupo = ent(rho(psi, [0, 1, 2, 3]));
+    const hBorn = -Array.from(psi).reduce((s, a) => { const p = Math.min(Math.max(a * a, 1e-12), 1); return s + p * Math.log2(p); }, 0);
+    return {
+        qubits: todos.map((i) => ({ nome: i < 4 ? `E${i}` : `U${i - 4}`, grupo: i < 4 ? "ETH" : "USDC", p1: p1[i], s: S[i] })),
+        arestas: ARESTAS, mi, coords: xyz, sGrupo, caos: sGrupo / 4, hBorn,
+        direcao: [0, 1, 2, 3].reduce((s, i) => s + (2 * p1[i] - 1), 0) / 4,
+        circuito: { qubits: 8, cx: 4, profundidade: 5, swaps: 0 },
+    };
+}
+
+return {analisarQuantico,features,ARESTAS,eigSym};})();
+const L=(function(){
+/** Arredondamento do Python (metade vai para o par): 58,5 → 58. */
+const arredondaPar = (x) => (Math.abs(x - Math.floor(x) - 0.5) < 1e-9 ? 2 * Math.round(x / 2) : Math.round(x));
+function paramsBarra(v) {
+    const f = Math.max(0, Math.min(100, v)) / 100;
+    // stop mais largo (3%→8%) e limiar um pouco mais alto no extremo agressivo (7%→3.5%)
+    // para reduzir saídas prematuras em altas prolongadas com pullbacks de 4–6%.
+    return { expo: 100 * f, stop: 3 + 5 * f, lim: 3.5 + 3.5 * (1 - f), janela: arredondaPar(30 + 30 * (1 - f)) };
+}
+/** Posição base da tendência (histerese): >+lim compra, <-lim vende, senão mantém. Só passado. */
+function posBase(c, janela, lim) {
+    const out = [];
+    let at = 0;
+    for (let i = 0; i < c.length - 1; i++) {
+        const s = Math.log(c[i] / c[Math.max(0, i - janela)]);
+        at = s > lim ? 1 : s < -lim ? 0 : at;
+        out.push(at);
+    }
+    return out;
+}
+/** Limitador sobre a posição base. 'trade' = stop móvel do topo desde a entrada; 'carteira' = queda do patrimônio. */
+function aplicarLimitador(base, r, X, modo, custo) {
+    const lx = Math.log(1 - X);
+    const pos = new Array(r.length).fill(0);
+    let bloq = false, prev = 0, cum = 0, topo = 0, eq = 0, eqPico = 0, pend = false;
+    for (let i = 0; i < r.length; i++) {
+        if (i > 0 && pos[i - 1] === 1) {
+            cum += r[i - 1];
+            eq += r[i - 1];
+        }
+        const b = base[i];
+        if (b === 0)
+            bloq = false;
+        // recuperação parcial (~40% do stop): libera o bloqueio sem exigir sinal de venda completo
+        if (bloq && b === 1) {
+            if (modo === "trade" && cum - topo > lx * 0.4) bloq = false;
+            else if (modo === "carteira" && eq - eqPico > lx * 0.4) bloq = false;
+        }
+        let quer = b === 1 && !bloq;
+        if (quer && prev === 0) {
+            cum = 0;
+            topo = 0;
+            if (pend) {
+                eqPico = eq;
+                pend = false;
+            }
+        }
+        else if (quer && prev === 1) {
+            topo = Math.max(topo, cum);
+            eqPico = Math.max(eqPico, eq);
+            if ((modo === "trade" && cum - topo <= lx) || (modo === "carteira" && eq - eqPico <= lx)) {
+                quer = false;
+                bloq = true;
+                pend = true;
+            }
+        }
+        pos[i] = quer ? 1 : 0;
+        if (pos[i] !== prev)
+            eq -= custo;
+        prev = pos[i];
+    }
+    return pos;
+}
+const logRet = (c) => c.slice(1).map((x, i) => Math.log(x / c[i]));
+/** Retorno (log) por vela e posição do sistema com a barra em v. */
+function liqBarra(c, v, custo, modo = "trade") {
+    const p = paramsBarra(v), r = logRet(c);
+    const base = posBase(c, p.janela, p.lim / 100);
+    const pos0 = p.stop > 0 ? aplicarLimitador(base, r, p.stop / 100, modo, custo) : base;
+    const pos = pos0.map((x) => x * (p.expo / 100));
+    const liq = pos.map((x, i) => x * r[i] - Math.abs(x - (i ? pos[i - 1] : 0)) * custo);
+    return { liq, pos, pos0 };
+}
+function curva(x) {
+    let cs = 0, pico = 0, dd = 0;
+    const acc = [];
+    for (const v of x) {
+        cs += v;
+        acc.push(cs);
+        pico = Math.max(pico, cs);
+        dd = Math.min(dd, Math.exp(cs - pico) - 1);
+    }
+    return { acc, ret: (Math.exp(cs) - 1) * 100, dd: dd * 100 };
+}
+/** Histórico com a barra em v: sistema x comprar e segurar, e chance de perda em 30 dias (janelas de 90 velas). */
+function projecao(c, v, custo = 0.001, modo = "trade") {
+    const { liq, pos0 } = liqBarra(c, v, custo, modo);
+    const s = curva(liq), b = curva(logRet(c));
+    const a = [0, ...s.acc];
+    let n = 0, neg = 0;
+    for (let i = 90; i < a.length; i++) {
+        n++;
+        if (a[i] - a[i - 90] < 0)
+            neg++;
+    }
+    let trocas = 0;
+    pos0.forEach((x, i) => { if (x !== (i ? pos0[i - 1] : 0))
+        trocas++; });
+    return { v, ret: s.ret, dd: s.dd, retBh: b.ret, ddBh: b.dd, vant: s.ret - b.ret, perda30: n ? (100 * neg) / n : 0, trocas, posAtual: (pos0[pos0.length - 1] ?? 0), n: liq.length };
+}
+const curvaBarra = (c, custo = 0.001, modo = "trade") => Array.from({ length: 21 }, (_, k) => projecao(c, k * 5, custo, modo));
+/** Barra automática: maior vantagem sobre comprar e segurar cuja pior queda histórica cabe no limite aceito. */
+function barraAuto(cv, qmax) {
+    const ok = cv.filter((x) => x.dd >= -qmax);
+    const pick = ok.length ? ok.reduce((a, b) => (b.vant > a.vant || (b.vant === a.vant && b.v > a.v) ? b : a)) : cv.reduce((a, b) => (b.dd > a.dd ? b : a));
+    return pick.v;
+}
+
+return {paramsBarra,projecao,curvaBarra,barraAuto,aplicarLimitador,posBase,liqBarra};})();
+
+/* ================= NÚCLEO DA REGRA (porte de holograma_quantico.py + teste_rapido.py) ================= */
+const arPar = (x) => (Math.abs(x - Math.floor(x) - 0.5) < 1e-9 ? 2 * Math.round(x / 2) : Math.round(x)); // round() do Python
+const clamp1 = (x) => Math.max(-1, Math.min(1, x));
+
+/** Forma fechada do circuito (igual ao Qiskit): devolve {direcao, caos}. Usada no histórico (1000 velas). */
+function saidasFormula(f) {
+  const p1 = f.map((v) => (1 + Math.sin((Math.PI * v) / 2)) / 2);
+  const H = p1.map((p) => (p <= 1e-12 || p >= 1 - 1e-12 ? 0 : -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p))));
+  return { direcao: p1.reduce((s, p) => s + (2 * p - 1), 0) / 4, caos: H.reduce((s, h) => s + h, 0) / 4 };
+}
+
+/** 4 features em [-1,1] no índice i (só passado). lim = fração (0.03). */
+function featI(c, i, janela, lim) {
+  return [janela * 2, janela, Math.max(2, Math.floor(janela / 3)), 3].map((h) => {
+    const i0 = Math.max(0, i - h);
+    const v = c[i0] > 0 && c[i] > 0 ? Math.log(c[i] / c[i0]) : 0;
+    return Math.tanh(v / (lim * Math.sqrt(h / janela)));
+  });
+}
+
+/** sinal_tendencia: retorno log da janela, alinhado a r (tamanho n-1). */
+function sinalTendencia(c, janela) {
+  const out = [];
+  for (let i = 0; i < c.length - 1; i++) { const i0 = Math.max(0, i - janela); out.push(c[i0] > 0 && c[i] > 0 ? Math.log(c[i] / c[i0]) : 0); }
+  return out;
+}
+
+/** sinal_quantico: Q = (1 - desordem) * direção, alinhado a r. */
+function sinalQuantico(c, janela, lim) {
+  const out = [];
+  for (let i = 0; i < c.length - 1; i++) { const o = saidasFormula(featI(c, i, janela, lim)); out.push((1 - o.caos) * o.direcao); }
+  return out;
+}
+
+const posRegra = (s, atual, lim) => (s > lim ? 1 : s < -lim ? 0 : atual);
+
+/** backtest() do Python: histerese + custo por troca. */
+function backtest(closes, sinal, lim, custo) {
+  const r = closes.slice(1).map((x, i) => Math.log(x / closes[i]));
+  const pos = new Array(r.length).fill(0);
+  let at = 0;
+  for (let i = 0; i < r.length; i++) { at = posRegra(sinal[i], at, lim); pos[i] = at; }
+  let soma = 0, somaBh = 0, trocas = 0, em = 0, emAlta = 0;
+  for (let i = 0; i < r.length; i++) {
+    const tr = Math.abs(pos[i] - (i ? pos[i - 1] : 0));
+    trocas += tr; soma += pos[i] * r[i] - tr * custo; somaBh += r[i];
+    if (pos[i] === 1) { em++; if (r[i] > 0) emAlta++; }
+  }
+  return { regra: (Math.exp(soma) - 1) * 100, bh: (Math.exp(somaBh) - 1) * 100, trocas: Math.round(trocas), n: r.length,
+    posFinal: pos.length ? pos[pos.length - 1] : 0, prob: em ? emAlta / em : null, probN: em };
+}
+
+/** Um passo da decisão (Motor.passo). C = {janela, lim, modo, lq, stopPct, stopVivo}; st = {regraPos, pos, stopBloq, topo};
+ *  a = saídas do circuito {direcao, caos}. Não altera nada: devolve o novo estado. */
+function decidir(C, closes, p, st, a, entradaOk = true) {
+  const c = closes;
+  const sT = Math.log(p / c[c.length - C.janela]);
+  const Qv = (1 - a.caos) * a.direcao;
+  let s, limiar, sn, expo = 1;
+  if (C.modo === 'escala') { s = sT; limiar = C.lim; sn = clamp1(sT / (2 * C.lim)); expo = 1 - a.caos; }
+  else if (C.modo === 'quantica') { s = Qv; limiar = C.lq; sn = clamp1(Qv); }
+  else { s = sT; limiar = C.lim; sn = clamp1(sT / (2 * C.lim)); }
+  const novaR = posRegra(s, st.regraPos, limiar);
+  let nova = novaR, stopBloq = st.stopBloq, topo = st.topo;
+  if (C.stopPct > 0) {
+    // stop móvel: sai se o preço cair stopPct do topo desde a entrada.
+    // Reentrada: (a) regra volta a 0 e depois compra de novo, OU (b) recuperação parcial (~40% do stop)
+    // enquanto a regra ainda manda comprar — evita ficar de fora em altas com pullbacks.
+    const ref = C.stopVivo ? p : c[c.length - 1];
+    if (novaR === 0) { stopBloq = false; topo = null; }
+    else if (!stopBloq) {
+      topo = (st.pos === 0 || topo === null) ? ref : Math.max(topo, ref);
+      if (ref <= topo * (1 - C.stopPct)) stopBloq = true;
+    } else if (topo != null && ref >= topo * (1 - C.stopPct * 0.4)) {
+      stopBloq = false; // recuperação parcial na mesma tendência
+    }
+    nova = novaR === 1 && !stopBloq ? 1 : 0;
+  }
+  // Filtro de entrada (lógica antiga RSI/SMA/MACD/Bollinger): só segura a ENTRADA (0 -> 1). Saída, stop e tamanho da posição não mudam.
+  const bloqEntrada = nova === 1 && st.pos === 0 && !entradaOk;
+  if (bloqEntrada) nova = 0;
+  return { st: { regraPos: novaR, pos: nova, stopBloq, topo }, s, limiar, sn, sT, Qv, expo, bloqEntrada };
+}
+
+/** Motor.rebalancear() sobre a carteira virtual w = {usdc, eth, entrada}. Devolve o que foi negociado (ou null). */
+function rebalVirtual(w, p, pos, risco, expo, custo) {
+  const equity = w.usdc + w.eth * p;
+  const alvo = pos === 1 ? (risco / 100) * expo * equity : 0;
+  const troca = alvo - w.eth * p;
+  let ordem = null;
+  if (Math.abs(troca) > 0.001 * equity) {
+    const ethAntes = w.eth;
+    w.eth += troca / p;
+    w.usdc -= troca + Math.abs(troca) * custo;
+    ordem = { lado: troca > 0 ? 'BUY' : 'SELL', valorUsd: Math.abs(troca), abriu: ethAntes * p < 0.001 * equity && troca > 0, ethAntes };
+  }
+  let fechou = false, pnlPct = null;
+  if (w.eth * p < 0.001 * equity) {
+    if (w.entrada !== null && w.entrada !== undefined && ordem && ordem.lado === 'SELL') { fechou = true; pnlPct = (p / w.entrada - 1) * 100; }
+    w.eth = 0; w.entrada = null;
+  } else if (w.entrada === null || w.entrada === undefined) w.entrada = p;
+  if (ordem) { ordem.fechou = fechou; ordem.pnlPct = pnlPct; }
+  return ordem;
+}
+
+/** Histórico das velas com a barra em v (Motor.proj): usa só as velas fechadas. */
+function projFechadas(closes, v, custo) { return L.projecao(closes, v, custo, 'trade'); }
+function curvaFechadas(closes, custo) { return L.curvaBarra(closes, custo, 'trade'); }
+
+/* ---------- LÓGICA ANTIGA COMO REGRA DE ENTRADA ----------
+ * Mesmas fórmulas de calculateRSI / calculateSMA / calculateMACD / calculateBollingerBands (RSI 14, SMA 20, MACD 12/26/9, Bollinger 20x2),
+ * mas calculadas em série (uma passada) para dar para usar no histórico. As 4 condições (do código antigo) para ENTRAR comprado:
+ *   RSI na faixa normal (limite baixo < RSI < limite alto, como a checagem de segurança do RSI)  ·  preço > SMA20
+ *   ·  histograma do MACD > 0  ·  preço dentro das bandas de Bollinger.
+ * (O sinal antigo pedia RSI < limite baixo e logo depois a checagem de segurança pedia RSI > limite baixo: as duas coisas nunca valiam juntas.) */
+function indSerie(c) {
+  const n = c.length, rsi = new Array(n).fill(50), sma = new Array(n).fill(null), hist = new Array(n).fill(0), bbL = new Array(n).fill(null), bbU = new Array(n).fill(null);
+  for (let i = 0; i < n; i++) {
+    if (i + 1 >= 15) {
+      let g = 0, l = 0;
+      for (let k = i - 13; k <= i; k++) { const ch = c[k] - c[k - 1]; if (ch >= 0) g += ch; else l += Math.abs(ch); }
+      const ag = g / 14, al = l / 14;
+      rsi[i] = al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+    }
+    if (i + 1 >= 20) {
+      let t = 0; for (let k = i - 19; k <= i; k++) t += c[k];
+      const m = t / 20; let v = 0; for (let k = i - 19; k <= i; k++) v += Math.pow(c[k] - m, 2);
+      const sd = Math.sqrt(v / 20); sma[i] = m; bbL[i] = m - 2 * sd; bbU[i] = m + 2 * sd;
+    }
+  }
+  let e12 = null, e26 = null, sig = null; const mac = [];
+  for (let i = 0; i < n; i++) {
+    if (i === 11) { let t = 0; for (let k = 0; k < 12; k++) t += c[k]; e12 = t / 12; } else if (i > 11) e12 = (c[i] - e12) * (2 / 13) + e12;
+    if (i === 25) { let t = 0; for (let k = 0; k < 26; k++) t += c[k]; e26 = t / 26; } else if (i > 25) e26 = (c[i] - e26) * (2 / 27) + e26;
+    if (i >= 26) {
+      const m = e12 - e26; mac.push(m);
+      if (mac.length === 9) { let t = 0; for (let k = 0; k < 9; k++) t += mac[k]; sig = t / 9; }
+      else if (mac.length > 9) sig = (m - sig) * (2 / 10) + sig;
+      if (mac.length >= 9) hist[i] = m - (sig || 0);
+    }
+  }
+  return { rsi, sma, hist, bbL, bbU };
+}
+
+/** Avalia as 4 condições antigas no índice i da série (preço p). min = votos necessários (4 = estrito). */
+function votosEntrada(S, i, p, rsiLow, rsiHigh, min) {
+  const itens = [
+    { nome: 'RSI', ok: S.rsi[i] > rsiLow && S.rsi[i] < rsiHigh, txt: `RSI ${S.rsi[i].toFixed(1)} ${S.rsi[i] > rsiLow && S.rsi[i] < rsiHigh ? 'na' : 'fora da'} faixa ${Math.floor(rsiLow)}–${Math.floor(rsiHigh)}` },
+    { nome: 'SMA20', ok: S.sma[i] !== null && p > S.sma[i], txt: S.sma[i] === null ? 'SMA20 —' : `preço ${p > S.sma[i] ? 'acima' : 'abaixo'} da SMA20` },
+    { nome: 'MACD', ok: S.hist[i] > 0, txt: `MACD hist ${S.hist[i] > 0 ? '+' : '-'}` },
+    { nome: 'Bollinger', ok: S.bbL[i] !== null && p > S.bbL[i] && p < S.bbU[i], txt: `preço ${S.bbL[i] !== null && p > S.bbL[i] && p < S.bbU[i] ? 'dentro' : 'fora'} das bandas` },
+  ];
+  const votos = itens.filter((x) => x.ok).length;
+  return { itens, votos, min, ok: votos >= min, txt: itens.map((x) => (x.ok ? '✓ ' : '✗ ') + x.txt).join(' · ') };
+}
+
+/** Modo do filtro -> votos mínimos. 'off' = sem filtro, 'estrito' = os 4, 'votacao' = n de 4. */
+const minVotos = (filtro, n) => (filtro === 'off' ? 0 : filtro === 'estrito' ? 4 : Math.max(1, Math.min(4, Math.round(n) || 3)));
+
+/** Avaliação AO VIVO: velas fechadas + preço ao vivo como última vela. */
+function avaliarEntrada(closes, p, filtro, n, rsiLow, rsiHigh) {
+  const c = closes.concat([p]), S = indSerie(c);
+  return votosEntrada(S, c.length - 1, p, rsiLow, rsiHigh, minVotos(filtro, n));
+}
+
+/** backtest() com a porta de entrada: a regra (Q ou tendência) manda comprar E a lógica antiga confirma. Saída = regra. */
+function backtestFiltro(closes, sinal, lim, custo, filtro, n, rsiLow, rsiHigh) {
+  const min = minVotos(filtro, n), S = indSerie(closes);
+  const r = closes.slice(1).map((x, i) => Math.log(x / closes[i]));
+  const pos = new Array(r.length).fill(0);
+  let reg = 0, ef = 0, bloq = 0;
+  for (let i = 0; i < r.length; i++) {
+    reg = posRegra(sinal[i], reg, lim);
+    if (reg === 0) ef = 0;
+    else if (ef === 0) { if (votosEntrada(S, i, closes[i], rsiLow, rsiHigh, min).ok) ef = 1; else bloq++; }
+    pos[i] = ef;
+  }
+  let soma = 0, trocas = 0, em = 0, emAlta = 0;
+  for (let i = 0; i < r.length; i++) {
+    const tr = Math.abs(pos[i] - (i ? pos[i - 1] : 0));
+    trocas += tr; soma += pos[i] * r[i] - tr * custo;
+    if (pos[i] === 1) { em++; if (r[i] > 0) emAlta++; }
+  }
+  return { regra: (Math.exp(soma) - 1) * 100, trocas: Math.round(trocas), n: r.length, posFinal: pos.length ? pos[pos.length - 1] : 0, bloq, prob: em ? emAlta / em : null, probN: em };
+}
+
+const HG_CORE = { Q, L, arPar, saidasFormula, featI, sinalTendencia, sinalQuantico, posRegra, backtest, decidir, rebalVirtual, projFechadas, curvaFechadas, indSerie, votosEntrada, minVotos, avaliarEntrada, backtestFiltro };
+if (typeof window !== 'undefined') window.HG_CORE = HG_CORE;
+
+
+/* ================= INTEGRAÇÃO COM O TRADER =================
+ * A regra do holograma_quantico.py (circuito de 8 qubits -> Q, tendência, stop móvel, barra de risco) DECIDE as ordens.
+ * Sem carteira conectada: carteira virtual (como o --simulado do Python, mas com preço real da Binance).
+ * Com carteira conectada (AAPL/USDC etc.): rebalanceia a carteira real para a exposição alvo.        */
+const K = HG_CORE;
+const $ = (id) => document.getElementById(id);
+const pct = (v, d = 1) => (v >= 0 ? '+' : '') + v.toFixed(d) + '%';
+const usd = (v) => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const box = (t, v) => `<div class="lim-box"><span>${t}</span><b>${v}</b></div>`;
+const LS = 'octo_hg_v3';
+const BASES = ['https://data-api.binance.vision/api/v3', 'https://api1.binance.com/api/v3', 'https://api.binance.com/api/v3', 'https://fapi.binance.com/fapi/v1'];
+const GAS_RESERVA = 0.01; // ETH que o motor nunca negocia (para pagar gás)
+
+const ENG = {
+  custo: 0.001, lq: 0.3, modo: 'tendencia', barra: 100, auto: false, qmax: 25, stopVivo: false, filtro: 'off', filtroN: 3, trader: 'holograma', rodAnt: false, vetoKey: '', vetoTs: 0,
+  janela: 30, lim: 0.03, stopPct: 0.05, risco: 100, expo: 1, expoAp: 1,
+  sym: null, closes: [], tVelas: 0, p: null, p0: null,
+  regraPos: 0, pos: 0, stopBloq: false, topo: null, reb: true, pronto: false,
+  btT: null, btQ: null, bt: null, btF: null, curva: [], sigT: null, sigQ: null, ind: null, bloqEntrada: false, bloqAnt: false,
+  q: null, sn: 0, sRaw: 0, sT: 0, limAtivo: 0.3,
+  w: { usdc: 1000, eth: 0, entrada: null, inicial: 1000 },
+  real: null, baseReal: null, entradaReal: null, cooldown: 0, diaIni: null,
+  erro: '', tickBusy: false, pxCache: { t: 0, v: null }, avisouPar: false,
+};
+try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j) { ['barra', 'auto', 'qmax', 'modo', 'lq', 'stopVivo', 'filtro', 'filtroN', 'trader'].forEach((k) => { if (j[k] !== undefined) ENG[k] = j[k]; }); if (j.w) ENG.w = j.w; if (j.p0) ENG.p0 = j.p0; } } catch (e) {}
+const salvar = () => { try { localStorage.setItem(LS, JSON.stringify({ barra: ENG.barra, auto: ENG.auto, qmax: ENG.qmax, modo: ENG.modo, lq: ENG.lq, stopVivo: ENG.stopVivo, filtro: ENG.filtro, filtroN: ENG.filtroN, trader: ENG.trader, w: ENG.w, p0: ENG.p0 })); } catch (e) {} };
+
+const par = () => TOKEN_PAIRS[CONFIG.pair];
+const simbolo = () => BINANCE_SYMBOLS[par().cgIn];
+const cfg = () => ({ janela: ENG.janela, lim: ENG.lim, modo: ENG.modo, lq: ENG.lq, stopPct: ENG.stopPct, stopVivo: ENG.stopVivo });
+const modoReal = () => !!(state.wallet && state.apiStatus.provider && state.balance > 0.001 && CONFIG.network === 'ethereum' && par().symbolIn === 'ETH');
+
+/* ---------- dados ---------- */
+async function velas(sym) {
+  let erro = 'falha de rede';
+  for (const b of BASES) {
+    try {
+      const k = await fetch(`${b}/klines?symbol=${sym}&interval=8h&limit=1000`, { cache: 'no-store' });
+      if (!k.ok) { erro = 'HTTP ' + k.status; continue; }
+      const j = await k.json(), agora = Date.now();
+      const cs = j.filter((x) => x[6] < agora).map((x) => parseFloat(x[4]));
+      if (cs.length >= 200) return cs;
+      erro = 'poucas velas (' + cs.length + ')';
+    } catch (e) { erro = e.message || erro; }
+  }
+  throw new Error('Velas de 8h indisponíveis: ' + erro);
+}
+async function precoVivo() {
+  if (Date.now() - ENG.pxCache.t < 12000 && ENG.pxCache.v) return ENG.pxCache.v;
+  let erro = 'falha de rede';
+  for (const b of BASES) {
+    try { const r = await fetch(`${b}/ticker/price?symbol=${simbolo()}`, { cache: 'no-store' }); if (!r.ok) { erro = 'HTTP ' + r.status; continue; } const v = parseFloat((await r.json()).price); if (v > 0) { ENG.pxCache = { t: Date.now(), v }; return v; } } catch (e) { erro = e.message || erro; }
+  }
+  throw new Error('Preço indisponível: ' + erro);
+}
+
+/* ---------- cálculo da regra ---------- */
+function recalcular() {
+  const c = ENG.closes; if (!c.length) return;
+  ENG.sigT = K.sinalTendencia(c, ENG.janela); ENG.sigQ = K.sinalQuantico(c, ENG.janela, ENG.lim);
+  ENG.btT = K.backtest(c, ENG.sigT, ENG.lim, ENG.custo);
+  ENG.btQ = K.backtest(c, ENG.sigQ, ENG.lq, ENG.custo);
+  ENG.bt = ENG.modo === 'quantica' ? ENG.btQ : ENG.btT;
+  ENG.btF = ENG.filtro === 'off' ? null : (ENG.modo === 'quantica' ? K.backtestFiltro(c, ENG.sigQ, ENG.lq, ENG.custo, ENG.filtro, ENG.filtroN, CONFIG.rsiLow, CONFIG.rsiHigh) : K.backtestFiltro(c, ENG.sigT, ENG.lim, ENG.custo, ENG.filtro, ENG.filtroN, CONFIG.rsiLow, CONFIG.rsiHigh));
+  ENG.curva = K.curvaFechadas(c, ENG.custo);
+}
+function aplicarBarra(v) { // UMA barra regula exposição, stop, limiar e janela (params_barra do Python)
+  v = Math.max(0, Math.min(100, +v));
+  const pr = L.paramsBarra(v);
+  ENG.barra = v; ENG.janela = pr.janela; ENG.lim = pr.lim / 100; ENG.stopPct = pr.stop / 100; ENG.risco = K.arPar(pr.expo); ENG.reb = true;
+  recalcular();
+}
+function aplicarAuto() {
+  if (!ENG.auto || !ENG.curva.length) return;
+  const v = L.barraAuto(ENG.curva, ENG.qmax);
+  if (Math.round(v) !== Math.round(ENG.barra)) aplicarBarra(v);
+}
+function resetarPosicao() {
+  if (!ENG.bt) return;
+  ENG.regraPos = ENG.bt.posFinal; ENG.pos = (ENG.filtro === 'off' || ENG.trader !== 'holograma') ? ENG.bt.posFinal : 0; /* com filtro, mesmo a entrada inicial espera a confirmação */ ENG.stopBloq = false; ENG.topo = null; ENG.reb = true; ENG.pronto = false;
+}
+async function garantirVelas() {
+  const sym = simbolo(); if (!sym) throw new Error('Par sem símbolo na Binance');
+  if (ENG.closes.length && ENG.sym === sym && Date.now() - ENG.tVelas < 600000) return;
+  const primeira = !ENG.closes.length || ENG.sym !== sym;
+  ENG.closes = await velas(sym); ENG.sym = sym; ENG.tVelas = Date.now();
+  if (primeira) { aplicarBarra(ENG.barra); resetarPosicao(); } else recalcular();
+  aplicarAuto();
+}
+
+/* ---------- carteira real ---------- */
+async function lerReal() {
+  const pr = par();
+  const tk = new ethers.Contract(pr.tokenOut, ['function balanceOf(address) view returns (uint256)'], state.provider);
+  const [b, u] = await Promise.all([state.provider.getBalance(state.walletAddress), tk.balanceOf(state.walletAddress)]);
+  return { ethBal: parseFloat(ethers.formatEther(b)), usdc: parseFloat(ethers.formatUnits(u, pr.decimalsOut)), ts: Date.now() };
+}
+function equity(p) {
+  if (modoReal() && ENG.real) return ENG.real.ethBal * p + ENG.real.usdc;
+  return ENG.w.usdc + ENG.w.eth * p;
+}
+
+/* ---------- ordens ---------- */
+function registrar(o, p, hash, sim) {
+  const pr = par();
+  const t = { id: Date.now(), time: new Date().toLocaleTimeString('pt-BR'), pair: `${pr.symbolIn}/${pr.symbolOut}`, direction: o.lado,
+    priceIn: p.toFixed(2), priceOut: p.toFixed(2), valor: o.valorUsd.toFixed(2), result: o.fechou ? (o.pnlPct > 0 ? 'WIN' : 'LOSS') : '—',
+    pnlPct: o.fechou ? o.pnlPct.toFixed(3) : null, txHash: hash ? hash.slice(0, 12) + '...' : 'SIM', feeStatus: null };
+  state.trades.unshift(t); state.tradesToday++;
+  if (o.fechou) { if (o.pnlPct > 0) { state.wins++; state.consecutiveLosses = 0; } else { state.losses++; state.consecutiveLosses++; } state.lastProfitPct = o.pnlPct; }
+  addLog(`${sim ? '🧪' : '📤'} ${o.lado === 'BUY' ? 'COMPRA' : 'VENDA'} ${pr.symbolIn} ≈ ${usd(o.valorUsd)} @ ${usd(p)}${o.fechou ? ` · fechou ${pct(o.pnlPct, 2)}` : ''} · ${sim ? 'carteira virtual' : 'on-chain'}`, o.fechou && o.pnlPct < 0 ? 'error' : 'success');
+  updateUI(); updateTradesTable(); saveToStorage();
+  return t;
+}
+
+async function rebalReal(p) {
+  if (state.openSwap) return;
+  const pr = par();
+  try {
+    const r = await lerReal(); ENG.real = r;
+    const trad = Math.max(0, r.ethBal - GAS_RESERVA), eq = trad * p + r.usdc;
+    const alvo = ENG.pos === 1 ? (ENG.risco / 100) * ENG.expo * eq : 0;
+    const troca = alvo - trad * p, minimo = Math.max(0.01 * eq, 5);
+    if (Math.abs(troca) <= minimo) { ENG.reb = false; return; }
+    let res = null, abriu = false, fechou = false;
+    if (troca > 0) {
+      const v = Math.min(troca, r.usdc), amt = BigInt(Math.floor(v * 10 ** pr.decimalsOut));
+      if (amt <= 0n) { ENG.reb = false; return; }
+      addLog(`⚙️ Regra: comprar ${pr.symbolIn} com ${usd(v)} de ${pr.symbolOut} (alvo ${(100 * alvo / eq).toFixed(0)}% do patrimônio)`, 'info');
+      res = await executeSwap('SELL', { amountToken: amt }); // no executeSwap, SELL = token -> ETH
+      abriu = trad * p < minimo;
+    } else {
+      const e = Math.min(-troca / p, trad);
+      addLog(`⚙️ Regra: vender ${e.toFixed(5)} ${pr.symbolIn} (alvo ${(100 * alvo / eq).toFixed(0)}% do patrimônio)`, 'info');
+      res = await executeSwap('BUY', { amountEth: e });  // no executeSwap, BUY = ETH -> token
+      fechou = alvo === 0;
+    }
+    if (!res) { ENG.cooldown = Date.now() + 60000; addLog('Ordem não executada; nova tentativa em 60s.', 'warn'); return; }
+    ENG.reb = false;
+    if (abriu) ENG.entradaReal = p;
+    let pnl = null; if (fechou && ENG.entradaReal) { pnl = (p / ENG.entradaReal - 1) * 100; ENG.entradaReal = null; }
+    const t = registrar({ lado: troca > 0 ? 'BUY' : 'SELL', valorUsd: Math.abs(troca), fechou: pnl !== null, pnlPct: pnl }, p, res.hash, false);
+    try { await refreshBalance(); ENG.real = await lerReal(); } catch (e) {}
+    if (pnl !== null && pnl > 0 && state.wallet) { t.feeStatus = await chargeServiceFee(pnl * (ENG.risco / 100) * ENG.expoAp); updateTradesTable(); }
+  } catch (e) { ENG.cooldown = Date.now() + 60000; addLog('❌ Erro ao rebalancear on-chain: ' + (e.message || e), 'error'); }
+}
+
+async function rebalancear(p) {
+  ENG.expoAp = ENG.expo;
+  if (modoReal()) return rebalReal(p);
+  const o = K.rebalVirtual(ENG.w, p, ENG.pos, ENG.risco, ENG.expo, ENG.custo);
+  ENG.reb = false;
+  if (o) registrar(o, p, null, true);
+  salvar();
+}
+
+/* ---------- um passo (Motor.passo) ---------- */
+async function tick() {
+  if (ENG.tickBusy) return;
+  ENG.tickBusy = true;
+  try {
+    await garantirVelas();
+    const ativo = state.botRunning;
+    if (ativo && !ENG.rodAnt && ENG.trader === 'combinado') resetarPosicao(); // limitador: acompanha a posição da regra desde o início
+    ENG.rodAnt = ativo;
+    const opera = ativo && ENG.trader === 'holograma';       // só neste modo o motor manda ordens
+    const rodando = ativo && ENG.trader !== 'original';      // modo 'original': o holograma é só pré-visualização
+    let p;
+    if (rodando) {
+      if (!(state.priceOk && Date.now() - state.priceTs < 60000)) { ENG.erro = 'Sem preço real ao vivo — a regra não opera com preço inventado.'; return; }
+      p = state.currentPrice;
+    } else p = await precoVivo();
+    ENG.p = p; if (!ENG.p0) ENG.p0 = p;
+    const c = ENG.closes;
+    ENG.q = Q.analisarQuantico(Q.features(c.concat([p]), ENG.janela, ENG.lim * 100)); /* circuito 8q sempre calculado; decide só se ENG.modo==='quantica' */
+    const ind = K.avaliarEntrada(c, p, ENG.filtro, ENG.filtroN, CONFIG.rsiLow, CONFIG.rsiHigh); ENG.ind = ind;
+    const d = K.decidir(cfg(), c, p, { regraPos: ENG.regraPos, pos: ENG.pos, stopBloq: ENG.stopBloq, topo: ENG.topo }, ENG.q, ind.ok || ENG.trader !== 'holograma');
+    ENG.bloqEntrada = d.bloqEntrada;
+    ENG.sn = d.sn; ENG.sRaw = d.s; ENG.sT = d.sT; ENG.limAtivo = d.limiar;
+    if (rodando) {
+      const flip = ENG.pronto && d.st.pos !== ENG.pos;
+      Object.assign(ENG, d.st); ENG.expo = d.expo;
+      if (!opera) { // limitador: só acompanha a posição da regra, NÃO manda ordens
+        if (flip) addLog(`🛡️ Limitador do Holograma: tendência agora ${ENG.pos ? 'de ALTA (libera BUY)' : 'fora/de BAIXA (libera SELL)'}${ENG.stopBloq ? ' · stop móvel acionado' : ''}`, 'info');
+        ENG.pronto = true;
+      } else {
+      if (d.bloqEntrada !== ENG.bloqAnt) {
+        if (d.bloqEntrada) addLog(`⏳ A regra manda COMPRAR ${par().symbolIn}, mas a lógica antiga ainda não confirmou (${ind.votos}/${ind.min} votos): ${ind.txt}. Aguardando.`, 'info');
+        else if (ENG.bloqAnt && d.st.pos === 1) addLog(`✅ Lógica antiga confirmou a entrada (${ind.votos}/4 votos): ${ind.txt}`, 'success');
+        ENG.bloqAnt = d.bloqEntrada;
+      }
+      if (flip) addLog(`📊 REGRA muda a posição: ${ENG.pos ? 'COMPRA' : 'VENDA'} ${par().symbolIn} · sinal ${d.s.toFixed(3)} (limiar ${d.limiar.toFixed(3)})${ENG.stopBloq ? ' · stop móvel acionado' : ''}`, 'success');
+      const precisa = flip || ENG.reb || (ENG.modo === 'escala' && ENG.pronto && ENG.pos === 1 && Math.abs(ENG.expo - ENG.expoAp) > 0.10);
+      ENG.pronto = true;
+      if (modoReal() && !ENG.real) { try { ENG.real = await lerReal(); } catch (e) {} }
+      if (precisa && Date.now() >= ENG.cooldown) await rebalancear(p);
+      else if (modoReal() && !state.openSwap && (!ENG.real || Date.now() - ENG.real.ts > 30000)) { try { ENG.real = await lerReal(); } catch (e) {} }
+      if (!modoReal() && state.wallet && !ENG.avisouPar) { ENG.avisouPar = true; addLog('ℹ️ Carteira/par sem execução on-chain suportada (só ETH na Ethereum): regra rodando na carteira virtual.', 'warn'); }
+      }
+    }
+    const eq = equity(p);
+    if (ENG.diaIni === null) ENG.diaIni = eq;
+    if (opera && ENG.diaIni > 0) state.dailyProfitPct = (eq / ENG.diaIni - 1) * 100;
+    if (modoReal() && ENG.real && ENG.baseReal === null) ENG.baseReal = eq;
+    ENG.erro = '';
+    const decisao = $('aiDecision'), motivo = $('aiReason');
+    if (opera && decisao) {
+      decisao.textContent = ENG.pos ? `Em ${par().symbolIn}` : `Em ${par().symbolOut}`;
+      motivo.textContent = `${ENG.modo === 'quantica' ? 'Q' : 'sinal'} ${d.s.toFixed(3)} (lim ${d.limiar.toFixed(3)}) · tend. ${pct(100 * d.sT, 1)}${ENG.stopBloq ? ' · stop' : ''}${ENG.filtro !== 'off' ? ` · filtro ${ind.votos}/${ind.min}${d.bloqEntrada ? ' (aguardando)' : ''}` : ''}`;
+    }
+  } catch (e) { ENG.erro = e.message || String(e); }
+  finally { ENG.tickBusy = false; render(); }
+}
+
+/* ---------- painel ---------- */
+function mapa(q) {
+  const P = (i) => ({ x: 50 + (i % 4) * 100, y: i < 4 ? 40 : 120 });
+  let s = '<svg viewBox="0 0 400 160" style="width:100%;border:1px solid var(--border);border-radius:var(--rh-r-lg);color:var(--text)">';
+  q.arestas.forEach(([a, b]) => { const m = Math.min(1, q.mi[a][b]); s += `<line x1="${P(a).x}" y1="${P(a).y}" x2="${P(b).x}" y2="${P(b).y}" stroke="currentColor" stroke-opacity="${0.15 + 0.6 * m}" stroke-width="${1 + 5 * m}"/>`; });
+  q.qubits.forEach((n, i) => { s += `<circle cx="${P(i).x}" cy="${P(i).y}" r="16" fill="hsl(${200 - 170 * n.p1} 70% 45%)"/><text x="${P(i).x}" y="${P(i).y + 4}" text-anchor="middle" font-size="11" fill="#fff">${n.nome}</text>`; });
+  return s + '<text x="6" y="14" font-size="10" fill="currentColor" opacity=".6">Mapa de qubits (cor = P(1), linha = informação mútua)</text></svg>';
+}
+function holo(q) {
+  const xs = q.coords.map((p) => p[0]), ys = q.coords.map((p) => p[1]);
+  const sx = (v) => 30 + ((v - Math.min(...xs)) / Math.max(Math.max(...xs) - Math.min(...xs), 1e-9)) * 340;
+  const sy = (v) => 30 + ((v - Math.min(...ys)) / Math.max(Math.max(...ys) - Math.min(...ys), 1e-9)) * 100;
+  let s = '<svg viewBox="0 0 400 160" style="width:100%;border:1px solid var(--border);border-radius:var(--rh-r-lg);color:var(--text)">';
+  q.arestas.forEach(([a, b]) => { s += `<line x1="${sx(q.coords[a][0])}" y1="${sy(q.coords[a][1])}" x2="${sx(q.coords[b][0])}" y2="${sy(q.coords[b][1])}" stroke="currentColor" stroke-opacity="${0.1 + 0.5 * Math.min(1, q.mi[a][b])}"/>`; });
+  q.coords.forEach((p, i) => { const z = (p[2] + 1) / 2; s += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="${5 + 5 * z}" fill="${i < 4 ? 'hsl(190 80% 55%)' : 'hsl(40 90% 60%)'}" fill-opacity="${0.5 + 0.4 * z}"/>`; });
+  return s + '<text x="6" y="14" font-size="10" fill="currentColor" opacity=".6">Holograma (distância = pouca informação mútua)</text></svg>';
+}
+
+function render() {
+  if (!$('hgBarra')) return;
+  const rodando = state.botRunning && ENG.trader !== 'original', real = modoReal(), pr = par();
+  const p = ENG.p, pm = L.paramsBarra(ENG.barra);
+  $('hgBarraVal').textContent = ENG.barra + '%';
+  $('hgAutoTag').textContent = ENG.auto ? 'automática' : '';
+  if (+$('hgBarra').value !== ENG.barra) $('hgBarra').value = ENG.barra;
+  $('hgAuto').checked = ENG.auto;
+  $('hgParams').innerHTML = box(`${pr.symbolIn} no patrimônio`, ENG.risco + '%') + box('Stop móvel', pm.stop.toFixed(1) + '%') + box('Limiar de tendência', pm.lim.toFixed(1) + '%') + box('Janela', pm.janela + ' velas de 8h');
+  const st = $('hgStatus');
+  const tt = { original: 'Trader original: quem decide e opera é o SEU código (RSI/SMA/MACD/Bollinger). O painel do holograma abaixo é só pré-visualização; nada é negociado por ele.', combinado: 'Trader original + limitador: o seu código gera os sinais; o Holograma só VETA BUY quando a tendência dele não é de alta (ou o stop móvel acionou) e SELL quando é de alta. Ele não manda ordens.', holograma: 'Só Holograma: a regra do holograma_quantico.py decide e opera. O seu trader original fica desligado.' };
+  $('hgTraderTxt').textContent = tt[ENG.trader]; if ($('hgTrader').value !== ENG.trader) $('hgTrader').value = ENG.trader; $('hgTrader').disabled = !!state.botRunning;
+  if (ENG.erro) st.textContent = '⚠️ ' + ENG.erro;
+  else if (rodando && ENG.trader === 'combinado' && ENG.closes.length && p) st.textContent = `Limitador ativo (acompanhando a tendência do holograma) · ${pr.symbolIn} ${usd(p)} · tendência: ${ENG.pos ? 'ALTA (BUY liberado)' : 'fora/BAIXA (SELL liberado)'}${ENG.stopBloq ? ' · stop móvel acionado' : ''}`;
+  else if (!ENG.closes.length || !p) st.textContent = 'Carregando velas e preço da Binance...';
+  else if (!rodando) st.textContent = `Pré-visualização: bot parado, nada é negociado. A regra só opera depois de INICIAR. ${pr.symbolIn} ${usd(p)}`;
+  else st.textContent = `${real ? 'Operando com a carteira conectada (on-chain)' : 'Operando em SIMULAÇÃO (carteira virtual, preço real)'} · ${pr.symbolIn} ${usd(p)} · ${new Date().toLocaleTimeString('pt-BR')}`;
+  if (!p || !ENG.bt) return;
+  const eq = equity(p), ini = real ? (ENG.baseReal ?? eq) : ENG.w.inicial, lucro = eq - ini;
+  $('hgSaldo').textContent = usd(eq);
+  $('hgSaldoSub').textContent = real ? 'carteira conectada (ETH + ' + pr.symbolOut + ')' : 'virtual · inicial ' + usd(ini);
+  const L1 = $('hgLucro'); L1.textContent = (lucro >= 0 ? '+' : '-') + usd(Math.abs(lucro)).replace('-', ''); L1.className = 'hg-num ' + (lucro >= 0 ? 'positive' : 'negative');
+  $('hgLucroSub').textContent = pct(ini > 0 ? (lucro / ini) * 100 : 0, 2) + (real ? ' desde que o motor iniciou' : ' sobre o saldo virtual');
+  const bt = ENG.bt;
+  $('hgProb').textContent = bt.prob === null ? '—' : (100 * bt.prob).toFixed(0) + '%';
+  $('hgProbSub').textContent = `histórico: vela de 8h em alta com a regra em ${pr.symbolIn} (n=${bt.probN}). Não é previsão.`;
+  $('hgPos').textContent = (ENG.pos ? pr.symbolIn : pr.symbolOut) + (ENG.pos ? ` · ${(ENG.risco * ENG.expo).toFixed(0)}%` : '');
+  $('hgPosSub').textContent = ENG.bloqEntrada ? 'regra manda comprar, mas a lógica antiga (RSI/SMA/MACD/Bollinger) ainda não confirmou a entrada' : ENG.stopBloq ? 'stop móvel acionado: espera novo sinal de compra' : (ENG.pos ? 'regra manda estar comprado' : 'regra manda ficar fora');
+  /* detalhes */
+  if ($('hgModo').value !== ENG.modo) $('hgModo').value = ENG.modo;
+  $('hgSinal').innerHTML = box(ENG.modo === 'quantica' ? 'Sinal Q (circuito)' : 'Sinal da regra', ENG.sRaw.toFixed(3)) + box('Limiar', '±' + ENG.limAtivo.toFixed(3)) + box('Tendência na janela', pct(100 * ENG.sT, 2)) + box('Stop: topo ref.', ENG.topo ? usd(ENG.topo) : '—') + box('Exposição (escala)', (100 * ENG.expo).toFixed(0) + '%') + (ENG.ind ? box('Filtro de entrada (lógica antiga)', ENG.filtro === 'off' ? 'desligado' : `${ENG.ind.votos}/${ENG.ind.min} votos · ${ENG.ind.ok ? 'libera' : 'segura'}`) : '');
+  $('hgFiltroSt').textContent = ENG.ind ? (ENG.filtro === 'off' ? 'Filtro desligado: só a regra decide a entrada.' : `Agora: ${ENG.ind.txt}`) : '';
+  const q = ENG.btQ, t = ENG.btT, pj = K.projFechadas(ENG.closes, ENG.barra, ENG.custo);
+  $('hgHist').innerHTML = box('Quântica (histórico)', pct(q.regra) + ' · ' + q.trocas + ' trocas') + box('Tendência (histórico)', pct(t.regra) + ' · ' + t.trocas + ' trocas') + box('Comprar e segurar', pct(q.bh)) + (ENG.btF ? box('Regra + filtro antigo (histórico)', pct(ENG.btF.regra) + ' · ' + ENG.btF.trocas + ' trocas · ' + ENG.btF.bloq + ' velas seguradas') : '') + box('Sistema c/ barra + stop', pct(pj.ret)) + box('Queda máx. sistema', pct(pj.dd)) + box('Queda máx. comprar e segurar', pct(pj.ddBh)) + box('Chance de perda em 30 dias', pj.perda30.toFixed(0) + '%') + box('Velas', q.n);
+  $('hgAviso').style.display = ENG.modo === 'quantica' && q.regra <= t.regra ? '' : 'none';
+  $('hgMapa').innerHTML = mapa(ENG.q); $('hgHolo').innerHTML = holo(ENG.q);
+  const a = ENG.q;
+  $('hgQ').innerHTML = box('Desordem ETH|USDC', a.caos.toFixed(2)) + box('Entropia Von Neumann', a.sGrupo.toFixed(3) + ' bits') + box('Entropia de Born', a.hBorn.toFixed(3) + ' bits') + box('Direção de Born', a.direcao.toFixed(3)) + box('Circuito', a.circuito.qubits + 'q · ' + a.circuito.cx + ' CNOT · prof. ' + a.circuito.profundidade);
+  $('hgCurva').innerHTML = '<tr><th>Barra</th><th>Retorno</th><th>Queda máx.</th><th>Vantagem</th><th>Perda 30d</th></tr>' + ENG.curva.filter((x) => x.v % 20 === 0 || x.v === ENG.barra).map((x) => `<tr${x.v === ENG.barra ? ' style="font-weight:700"' : ''}><td>${x.v}%</td><td>${pct(x.ret)}</td><td>${pct(x.dd)}</td><td>${pct(x.vant)}</td><td>${x.perda30.toFixed(0)}%</td></tr>`).join('');
+  if (document.activeElement !== $('hgSaldoIni')) $('hgSaldoIni').value = ENG.w.inicial;
+  if (document.activeElement !== $('hgLq')) $('hgLq').value = ENG.lq;
+  if (document.activeElement !== $('hgQmax')) $('hgQmax').value = ENG.qmax;
+  $('hgStopVivo').checked = ENG.stopVivo;
+  if ($('hgFiltro').value !== ENG.filtro) $('hgFiltro').value = ENG.filtro;
+  if (document.activeElement !== $('hgFiltroN')) $('hgFiltroN').value = ENG.filtroN;
+  $('hgFiltroN').disabled = ENG.filtro !== 'votacao';
+  $('hgMotor').textContent = `Decisão: ${ENG.modo.toUpperCase()} · janela ${ENG.janela} · limiar ${(100 * ENG.lim).toFixed(1)}% · limiar Q ${ENG.lq} · custo ${(100 * ENG.custo).toFixed(2)}% · velas atualizadas ${new Date(ENG.tVelas).toLocaleTimeString('pt-BR')}`;
+}
+
+/* ---------- interações ---------- */
+let deb = null;
+const logo = () => { clearTimeout(deb); deb = setTimeout(() => { salvar(); tick(); }, 350); };
+$('hgBarra').addEventListener('input', (e) => { ENG.auto = false; if (ENG.closes.length) aplicarBarra(+e.target.value); else ENG.barra = +e.target.value; render(); logo(); });
+$('hgAuto').addEventListener('change', (e) => { ENG.auto = e.target.checked; aplicarAuto(); render(); logo(); });
+$('hgQmax').addEventListener('change', (e) => { ENG.qmax = Math.max(5, Math.min(90, +e.target.value || 25)); aplicarAuto(); render(); logo(); });
+$('hgModo').addEventListener('change', (e) => { ENG.modo = e.target.value; recalcular(); if (state.botRunning) resetarPosicao(); render(); logo(); });
+$('hgLq').addEventListener('change', (e) => { ENG.lq = Math.max(0.05, Math.min(0.95, +e.target.value || 0.3)); recalcular(); render(); logo(); });
+$('hgTrader').addEventListener('change', (e) => { if (state.botRunning) { render(); return; } ENG.trader = e.target.value; ENG.rodAnt = false; ENG.pronto = false; salvar(); addLog('Modo do trader: ' + ({ original: 'trader original', combinado: 'trader original + limitador do Holograma', holograma: 'só Holograma' })[ENG.trader], 'info'); render(); });
+$('hgFiltro').addEventListener('change', (e) => { ENG.filtro = e.target.value; recalcular(); render(); logo(); }); // não mexe na posição aberta: o filtro só segura ENTRADAS
+$('hgFiltroN').addEventListener('change', (e) => { ENG.filtroN = Math.max(1, Math.min(4, Math.round(+e.target.value) || 3)); recalcular(); render(); logo(); });
+$('hgStopVivo').addEventListener('change', (e) => { ENG.stopVivo = e.target.checked; render(); logo(); });
+$('hgSaldoIni').addEventListener('change', (e) => { const v = Math.max(10, +e.target.value || 1000); ENG.w = { usdc: v, eth: 0, entrada: null, inicial: v }; ENG.p0 = null; ENG.reb = true; render(); logo(); });
+$('hgZerar').addEventListener('click', () => { const v = ENG.w.inicial || 1000; ENG.w = { usdc: v, eth: 0, entrada: null, inicial: v }; ENG.p0 = null; ENG.reb = true; addLog('Carteira virtual zerada.', 'info'); render(); logo(); });
+
+/* ---------- API para o resto do trader ---------- */
+window.HG = {
+  iniciar() {
+    ENG.avisouPar = false; ENG.cooldown = 0; resetarPosicao();
+    const q = ENG.btQ, t = ENG.btT;
+    if (q && t) {
+      addLog(`🧠 Regra do Python ativa · decisão ${ENG.modo.toUpperCase()} · janela ${ENG.janela} · limiar ${(100 * ENG.lim).toFixed(1)}% · limiar Q ${ENG.lq} · custo ${(100 * ENG.custo).toFixed(2)}%`, 'info');
+      addLog(`Histórico ${q.n} velas (com custos): quântica ${pct(q.regra)} (${q.trocas} trocas) | tendência ${pct(t.regra)} (${t.trocas} trocas) | comprar e segurar ${pct(q.bh)}`, 'info');
+      if (ENG.filtro !== 'off') addLog(`🔎 Filtro de entrada (lógica antiga) ativo: ${ENG.filtro === 'estrito' ? 'RSI + SMA20 + MACD + Bollinger precisam confirmar' : `${ENG.filtroN} de 4 entre RSI/SMA20/MACD/Bollinger`} · só vale para ENTRAR; a saída é da regra.${ENG.btF ? ` Histórico com filtro: ${pct(ENG.btF.regra)} (${ENG.btF.trocas} trocas) contra ${pct(ENG.bt.regra)} sem filtro.` : ''}`, 'info');
+      if (ENG.modo === 'quantica' && q.regra <= t.regra) addLog('⚠️ Neste histórico o circuito NÃO superou a tendência pura. Considere o modo "tendência".', 'warn');
+    }
+    tick();
+  },
+  async sairAgora(motivo) { // vende tudo para USDC (usado quando um limite diário dispara)
+    if (!ENG.p) return;
+    ENG.pos = ENG.regraPos = 0; ENG.topo = null; ENG.stopBloq = false; ENG.expo = 1;
+    addLog('🛑 ' + motivo + ' — levando a carteira para ' + par().symbolOut + '.', 'warn');
+    await rebalancear(ENG.p);
+  },
+  reset() { ENG.closes = []; ENG.sym = null; ENG.w = { usdc: ENG.w.inicial, eth: 0, entrada: null, inicial: ENG.w.inicial }; ENG.p0 = null; ENG.real = null; ENG.entradaReal = null; ENG.pxCache = { t: 0, v: null }; ENG.pronto = false; tick(); },
+  resetDia() { ENG.diaIni = null; },
+  limitesDia() { const el = $('usarLimDia'); return !!(el && el.checked); },
+  ativo() { return state.botRunning; },
+  modo() { return ENG.trader; },
+  /** Limitador: o seu trader pediu `dir` (BUY/SELL). Devolve se o Holograma deixa passar. Sem dados do holograma, NÃO bloqueia (não trava o seu trader por uma falha de rede). */
+  permite(dir) {
+    if (ENG.trader !== 'combinado') return { ok: true };
+    if (!ENG.pronto || !ENG.closes.length || !ENG.p || ENG.erro) return { ok: true, aviso: 'holograma sem dados' };
+    const alta = ENG.pos === 1;
+    const ok = dir === 'BUY' ? alta : !alta;
+    if (ok) { ENG.vetoKey = ''; return { ok: true }; }
+    const motivo = dir === 'BUY' ? `tendência do holograma não é de alta${ENG.stopBloq ? ' (stop móvel acionado)' : ''}` : 'tendência do holograma é de alta';
+    const key = dir + motivo, agora = Date.now(), log = key !== ENG.vetoKey || agora - ENG.vetoTs > 60000;
+    if (log) { ENG.vetoKey = key; ENG.vetoTs = agora; }
+    return { ok: false, motivo, curto: dir === 'BUY' ? 'sem alta' : 'em alta', log };
+  },
+  estado: ENG,
+};
+tick(); setInterval(tick, 5000); setInterval(salvar, 15000);
+
+// API para perfis (quiz / painel simples)
+window.__OCTO_ENG = ENG;
+window.__OCTO_aplicarBarra = aplicarBarra;
+window.__OCTO_tick = tick;
+window.__OCTO_salvar = salvar;
+window.__OCTO_K = K;
+
+})();
+</script>
+<script src="./perfis.js"></script>
+<script src="./bot-config.js"></script>
+<script src="./modo247.js"></script>
+<script>
+// Saldo público da carteira Cryptex: lê apenas endereço/rede compartilhados
+// pelo Cryptex e consulta o saldo diretamente na blockchain.
+(() => {
+  const out = document.getElementById('cryptexSaldo');
+  const sub = document.getElementById('cryptexSaldoSub');
+  if (!out || !sub || !window.ethers) return;
+  const chains = {
+    ethereum: { rpc: 'https://mainnet.infura.io/v3/1f56a4faa8e2403da1ed011dc2895a2f', symbol: 'ETH', name: 'Ethereum' },
+    bsc: { rpc: 'https://bsc-dataseed.binance.org/', symbol: 'BNB', name: 'BNB Chain' },
+    polygon: { rpc: 'https://polygon-rpc.com/', symbol: 'MATIC', name: 'Polygon' },
+    arbitrum: { rpc: 'https://arb1.arbitrum.io/rpc', symbol: 'ETH', name: 'Arbitrum' }
+  };
+  let lastKey = '', busy = false;
+  async function syncCryptexBalance() {
+    if (busy) return;
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem('octocookie_cryptex_wallet') || 'null'); } catch (_) {}
+    if (!saved || !saved.address || !ethers.isAddress(saved.address)) {
+      out.textContent = '—';
+      sub.textContent = 'Nenhuma carteira Cryptex sincronizada neste navegador';
+      lastKey = '';
+      return;
+    }
+    const chain = chains[saved.network] || chains.ethereum;
+    const key = saved.address.toLowerCase() + ':' + (saved.network || 'ethereum');
+    if (key !== lastKey) {
+      out.textContent = 'Consultando…';
+      sub.textContent = saved.address.slice(0, 8) + '…' + saved.address.slice(-6) + ' · ' + chain.name;
+      lastKey = key;
+    }
+    busy = true;
+    try {
+      const provider = new ethers.JsonRpcProvider(chain.rpc);
+      const raw = await provider.getBalance(saved.address);
+      out.textContent = Number(ethers.formatEther(raw)).toFixed(6) + ' ' + chain.symbol;
+      sub.textContent = saved.address.slice(0, 8) + '…' + saved.address.slice(-6) + ' · ' + chain.name + ' · atualizado ' + new Date().toLocaleTimeString('pt-BR');
+      provider.destroy?.();
+    } catch (err) {
+      out.textContent = 'Indisponível';
+      sub.textContent = 'Não foi possível consultar a rede Cryptex agora';
+      console.warn('Saldo Cryptex:', err);
+    } finally { busy = false; }
+  }
+  syncCryptexBalance();
+  setInterval(syncCryptexBalance, 15000);
+  window.addEventListener('storage', e => { if (e.key === 'octocookie_cryptex_wallet') syncCryptexBalance(); });
+})();
+</script>
+<script src="./ads.js"></script>
+</body>
+</html>
