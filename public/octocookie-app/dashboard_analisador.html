@@ -30,12 +30,12 @@
 <!-- RECONEXÃO OVERLAY -->
 <div id="reconnOverlay">
   <div class="reconn-box">
-    <div class="reconn-title">⚡ Reconectando...</div>
+    <div class="reconn-title">Reconectando...</div>
     <div class="reconn-sub">API perdida. Protocolo de reconexão automática ativo.</div>
     <div class="reconn-count"><span id="reconnAttempt">0</span> tentativas</div>
     <div class="reconn-sub" id="reconnNext">Próxima tentativa em <span id="reconnCountdown">—</span>s</div>
     <div class="reconn-bar"><div id="reconnFill" class="reconn-fill" style="width:0%"></div></div>
-    <button class="btn-repair" onclick="manualRepair()">♻️ Forçar reparo agora</button>
+    <button class="btn-repair" onclick="manualRepair()">Forçar reparo agora</button>
     <div style="margin-top:8px;font-size:10px;color:var(--text3)" id="reconnReason"></div>
   </div>
 </div>
@@ -48,7 +48,7 @@
   <div class="nav-right">
     <span id="apiPill" class="pill offline"><span class="dot red"></span> API OFFLINE</span>
     <span id="clockEl">--:--:--</span>
-    <button onclick="toggleThemeDash()" id="themeToggleDash" style="padding:5px 12px;font-size:10px;font-weight:700;letter-spacing:.08em;font-family:var(--rh-mono);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:20px;color:var(--rh-faint);cursor:pointer;text-transform:uppercase;transition:all .2s;white-space:nowrap">☀️ Claro</button>
+    <button onclick="toggleThemeDash()" id="themeToggleDash" style="padding:5px 12px;font-size:10px;font-weight:700;letter-spacing:.08em;font-family:var(--rh-mono);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:20px;color:var(--rh-faint);cursor:pointer;text-transform:uppercase;transition:all .2s;white-space:nowrap">Claro</button>
   </div>
 </nav>
 
@@ -56,7 +56,7 @@
 
   <!-- SINAL PRINCIPAL -->
   <div class="card signal-card">
-    <div class="card-title">🎯 Sinal de Swap</div>
+    <div class="card-title">Sinal de Swap</div>
     <div id="signalBig" class="signal-big" style="color:var(--yellow)">AGUARDAR</div>
     <div id="signalScore" class="signal-score">Score: 0%</div>
     <div id="signalSub" class="signal-sub">Aguardando dados do bot...</div>
@@ -66,7 +66,7 @@
 
   <!-- STATUS -->
   <div class="card status-card">
-    <div class="card-title">📡 Status do Sistema</div>
+    <div class="card-title">Status do Sistema</div>
     <div class="metric-row">
       <span class="metric-label">API</span>
       <span id="statusApi" class="metric-val" style="color:var(--red)">OFFLINE</span>
@@ -103,7 +103,7 @@
 
   <!-- CONTADORES -->
   <div class="card">
-    <div class="card-title">📊 Operações</div>
+    <div class="card-title">Operações</div>
     <div class="counter-grid">
       <div class="counter-box">
         <div id="cntBuy" class="counter-num" style="color:var(--green)">0</div>
@@ -119,15 +119,14 @@
       </div>
     </div>
     <div id="retryQueueInfo" style="display:none;margin-top:10px" class="repair-row">
-      ⏳ <span id="retryQueueCount">0</span> cmd(s) na fila de retry
+      <span id="retryQueueCount">0</span> cmd(s) na fila de retry
     </div>
   </div>
 
-  <div class="octo-ad-slot" data-slot="1"></div>
 
   <!-- LATÊNCIA -->
   <div class="card">
-    <div class="card-title">⚡ Latência da API</div>
+    <div class="card-title">Latência da API</div>
     <div class="metric-row">
       <span class="metric-label">Atual</span>
       <span id="latCur" class="metric-val" style="color:var(--blue)">—</span>
@@ -145,7 +144,7 @@
 
   <!-- INDICADORES TÉCNICOS -->
   <div class="card">
-    <div class="card-title">📈 Indicadores Técnicos</div>
+    <div class="card-title">Indicadores Técnicos</div>
     <table class="ind-table">
       <tr><td class="lbl">Preço Atual</td>  <td id="iPrice" class="val">—</td></tr>
       <tr><td class="lbl">RSI (14)</td>     <td id="iRsi"  class="val">—</td></tr>
@@ -160,7 +159,7 @@
 
   <!-- SEGURANÇA / FILTROS -->
   <div class="card">
-    <div class="card-title">🛡️ Filtros de Segurança</div>
+    <div class="card-title">Filtros de Segurança</div>
     <div class="metric-row">
       <span class="metric-label">Saldo</span>
       <span id="secBalance" class="metric-val">—</span>
@@ -198,13 +197,12 @@
     </div>
   </div>
 
-  <div class="octo-ad-slot" data-slot="2"></div>
 
   <!-- LOG DE ATIVIDADE -->
   <div class="card wide">
-    <div class="card-title">🔧 Log de Atividade + Auto-Reparo</div>
+    <div class="card-title">Log de Atividade + Auto-Reparo</div>
     <div id="cmdLog" class="cmd-log">
-      <div class="log-row"><span class="log-ts">--:--:--</span><span class="log-info">🔄 Protocolos de auto-healing ativos. Aguardando API...</span></div>
+      <div class="log-row"><span class="log-ts">--:--:--</span><span class="log-info">Protocolos de auto-healing ativos. Aguardando API...</span></div>
     </div>
   </div>
 
@@ -272,13 +270,13 @@ const CB = {
   state: 'CLOSED', openedAt: 0,
   record(ok) {
     if(ok) {
-      if(this.state !== 'CLOSED') { addLog('⚡ Circuit Breaker FECHADO — API recuperada', 'log-repair'); updateCbBadge('CLOSED'); }
+      if(this.state !== 'CLOSED') { addLog('Circuit Breaker FECHADO — API recuperada', 'log-repair'); updateCbBadge('CLOSED'); }
       this.failures = 0; this.state = 'CLOSED';
     } else {
       this.failures++;
       if(this.failures >= this.threshold && this.state === 'CLOSED') {
         this.state = 'OPEN'; this.openedAt = Date.now();
-        addLog(`⚡ Circuit Breaker ABERTO (${this.failures} falhas)`, 'log-warn');
+        addLog(`Circuit Breaker ABERTO (${this.failures} falhas)`, 'log-warn');
         updateCbBadge('OPEN'); scheduleRepair();
       }
     }
@@ -288,7 +286,7 @@ const CB = {
     if(this.state === 'OPEN') {
       if(Date.now() - this.openedAt >= this.timeout) {
         this.state = 'HALF_OPEN';
-        addLog('⚡ Circuit Breaker HALF-OPEN — testando...', 'log-warn');
+        addLog('Circuit Breaker HALF-OPEN — testando...', 'log-warn');
         updateCbBadge('HALF_OPEN'); return true;
       }
       return false;
@@ -311,7 +309,7 @@ const Reconnector = {
     this.attempt++;
     el('reconnAttempt').textContent = this.attempt;
     startCountdownBar(totalMs);
-    addLog(`⏳ Reconexão #${this.attempt} em ${(totalMs/1000).toFixed(1)}s...`, 'log-warn');
+    addLog(`Reconexão #${this.attempt} em ${(totalMs/1000).toFixed(1)}s...`, 'log-warn');
     this.timer = setTimeout(() => this.tryConnect(), totalMs);
   },
   async tryConnect() {
@@ -319,7 +317,7 @@ const Reconnector = {
     try {
       const data = await fetchLiveState();
       if(data) {
-        addLog(`✅ Firebase reconectado após ${this.attempt} tentativa(s)`, 'log-repair');
+        addLog(`✓ Firebase reconectado após ${this.attempt} tentativa(s)`, 'log-repair');
         this.stop(); setOnline(true); CB.record(true); drainRetryQueue(); tick(); return;
       }
     } catch(e) {}
@@ -335,7 +333,7 @@ function enqueueRetry(action, score, reason) {
 }
 async function drainRetryQueue() {
   if(!retryQueue.length) return;
-  addLog(`♻️ Drenando fila de retry (${retryQueue.length} cmd)`, 'log-repair');
+  addLog(`Drenando fila de retry (${retryQueue.length} cmd)`, 'log-repair');
   while(retryQueue.length) { const cmd = retryQueue.shift(); await sendCommand(cmd.action,cmd.score,cmd.reason,false); await sleep(200); }
   updateRetryQueueUI();
 }
@@ -354,12 +352,12 @@ function scheduleRepair() {
 }
 async function triggerRepair() {
   try {
-    addLog('♻️ Reiniciando verificação de conexão com o Firebase...', 'log-repair');
+    addLog('Reiniciando verificação de conexão com o Firebase...', 'log-repair');
     await fetchLiveState();
     autoRepairs++; el('statusRepairs').textContent=autoRepairs;
-    addLog('✅ Auto-reparo executado', 'log-repair');
+    addLog('✓ Auto-reparo executado', 'log-repair');
     CB.failures=0; CB.state='CLOSED'; updateCbBadge('CLOSED');
-  } catch(e) { addLog(`❌ Reparo falhou: ${e.message}`, 'log-warn'); }
+  } catch(e) { addLog(`✗ Reparo falhou: ${e.message}`, 'log-warn'); }
 }
 async function manualRepair() { await triggerRepair(); Reconnector.stop(); setTimeout(()=>Reconnector.start('reparo manual'),1000); }
 window.manualRepair = manualRepair;
@@ -381,7 +379,7 @@ async function heartbeat() {
   } catch(e) {
     heartbeatFails++;
     if(heartbeatFails>=2) {
-      addLog(`💓 Heartbeat falhou (${heartbeatFails}x) — reconectando`, 'log-warn');
+      addLog(`Heartbeat falhou (${heartbeatFails}x) — reconectando`, 'log-warn');
       setOnline(false);
       if(!Reconnector.active) Reconnector.start('heartbeat falhou');
     }
@@ -462,7 +460,7 @@ function analyze(data) {
       signal: 'POSIÇÃO ABERTA', score: 0, color:'var(--blue)', action:'WAIT',
       indicators:{},
       reasons: [
-        {text:`💼 Posição aberta em $${entry!=null?entry.toFixed(2):'—'}`, cls:'r-neutral'},
+        {text:`Posição aberta em $${entry!=null?entry.toFixed(2):'—'}`, cls:'r-neutral'},
         {text:`P&L não realizado: ${unrealTxt}`, cls:(unreal||0)>=0?'r-good':'r-warn'},
         {text:`Meta +${(data.takeProfit||0)}% · Stop ${data.stopLoss||0}%`, cls:'r-neutral'},
         {text:'A venda é automática ao bater a meta ou o stop — nenhuma ação necessária aqui.', cls:'r-neutral'}
@@ -488,24 +486,24 @@ function analyze(data) {
   // 8. RSI check
   if(rsi < rsiLow) {
     buyScore += 2;
-    reasons.push({text:`✅ RSI ${rsi.toFixed(1)} < ${rsiLow} → sobrevenda (BUY)`, cls:'r-good'});
+    reasons.push({text:`✓ RSI ${rsi.toFixed(1)} < ${rsiLow} → sobrevenda (BUY)`, cls:'r-good'});
   } else if(rsi > rsiHigh) {
     sellScore += 2;
-    reasons.push({text:`⚪ RSI ${rsi.toFixed(1)} > ${rsiHigh} → sobrecompra (sem posição para vender)`, cls:'r-neutral'});
+    reasons.push({text:`RSI ${rsi.toFixed(1)} > ${rsiHigh} → sobrecompra (sem posição para vender)`, cls:'r-neutral'});
   } else {
-    reasons.push({text:`⚪ RSI ${rsi.toFixed(1)} neutro (${rsiLow}–${rsiHigh})`, cls:'r-neutral'});
+    reasons.push({text:`RSI ${rsi.toFixed(1)} neutro (${rsiLow}–${rsiHigh})`, cls:'r-neutral'});
   }
 
   // 11. SMA check
   if(sma20 && sma9) {
     if(current > sma20 && sma9 > sma20) {
       buyScore += 1;
-      reasons.push({text:'✅ Preço > SMA20 e SMA9 > SMA20 (tendência alta)', cls:'r-good'});
+      reasons.push({text:'✓ Preço > SMA20 e SMA9 > SMA20 (tendência alta)', cls:'r-good'});
     } else if(current < sma20 && sma9 < sma20) {
       sellScore += 1;
-      reasons.push({text:'⚪ Preço < SMA20 e SMA9 < SMA20 (tendência baixa)', cls:'r-neutral'});
+      reasons.push({text:'Preço < SMA20 e SMA9 < SMA20 (tendência baixa)', cls:'r-neutral'});
     } else {
-      reasons.push({text:'⚪ SMA sem tendência clara', cls:'r-neutral'});
+      reasons.push({text:'SMA sem tendência clara', cls:'r-neutral'});
     }
   }
 
@@ -513,40 +511,40 @@ function analyze(data) {
   const hist = macd.histogram;
   if(hist > 0 && macd.macd > macd.signal) {
     buyScore += 2;
-    reasons.push({text:`✅ MACD hist positivo (${hist.toFixed(6)}) → momentum alta`, cls:'r-good'});
+    reasons.push({text:`✓ MACD hist positivo (${hist.toFixed(6)}) → momentum alta`, cls:'r-good'});
   } else if(hist < 0 && macd.macd < macd.signal) {
     sellScore += 2;
-    reasons.push({text:`⚪ MACD hist negativo (${hist.toFixed(6)}) → momentum baixa`, cls:'r-neutral'});
+    reasons.push({text:`MACD hist negativo (${hist.toFixed(6)}) → momentum baixa`, cls:'r-neutral'});
   } else {
-    reasons.push({text:'⚪ MACD sem momentum claro', cls:'r-neutral'});
+    reasons.push({text:'MACD sem momentum claro', cls:'r-neutral'});
   }
 
   // 10. Bollinger Bands
   if(bb) {
     if(current < bb.lower) {
       buyScore += 2;
-      reasons.push({text:`✅ Preço abaixo da banda inferior → reversão alta`, cls:'r-good'});
+      reasons.push({text:`✓ Preço abaixo da banda inferior → reversão alta`, cls:'r-good'});
     } else if(current > bb.upper) {
       sellScore += 2;
-      reasons.push({text:`⚪ Preço acima da banda superior → reversão baixa`, cls:'r-neutral'});
+      reasons.push({text:`Preço acima da banda superior → reversão baixa`, cls:'r-neutral'});
     } else {
-      reasons.push({text:'⚪ Preço dentro das Bandas de Bollinger', cls:'r-neutral'});
+      reasons.push({text:'Preço dentro das Bandas de Bollinger', cls:'r-neutral'});
     }
   }
 
   // 9. Volatilidade
   const maxVol = data.maxVolatility || 0.002;
   if(vol > maxVol) {
-    reasons.push({text:`⚠️ Volatilidade alta (${(vol*10000).toFixed(2)}) — sinal menos confiável`, cls:'r-warn'});
+    reasons.push({text:`Volatilidade alta (${(vol*10000).toFixed(2)}) — sinal menos confiável`, cls:'r-warn'});
   }
 
   // 13. Perdas consecutivas
   const consec = data.consecutiveLosses || 0;
   if(consec >= 3) {
-    reasons.push({text:`⚠️ ${consec} perdas consecutivas — stake reduzido`, cls:'r-warn'});
+    reasons.push({text:`${consec} perdas consecutivas — stake reduzido`, cls:'r-warn'});
   }
   if(consec >= 5) {
-    reasons.push({text:`❌ ${consec} perdas consecutivas — bot pausado`, cls:'r-warn'});
+    reasons.push({text:`✗ ${consec} perdas consecutivas — bot pausado`, cls:'r-warn'});
     return { signal:'AGUARDAR', score:0, color:'var(--yellow)', reasons, indicators:ind, action:'WAIT' };
   }
 
@@ -556,20 +554,20 @@ function analyze(data) {
   if(total >= 5) {
     const wr = (wins/total)*100;
     if(wr < 55) {
-      reasons.push({text:`⚠️ Win Rate ${wr.toFixed(1)}% < 55% — aguardando recuperação`, cls:'r-warn'});
+      reasons.push({text:`Win Rate ${wr.toFixed(1)}% < 55% — aguardando recuperação`, cls:'r-warn'});
     } else {
-      reasons.push({text:`✅ Win Rate ${wr.toFixed(1)}% ≥ 55%`, cls:'r-good'});
+      reasons.push({text:`✓ Win Rate ${wr.toFixed(1)}% ≥ 55%`, cls:'r-good'});
     }
   }
 
   // 20. Swap em aberto (transação em voo — distinto de posição aberta)
   if(data.openContract) {
-    reasons.push({text:'⚠️ Transação em andamento — aguardando confirmar', cls:'r-warn'});
+    reasons.push({text:'Transação em andamento — aguardando confirmar', cls:'r-warn'});
     return { signal:'AGUARDAR', score:0, color:'var(--yellow)', reasons, indicators:ind, action:'WAIT' };
   }
 
   // 18. Histórico suficiente
-  reasons.push({text:`✅ ${prices.length} candles carregados (≥25)`, cls:'r-good'});
+  reasons.push({text:`✓ ${prices.length} candles carregados (≥25)`, cls:'r-good'});
 
   // Sem posição aberta: só existe sinal de ENTRADA (BUY). Sinais de queda
   // não geram ação — não há nada pra vender ainda.
@@ -580,7 +578,7 @@ function analyze(data) {
   } else {
     signal='AGUARDAR'; action='WAIT'; color='var(--yellow)';
     if(sellScore >= 3 && sellScore > buyScore) {
-      reasons.push({text:'ℹ️ Indicadores de queda, mas sem posição aberta não há o que vender.', cls:'r-neutral'});
+      reasons.push({text:'Indicadores de queda, mas sem posição aberta não há o que vender.', cls:'r-neutral'});
     }
   }
 
@@ -621,7 +619,7 @@ function setOnline(online) {
 
 function updateCbBadge(state) {
   const b=el('cbBadge');
-  const map={'CLOSED':['cb-closed','CB: FECHADO ✅'],'OPEN':['cb-open','CB: ABERTO ⚡'],'HALF_OPEN':['cb-half','CB: TESTANDO 🟡']};
+  const map={'CLOSED':['cb-closed','CB: FECHADO ✓'],'OPEN':['cb-open','CB: ABERTO '],'HALF_OPEN':['cb-half','CB: TESTANDO ']};
   const [cls,text]=map[state]||['cb-closed','CB: ?'];
   b.className=`cb-badge ${cls}`; b.textContent=text;
 }
@@ -669,16 +667,16 @@ async function sendCommand(action, score, reason, queIfFail=true) {
   const insideIframe = window.parent && window.parent !== window;
   if(insideIframe) {
     window.parent.postMessage({ type:'octocookie-signal', action, score, reason }, '*');
-    addLog(`🖱️ Sinal ${action} enviado — clicando em ${action} MANUAL no octocookie`, 'log-info');
+    addLog(`Sinal ${action} enviado — clicando em ${action} MANUAL no octocookie`, 'log-info');
   } else {
-    addLog(`ℹ️ Sinal ${action} detectado (score ${score.toFixed(1)}%) — abra este painel pela aba "Dashboard" dentro do octocookie.html para ele clicar automaticamente nos botões`, 'log-info');
+    addLog(`Sinal ${action} detectado (score ${score.toFixed(1)}%) — abra este painel pela aba "Dashboard" dentro do octocookie.html para ele clicar automaticamente nos botões`, 'log-info');
   }
 }
 
 // ── Ciclo principal ───────────────────────────────────────────────────
 async function tick() {
   if(Reconnector.active) return;
-  if(!CB.canRequest()) { addLog('⚡ Circuit Breaker ABERTO — tick bloqueado', 'log-warn'); return; }
+  if(!CB.canRequest()) { addLog('Circuit Breaker ABERTO — tick bloqueado', 'log-warn'); return; }
 
   try {
     const data = await fetchLiveState();
@@ -691,15 +689,15 @@ async function tick() {
     const latest = data;
 
     CB.record(true); heartbeatFails=0;
-    if(!isOnline) { reconnects++; addLog(`✅ Firebase reconectado (#${reconnects})`, 'log-repair'); el('statusReconn').textContent=reconnects; drainRetryQueue(); }
+    if(!isOnline) { reconnects++; addLog(`✓ Firebase reconectado (#${reconnects})`, 'log-repair'); el('statusReconn').textContent=reconnects; drainRetryQueue(); }
     setOnline(true); Reconnector.stop();
 
     el('statusSnaps').textContent  = dash.snapshots||0;
     el('statusUptime').textContent = (dash.uptime_since||'').substring(11,19)||'—';
 
-    if(dash.circuit_breaker&&dash.circuit_breaker!=='CLOSED') { addLog(`⚠️ Backend CB: ${dash.circuit_breaker}`, 'log-warn'); scheduleRepair(); }
-    if(dash.data_fresh===false && wasDataFresh!==false) addLog('⚠️ Dados do bot estão desatualizados — verifique se o octocookie.html está aberto', 'log-warn');
-    if(dash.data_fresh===true && wasDataFresh===false) addLog('✅ Dados do bot voltaram a atualizar normalmente', 'log-repair');
+    if(dash.circuit_breaker&&dash.circuit_breaker!=='CLOSED') { addLog(`Backend CB: ${dash.circuit_breaker}`, 'log-warn'); scheduleRepair(); }
+    if(dash.data_fresh===false && wasDataFresh!==false) addLog('Dados do bot estão desatualizados — verifique se o octocookie.html está aberto', 'log-warn');
+    if(dash.data_fresh===true && wasDataFresh===false) addLog('✓ Dados do bot voltaram a atualizar normalmente', 'log-repair');
     wasDataFresh = dash.data_fresh;
 
     const lat=dash.latency||{};
@@ -747,16 +745,16 @@ async function tick() {
       // Status bar
       const cooldownRem=Math.max(0,COOLDOWN_SEC-(Date.now()/1000-lastCmdTime));
       let statusMsg;
-      if(!bot) statusMsg='⚠️ Bot não está rodando';
-      else if(oc) statusMsg='⏳ Transação em andamento — aguardando confirmar';
+      if(!bot) statusMsg='Bot não está rodando';
+      else if(oc) statusMsg='Transação em andamento — aguardando confirmar';
       else if(openPos) {
         const u = latest.unrealizedPnlPct;
-        statusMsg = `💼 Posição aberta | P&L: ${u!=null?(u>=0?'+':'')+u.toFixed(2)+'%':'—'} | venda automática ao bater meta/stop`;
+        statusMsg = `Posição aberta | P&L: ${u!=null?(u>=0?'+':'')+u.toFixed(2)+'%':'—'} | venda automática ao bater meta/stop`;
       }
       else if(result.action==='WAIT') statusMsg=`▶ ${result.signal} | score ${result.score.toFixed(1)}%`;
-      else if(cooldownRem>0) statusMsg=`⏳ Cooldown DEX: ${cooldownRem.toFixed(0)}s`;
-      else if(!CB.canRequest()) statusMsg='⚡ Circuit Breaker aberto — aguardando reparo';
-      else statusMsg=`✅ ${result.signal} | score ${result.score.toFixed(1)}% | pronto`;
+      else if(cooldownRem>0) statusMsg=`Cooldown DEX: ${cooldownRem.toFixed(0)}s`;
+      else if(!CB.canRequest()) statusMsg='Circuit Breaker aberto — aguardando reparo';
+      else statusMsg=`✓ ${result.signal} | score ${result.score.toFixed(1)}% | pronto`;
       el('statusMsg').textContent=statusMsg; el('statusMsg').style.color=openPos?'var(--blue)':result.color;
 
       // Auto-envio BUY — só entra se estiver flat (sem posição aberta).
@@ -806,8 +804,8 @@ async function tick() {
     CB.record(false);
     if(isOnline||!Reconnector.active) {
       setOnline(false);
-      addLog(`❌ Firebase desconectado: ${e.message}`, 'log-warn');
-      el('statusMsg').textContent='⚠️ Firebase offline — reconexão automática ativa';
+      addLog(`✗ Firebase desconectado: ${e.message}`, 'log-warn');
+      el('statusMsg').textContent='Firebase offline — reconexão automática ativa';
       el('statusMsg').style.color='var(--red)';
     }
     if(!Reconnector.active) Reconnector.start(e.message);
@@ -815,22 +813,21 @@ async function tick() {
 }
 
 // ── Detectores de rede ────────────────────────────────────────────────
-window.addEventListener('offline',()=>{ addLog('🌐 Rede perdida','log-warn'); setOnline(false); if(!Reconnector.active) Reconnector.start('rede desconectada'); });
-window.addEventListener('online',()=>{ addLog('🌐 Rede recuperada — testando Firebase...','log-repair'); if(Reconnector.active){clearTimeout(Reconnector.timer);Reconnector.tryConnect();}else tick(); });
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden){addLog('👁️ Aba ativa — verificando conexão','log-info');if(Reconnector.active){clearTimeout(Reconnector.timer);Reconnector.tryConnect();}else tick();} });
+window.addEventListener('offline',()=>{ addLog('Rede perdida','log-warn'); setOnline(false); if(!Reconnector.active) Reconnector.start('rede desconectada'); });
+window.addEventListener('online',()=>{ addLog('Rede recuperada — testando Firebase...','log-repair'); if(Reconnector.active){clearTimeout(Reconnector.timer);Reconnector.tryConnect();}else tick(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){addLog('Aba ativa — verificando conexão','log-info');if(Reconnector.active){clearTimeout(Reconnector.timer);Reconnector.tryConnect();}else tick();} });
 
 // ── Loops ─────────────────────────────────────────────────────────────
 setInterval(()=>{ el('clockEl').textContent=ts(); updateCooldownBar(); },500);
 setInterval(tick, INTERVAL_MS);
 setInterval(heartbeat, 5000);
 
-addLog('🚀 Swap Analisador v4.0 iniciado. Protocolos: CB + Retry Queue + Reconnector + Heartbeat', 'log-repair');
+addLog('Swap Analisador v4.0 iniciado. Protocolos: CB + Retry Queue + Reconnector + Heartbeat', 'log-repair');
 tick();
 </script>
   <script>
-    (function(){var s=localStorage.getItem('octo-theme');if(s==='light'){document.documentElement.classList.add('light');var b=document.getElementById('themeToggleDash');if(b){b.textContent='🌙 Escuro';b.style.background='rgba(0,0,0,0.06)';b.style.borderColor='rgba(0,0,0,0.18)';b.style.color='#555';}}})();
-    function toggleThemeDash(){var l=document.documentElement.classList.toggle('light');var b=document.getElementById('themeToggleDash');if(b){b.textContent=l?'🌙 Escuro':'☀️ Claro';b.style.background=l?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.06)';b.style.borderColor=l?'rgba(0,0,0,0.18)':'rgba(255,255,255,0.15)';b.style.color=l?'#555':'#888';}localStorage.setItem('octo-theme',l?'light':'dark');}
+    (function(){var s=localStorage.getItem('octo-theme');if(s==='light'){document.documentElement.classList.add('light');var b=document.getElementById('themeToggleDash');if(b){b.textContent='Escuro';b.style.background='rgba(0,0,0,0.06)';b.style.borderColor='rgba(0,0,0,0.18)';b.style.color='#555';}}})();
+    function toggleThemeDash(){var l=document.documentElement.classList.toggle('light');var b=document.getElementById('themeToggleDash');if(b){b.textContent=l?'Escuro':'Claro';b.style.background=l?'rgba(0,0,0,0.06)':'rgba(255,255,255,0.06)';b.style.borderColor=l?'rgba(0,0,0,0.18)':'rgba(255,255,255,0.15)';b.style.color=l?'#555':'#888';}localStorage.setItem('octo-theme',l?'light':'dark');}
   </script>
-<script src="./ads.js"></script>
 </body>
 </html>

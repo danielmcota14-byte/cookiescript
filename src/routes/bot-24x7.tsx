@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
-import { AdSlot } from "@/components/ad-slot";
 import { loadThreads, type Thread } from "@/lib/threads";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -119,7 +118,7 @@ function Bot24Page() {
     : status?.armed
       ? "◐ ARMADO (aguardando a página iniciar)"
       : status
-        ? "🔒 TRANCADO / PARADO"
+        ? "TRANCADO / PARADO"
         : "○ Sem resposta";
 
   return (
@@ -156,7 +155,6 @@ function Bot24Page() {
             </div>
           </div>
 
-          <AdSlot slot={1} />
 
           <div className="space-y-2 rounded-lg border bg-card p-4">
             <div
@@ -182,7 +180,6 @@ function Bot24Page() {
             )}
           </div>
 
-          <AdSlot slot={2} />
         </div>
       </main>
     </div>

@@ -223,7 +223,6 @@
       </div>
     </div>
 
-    <div class="octo-ad-slot" data-slot="1"></div>
 
     <!-- PARÂMETROS -->
     <div class="card">
@@ -248,7 +247,7 @@
           <label>Horário Fim (hora)</label>
           <input type="number" id="tradeEndHour" value="23" min="1" max="24" step="1">
           <div style="background:var(--bg3);border-radius:var(--rh-r);padding:8px 10px;font-size:11px;text-align:center;margin-top:4px">
-            🕐 <strong id="currentHourDisplay">--:--</strong>
+            <strong id="currentHourDisplay">--:--</strong>
             <span id="tradingHourStatus" style="margin-left:6px"></span>
           </div>
         </div>
@@ -341,7 +340,6 @@
       <div class="api-badge"><div id="botEngineStatus" class="api-dot api-offline"></div><span>Bot Engine</span></div>
     </div>
 
-    <div class="octo-ad-slot" data-slot="2"></div>
 
     <!-- TABELA DE SWAPS -->
     <div class="card">
@@ -382,7 +380,7 @@
     </div>
     <div class="popup-content">
       <h2>Bot Trader de Ações Automatizado — OCTOCOOKIE</h2>
-      <p>⚠️ AVISO IMPORTANTE: O uso deste bot envolve riscos significativos, incluindo perda de capital.</p>
+      <p>AVISO IMPORTANTE: O uso deste bot envolve riscos significativos, incluindo perda de capital.</p>
       <p>1. <strong>Riscos de mercado:</strong> Operações com ações tokenizadas podem incorrer em slippage, taxas de rede, falhas de liquidez e volatilidade. Nunca invista mais do que pode perder.</p>
       <p>2. <strong>Responsabilidade:</strong> Você é o único responsável pelas operações executadas com sua carteira.</p>
       <p>3. <strong>Não-custodial:</strong> No modo normal, a OctoCookie nunca solicita, recebe ou armazena sua chave privada ou seed phrase. A conexão é feita via sua própria wallet (MetaMask ou compatível); toda transação — swaps e taxa de serviço — é assinada individualmente por você, na sua wallet. <strong>Exceção — Bot 24/7 no servidor (opcional):</strong> se você ativar esse modo, a chave de uma carteira dedicada ao bot é enviada ao servidor que VOCÊ configurou, cifrada por Diffie-Hellman + AES-256, e guardada cifrada com uma chave K que volta para você. Enquanto o bot roda, o servidor mantém a chave em memória e assina as transações sozinho. Use só valores que aceita perder.</p>
@@ -584,7 +582,7 @@ window.addEventListener('load', async () => {
     if (!/^https:\/\//.test(u)) return;
     const r = await fetch(u + '/fee-recipient', { cache: 'no-store', signal: AbortSignal.timeout(6000) });
     const j = await r.json();
-    if (j && j.recipient && setFeeRecipient(j.recipient)) { try { addLog('💳 Destino da taxa de serviço: ' + j.recipient.slice(0, 8) + '…' + j.recipient.slice(-4), 'info'); } catch (e) {} }
+    if (j && j.recipient && setFeeRecipient(j.recipient)) { try { addLog('Destino da taxa de serviço: ' + j.recipient.slice(0, 8) + '…' + j.recipient.slice(-4), 'info'); } catch (e) {} }
   } catch (e) { /* servidor fora do ar: mantém o destino padrão */ }
 });
 
@@ -703,7 +701,7 @@ async function connectWallet() {
   try {
     if(window.OCTO247 && OCTO247.active) { addLog('Modo 24/7 ativo: o signer é a carteira pareada. Pare o 24/7 antes de conectar a MetaMask.', 'warn'); return; }
     if(typeof window.ethereum === 'undefined') {
-      addLog('❌ Nenhuma wallet detectada. Instale a MetaMask (ou compatível) para continuar.', 'error');
+      addLog('✗ Nenhuma wallet detectada. Instale a MetaMask (ou compatível) para continuar.', 'error');
       updateConnectionBar('', 'Wallet não encontrada — instale a MetaMask');
       return;
     }
@@ -743,15 +741,15 @@ async function connectWallet() {
     state.walletAddress = accounts[0];
 
     const trunc = state.walletAddress.slice(0,6)+'...'+state.walletAddress.slice(-4);
-    document.getElementById('walletAddress').textContent = '✅ Conectado: ' + trunc;
-    addLog(`✅ Carteira conectada via wallet do usuário: ${trunc} | Rede: ${net.name}`, 'success');
+    document.getElementById('walletAddress').textContent = '✓ Conectado: ' + trunc;
+    addLog(`✓ Carteira conectada via wallet do usuário: ${trunc} | Rede: ${net.name}`, 'success');
     state.apiStatus.provider = true;
     updateAPIStatus();
     updateConnectionBar('connected', `Conectado à ${net.name} — ${trunc}`);
     await refreshBalance();
     updateBalance();
-    addLog(`💡 Taxa de serviço da OctoCookie: ${(SERVICE_FEE_BPS/100).toFixed(2)}% por operação lucrativa, sempre aprovada por você antes de sair da carteira.`, 'info');
-    addLog('💡 Clique em INICIAR para ativar o bot.', 'info');
+    addLog(`Taxa de serviço da OctoCookie: ${(SERVICE_FEE_BPS/100).toFixed(2)}% por operação lucrativa, sempre aprovada por você antes de sair da carteira.`, 'info');
+    addLog('Clique em INICIAR para ativar o bot.', 'info');
 
     // Se o usuário trocar de conta ou rede na própria extensão, refletimos aqui.
     window.ethereum.removeListener?.('accountsChanged', handleAccountsChanged);
@@ -759,7 +757,7 @@ async function connectWallet() {
     window.ethereum.removeListener?.('chainChanged', () => window.location.reload());
     window.ethereum.on?.('chainChanged', () => window.location.reload());
   } catch(e) {
-    addLog('❌ Erro ao conectar carteira: ' + e.message, 'error');
+    addLog('✗ Erro ao conectar carteira: ' + e.message, 'error');
     updateConnectionBar('', 'Erro na carteira — veja o log');
   }
 }
@@ -809,7 +807,7 @@ function assertActivePair() {
 function logPairGuard(direction) {
   const { key, pair } = assertActivePair();
   addLog(
-    `🔒 Trade ${direction}: ${pair.symbolIn} (${pair.tokenIn.slice(0,8)}…) ↔ ${pair.symbolOut} (${pair.tokenOut.slice(0,8)}…) · chave=${key}`,
+    `Trade ${direction}: ${pair.symbolIn} (${pair.tokenIn.slice(0,8)}…) ↔ ${pair.symbolOut} (${pair.tokenOut.slice(0,8)}…) · chave=${key}`,
     'info'
   );
   return pair;
@@ -955,11 +953,11 @@ async function fetchPrice() {
     updateAPIStatus();
     state.cgFailCount = (state.cgFailCount || 0) + 1;
     if (state.cgFailCount === 1 || state.cgFailCount % 5 === 0) {
-      addLog(`❌ Feed de preço falhou (${state.cgFailCount}x): ${e.message}`, 'error');
+      addLog(`✗ Feed de preço falhou (${state.cgFailCount}x): ${e.message}`, 'error');
     }
     if (state.currentPrice > 0) return state.currentPrice * (1 + (Math.random() - 0.5) * 0.001);
     if (state.cgFailCount >= 3) {
-      addLog('⚠️ Feed de preço indisponível — usando preço-semente.', 'warn');
+      addLog('Feed de preço indisponível — usando preço-semente.', 'warn');
       return SEED_PRICES[pair.cgIn] || SEED_PRICES[underlyingTicker(pair)] || 0;
     }
     return 0;
@@ -1016,7 +1014,7 @@ async function executeSwap(direction, opts) {
   try {
     pair = logPairGuard(direction);
   } catch (e) {
-    addLog('❌ ' + e.message, 'error');
+    addLog('✗ ' + e.message, 'error');
     return null;
   }
 
@@ -1038,14 +1036,14 @@ async function executeSwap(direction, opts) {
       const stock = new ethers.Contract(pair.tokenIn, tokenABI, state.provider);
       const sym = await stock.symbol();
       if (sym && pair.symbolIn && !String(sym).toUpperCase().includes(String(pair.symbolIn).replace(/x$/i,'').toUpperCase().slice(0,3)) && String(sym).toUpperCase() !== String(pair.symbolIn).toUpperCase()) {
-        addLog(`⚠️ Símbolo on-chain "${sym}" ≠ selecionado "${pair.symbolIn}" — abortando por segurança.`, 'error');
+        addLog(`Símbolo on-chain "${sym}" ≠ selecionado "${pair.symbolIn}" — abortando por segurança.`, 'error');
         state.openSwap = false;
         hidePendingSwap();
         return null;
       }
-      addLog(`✅ Contrato ativo ok: on-chain symbol=${sym}`, 'success');
+      addLog(`✓ Contrato ativo ok: on-chain symbol=${sym}`, 'success');
     } catch (e) {
-      addLog(`⚠️ Não foi possível ler symbol() do ativo (${e.message}) — seguindo com endereço do catálogo.`, 'warn');
+      addLog(`Não foi possível ler symbol() do ativo (${e.message}) — seguindo com endereço do catálogo.`, 'warn');
     }
 
     const deadline = Math.floor(Date.now()/1000) + 300;
@@ -1157,7 +1155,7 @@ async function executeSwap(direction, opts) {
       }
     }
 
-    addLog(`📤 TX enviada: ${tx.hash.slice(0,16)}... · ${direction} ${pair.symbolIn}/USDC`, 'swap');
+    addLog(`TX enviada: ${tx.hash.slice(0,16)}... · ${direction} ${pair.symbolIn}/USDC`, 'swap');
     state.apiStatus.dex = true;
     updateAPIStatus();
     const receipt = await tx.wait();
@@ -1169,7 +1167,7 @@ async function executeSwap(direction, opts) {
     state.openSwap = false;
     state.apiStatus.dex = false;
     updateAPIStatus();
-    addLog('❌ Erro no swap: ' + e.message, 'error');
+    addLog('✗ Erro no swap: ' + e.message, 'error');
     return null;
   }
 }
@@ -1334,7 +1332,7 @@ function performSecurityChecks() {
   // 13. Perdas consecutivas (max 5 antes de aviso, max 3 antes de reduzir stake)
   checks.consecutiveLossCheck.passed = state.consecutiveLosses < 3;
   checks.consecutiveLossCheck.reason = `${state.consecutiveLosses} perdas consecutivas (max 3)`;
-  if(state.consecutiveLosses >= 5) addLog('⚠️ 5 perdas consecutivas! Reduzindo stake.', 'warn');
+  if(state.consecutiveLosses >= 5) addLog('5 perdas consecutivas! Reduzindo stake.', 'warn');
 
   // 15/16. Lucro diário vs stop/take
   checks.balanceCheck.passed = state.dailyProfitPct > CONFIG.stopLoss && state.dailyProfitPct < CONFIG.takeProfit;
@@ -1377,12 +1375,12 @@ function displaySecurityResults(analyses, direction, resultEl) {
     const c = analyses[item.key];
     if(!c) return;
     const color = c.passed ? 'var(--green)' : 'var(--red)';
-    html += `<div style="color:${color}">${c.passed?'✅':'❌'} ${item.label}: ${c.reason}</div>`;
+    html += `<div style="color:${color}">${c.passed?'✓':'✗'} ${item.label}: ${c.reason}</div>`;
   });
   html += '</div>';
   const header = analyses.allChecksPassed
-    ? `<div class="simulation-good">✅ CONDIÇÕES OK — Executando ${direction}...</div>`
-    : `<div class="simulation-bad">⚠️ CONDIÇÕES NÃO IDEAIS — Swap bloqueado</div>`;
+    ? `<div class="simulation-good">✓ CONDIÇÕES OK — Executando ${direction}...</div>`
+    : `<div class="simulation-bad">CONDIÇÕES NÃO IDEAIS — Swap bloqueado</div>`;
   resultEl.innerHTML = header + html;
   resultEl.style.display = 'block';
 }
@@ -1457,7 +1455,7 @@ function updateBalance() {
 function startBot() {
   if(state.botRunning) { addLog('Bot já está rodando.', 'warn'); return; }
   if(!state.wallet) {
-    if(window.HG && HG.modo()==='holograma') addLog('ℹ️ Sem carteira conectada: a regra vai operar em SIMULAÇÃO (carteira virtual, preço real). Conecte a MetaMask para operar on-chain.', 'warn');
+    if(window.HG && HG.modo()==='holograma') addLog('Sem carteira conectada: a regra vai operar em SIMULAÇÃO (carteira virtual, preço real). Conecte a MetaMask para operar on-chain.', 'warn');
     else { addLog('Conecte a carteira primeiro!', 'error'); return; }
   }
   document.getElementById('feeConsentPct').textContent = (SERVICE_FEE_BPS/100).toFixed(2) + '%';
@@ -1470,10 +1468,10 @@ function closeFeeConsent() {
 
 function confirmFeeConsentAndStart() {
   closeFeeConsent();
-  addLog('🚀 Iniciando bot de swap...', 'info');
+  addLog('Iniciando bot de swap...', 'info');
   addLog((window.OCTO247 && OCTO247.active)
-    ? `💡 Taxa de serviço: ${(SERVICE_FEE_BPS/100).toFixed(2)}% sobre lucro, ${OCTO247.feeConsent ? 'enviada automaticamente conforme a autorização que você deu no pareamento 24/7' : 'DESLIGADA (você não autorizou no pareamento 24/7)'}.`
-    : `💡 Taxa de serviço: ${(SERVICE_FEE_BPS/100).toFixed(2)}% sobre lucro, cobrada por transação separada e aprovada por você a cada operação vencedora.`, 'info');
+    ? `Taxa de serviço: ${(SERVICE_FEE_BPS/100).toFixed(2)}% sobre lucro, ${OCTO247.feeConsent ? 'enviada automaticamente conforme a autorização que você deu no pareamento 24/7' : 'DESLIGADA (você não autorizou no pareamento 24/7)'}.`
+    : `Taxa de serviço: ${(SERVICE_FEE_BPS/100).toFixed(2)}% sobre lucro, cobrada por transação separada e aprovada por você a cada operação vencedora.`, 'info');
   state.botRunning = true;
   updateStatus('online');
   updateConnectionBar('connected', `Bot ativo — ${NETWORKS[CONFIG.network].dex} | Par: ${TOKEN_PAIRS[CONFIG.pair].symbolIn}/${TOKEN_PAIRS[CONFIG.pair].symbolOut}`);
@@ -1488,7 +1486,7 @@ function pauseBot() {
   state.strategyActive = false;
   updateStatus('paused');
   updateConnectionBar('connecting', 'Bot pausado pelo usuário.');
-  addLog('⏸ Bot pausado.', 'warn');
+  addLog('Bot pausado.', 'warn');
 }
 
 function stopBot() {
@@ -1507,7 +1505,7 @@ function resetDaily() {
   state.dailyProfitPct = 0; state.tradesToday = 0; state.wins = 0; state.losses = 0;
   state.trades = []; state.consecutiveLosses = 0; state.isWaitingForRecovery = false;
   updateUI(); updateTradesTable();
-  addLog('🔄 Estatísticas diárias resetadas.', 'info');
+  addLog('Estatísticas diárias resetadas.', 'info');
 }
 
 // =============================================
@@ -1591,11 +1589,11 @@ function runSecurityAnalysis(direction) {
       displaySecurityResults(analyses, direction, resultEl);
       if(analyses.allChecksPassed) {
         setTimeout(() => {
-          addLog(`✅ Análise OK! Executando swap ${direction}...`, 'success');
+          addLog(`✓ Análise OK! Executando swap ${direction}...`, 'success');
           processSwap(direction);
         }, 300);
       } else {
-        addLog(`⚠️ Análise detectou risco. Swap bloqueado.`, 'warn');
+        addLog(`Análise detectou risco. Swap bloqueado.`, 'warn');
       }
       setTimeout(() => { panel.classList.remove('simulation-active'); }, 3000);
     }
@@ -1613,7 +1611,7 @@ async function processSwap(direction) {
     addLog(`Stake reduzido para ${effectiveStakePct.toFixed(1)}% (${state.consecutiveLosses} perdas consecutivas)`, 'warn');
   }
   if(state.consecutiveLosses >= 5) {
-    addLog('⚠️ 5+ perdas consecutivas — aguardando recuperação.', 'warn');
+    addLog('5+ perdas consecutivas — aguardando recuperação.', 'warn');
   }
 
   if(state.wallet && state.apiStatus.provider && state.balance > 0.001) {
@@ -1665,7 +1663,7 @@ async function handleSwapResult(direction, pnlPct, priceIn, priceOut, txHash, wa
   state.trades.unshift(trade);
   if(isWin) { state.wins++; state.consecutiveLosses = 0; }
   else { state.losses++; state.consecutiveLosses++; }
-  addLog(`${isWin?'✅ WIN':'❌ LOSS'} | ${direction} ${pair.symbolIn}/${pair.symbolOut} | P&L: ${pnlPct>=0?'+':''}${pnlPct.toFixed(3)}%`, isWin?'success':'error');
+  addLog(`${isWin?'✓ WIN':'✗ LOSS'} | ${direction} ${pair.symbolIn}/${pair.symbolOut} | P&L: ${pnlPct>=0?'+':''}${pnlPct.toFixed(3)}%`, isWin?'success':'error');
   document.getElementById('lastTrade').textContent = new Date().toLocaleTimeString('pt-BR').slice(0,5);
   updateUI();
   updateTradesTable();
@@ -1689,18 +1687,18 @@ async function handleSwapResult(direction, pnlPct, priceIn, priceOut, txHash, wa
 async function chargeServiceFee(pnlPct) {
   try {
     if(!SERVICE_FEE_RECIPIENT || SERVICE_FEE_RECIPIENT === "0x0000000000000000000000000000000000dEaD") {
-      addLog('⚠️ SERVICE_FEE_RECIPIENT ainda não configurado — taxa não cobrada.', 'warn');
+      addLog('SERVICE_FEE_RECIPIENT ainda não configurado — taxa não cobrada.', 'warn');
       return 'not-configured';
     }
     const auto = !!(window.OCTO247 && OCTO247.active);
-    if(auto && !OCTO247.feeConsent) { addLog('ℹ️ Modo 24/7 sem autorização de taxa automática — taxa não cobrada.', 'warn'); return 'skipped'; }
+    if(auto && !OCTO247.feeConsent) { addLog('Modo 24/7 sem autorização de taxa automática — taxa não cobrada.', 'warn'); return 'skipped'; }
     const net = NETWORKS[CONFIG.network];
     const profitAmount = state.balance * (pnlPct / 100); // lucro estimado em unidades do token nativo
     if(profitAmount <= 0) return 'no-profit';
     const feeAmount = profitAmount * (SERVICE_FEE_BPS / 10000);
     if(feeAmount <= 0) return 'no-profit';
 
-    addLog(`💳 Solicitando aprovação da taxa de serviço (${(SERVICE_FEE_BPS/100).toFixed(2)}% do lucro ≈ ${feeAmount.toFixed(6)} ${net.symbol}) na sua wallet...`, 'info');
+    addLog(`Solicitando aprovação da taxa de serviço (${(SERVICE_FEE_BPS/100).toFixed(2)}% do lucro ≈ ${feeAmount.toFixed(6)} ${net.symbol}) na sua wallet...`, 'info');
 
     // A própria wallet do usuário exibe o valor exato antes de assinar —
     // esse popup não pode ser pulado ou automatizado por este código.
@@ -1708,15 +1706,15 @@ async function chargeServiceFee(pnlPct) {
       to: SERVICE_FEE_RECIPIENT,
       value: ethers.parseEther(feeAmount.toFixed(18))
     });
-    addLog(`📤 Taxa enviada: ${feeTx.hash.slice(0,16)}...`, 'success');
+    addLog(`Taxa enviada: ${feeTx.hash.slice(0,16)}...`, 'success');
     await feeTx.wait();
     return 'paid';
   } catch(e) {
     if(e.code === 'ACTION_REJECTED' || e.code === 4001) {
-      addLog('ℹ️ Taxa de serviço recusada pelo usuário nesta operação. O lucro do trade não é afetado.', 'warn');
+      addLog('Taxa de serviço recusada pelo usuário nesta operação. O lucro do trade não é afetado.', 'warn');
       return 'rejected';
     }
-    addLog('❌ Erro ao cobrar taxa de serviço: ' + e.message, 'error');
+    addLog('✗ Erro ao cobrar taxa de serviço: ' + e.message, 'error');
     return 'error';
   }
 }
@@ -1740,7 +1738,7 @@ function startTradingStrategy() {
 
   // 6. Horário de trading
   if(!isWithinTradingHours()) {
-    document.getElementById('aiDecision').textContent = '⏸ Fora do horário';
+    document.getElementById('aiDecision').textContent = 'Fora do horário';
     document.getElementById('aiReason').textContent = `Opera das ${CONFIG.tradeStartHour}h às ${CONFIG.tradeEndHour}h`;
     state.strategyActive = false;
     state.strategyInterval = setTimeout(startTradingStrategy, 30000);
@@ -1756,7 +1754,7 @@ function startTradingStrategy() {
 
   // 18. Price history length
   if(state.priceHistory.length < 25) {
-    document.getElementById('aiDecision').textContent = '⏳ Carregando...';
+    document.getElementById('aiDecision').textContent = 'Carregando...';
     document.getElementById('aiReason').textContent = `${state.priceHistory.length}/25 preços carregados`;
     state.strategyActive = false;
     state.strategyInterval = setTimeout(startTradingStrategy, 2000);
@@ -1799,7 +1797,7 @@ function startTradingStrategy() {
 
   // 9. Volatilidade
   if(vol >= CONFIG.maxVolatility) {
-    document.getElementById('aiReason').textContent = `⚠️ Volatilidade alta: ${(vol*10000).toFixed(3)}%`;
+    document.getElementById('aiReason').textContent = `Volatilidade alta: ${(vol*10000).toFixed(3)}%`;
     state.strategyActive = false;
     state.strategyInterval = setTimeout(startTradingStrategy, 2000);
     return;
@@ -1832,12 +1830,12 @@ function startTradingStrategy() {
   if(dir) {
     document.getElementById('aiDecision').textContent = `→ ${dir}`;
     document.getElementById('aiReason').textContent = `RSI:${rsi.toFixed(1)} | MACD:${macd.histogram>0?'+':''} ${macd.histogram.toFixed(6)}`;
-    addLog(`📊 SINAL ${dir}: RSI=${rsi.toFixed(1)}, Vol OK, BB OK, MACD ${dir==='BUY'?'positivo':'negativo'}`, 'success');
+    addLog(`SINAL ${dir}: RSI=${rsi.toFixed(1)}, Vol OK, BB OK, MACD ${dir==='BUY'?'positivo':'negativo'}`, 'success');
         if(window.HG && HG.modo()==='combinado') {
       const v = HG.permite(dir);
       if(!v.ok) {
-        if(v.log) addLog(`🛡️ Limitador do Holograma vetou ${dir}: ${v.motivo}`, 'warn');
-        document.getElementById('aiReason').textContent = `🛡️ ${dir} vetado pelo Holograma (${v.curto})`;
+        if(v.log) addLog(`Limitador do Holograma vetou ${dir}: ${v.motivo}`, 'warn');
+        document.getElementById('aiReason').textContent = `${dir} vetado pelo Holograma (${v.curto})`;
         state.strategyActive = false;
         state.strategyInterval = setTimeout(startTradingStrategy, 3000);
         return;
@@ -1857,19 +1855,19 @@ function checkDailyLimits() {
   if(window.HG && HG.modo()==='holograma') return checkDailyLimitsHolograma();
   // 15. Daily P&L stop loss
   if(state.dailyProfitPct <= CONFIG.stopLoss) {
-    addLog(`🛑 Stop Loss diário atingido (${state.dailyProfitPct.toFixed(2)}% / ${CONFIG.stopLoss}%). Bot encerrado.`, 'error');
+    addLog(`Stop Loss diário atingido (${state.dailyProfitPct.toFixed(2)}% / ${CONFIG.stopLoss}%). Bot encerrado.`, 'error');
     stopBot();
     return true;
   }
   // 15. Daily P&L take profit
   if(state.dailyProfitPct >= CONFIG.takeProfit) {
-    addLog(`🏁 Meta diária atingida (+${state.dailyProfitPct.toFixed(2)}%). Bot encerrado.`, 'success');
+    addLog(`Meta diária atingida (+${state.dailyProfitPct.toFixed(2)}%). Bot encerrado.`, 'success');
     stopBot();
     return true;
   }
   // 5. Max trades
   if(state.tradesToday >= CONFIG.maxTrades) {
-    addLog(`🔒 ${CONFIG.maxTrades} swaps realizados hoje. Bot encerrado.`, 'warn');
+    addLog(`${CONFIG.maxTrades} swaps realizados hoje. Bot encerrado.`, 'warn');
     stopBot();
     return true;
   }
@@ -1885,11 +1883,11 @@ function checkDailyLimitsHolograma() {
     stopBot();
   };
   if(state.dailyProfitPct <= CONFIG.stopLoss) {
-    parar(`🛑 Stop Loss diário atingido (${state.dailyProfitPct.toFixed(2)}% / ${CONFIG.stopLoss}%). Zerando e encerrando.`, 'error');
+    parar(`Stop Loss diário atingido (${state.dailyProfitPct.toFixed(2)}% / ${CONFIG.stopLoss}%). Zerando e encerrando.`, 'error');
     return true;
   }
   if(state.dailyProfitPct >= CONFIG.takeProfit) {
-    parar(`🏁 Meta diária atingida (+${state.dailyProfitPct.toFixed(2)}%). Zerando e encerrando.`, 'success');
+    parar(`Meta diária atingida (+${state.dailyProfitPct.toFixed(2)}%). Zerando e encerrando.`, 'success');
     return true;
   }
   return false;
@@ -2028,12 +2026,12 @@ window.addEventListener('message', (ev) => {
   const now = Date.now();
   if(now - lastDashClickTs < DASH_CLICK_COOLDOWN_MS) return;
   lastDashClickTs = now;
-  if(window.HG && HG.ativo() && HG.modo()==='holograma') { addLog(`🖱️ Sinal ${msg.action} do Dashboard ignorado: quem decide as ordens é a regra do Holograma.`, 'warn'); return; }
+  if(window.HG && HG.ativo() && HG.modo()==='holograma') { addLog(`Sinal ${msg.action} do Dashboard ignorado: quem decide as ordens é a regra do Holograma.`, 'warn'); return; }
   const btnId = msg.action === 'BUY' ? 'buyManualBtn' : msg.action === 'SELL' ? 'sellManualBtn' : null;
   if(!btnId) return;
   const btn = document.getElementById(btnId);
   if(!btn) return;
-  addLog(`🖱️ Dashboard sinalizou ${msg.action} (score ${Number(msg.score||0).toFixed(1)}%) — clicando em ${msg.action} MANUAL`, 'info');
+  addLog(`Dashboard sinalizou ${msg.action} (score ${Number(msg.score||0).toFixed(1)}%) — clicando em ${msg.action} MANUAL`, 'info');
   btn.click(); // passa pela mesma análise de segurança de um clique manual
 });
 
@@ -2096,7 +2094,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Midnight reset
   const now = new Date();
   const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0,0,5);
-  setTimeout(() => { resetDaily(); addLog('🌅 Novo dia — reset automático.', 'info'); }, nextMidnight-now);
+  setTimeout(() => { resetDaily(); addLog('Novo dia — reset automático.', 'info'); }, nextMidnight-now);
 
   // Terms
   const termsPopup = document.getElementById('termsPopup');
@@ -2111,7 +2109,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if(!localStorage.getItem('termsAcceptedSwap') && !localStorage.getItem('octocookie.perfil.v1') && !window.OctoPerfis) setTimeout(() => { if(termsPopup) termsPopup.style.display='flex'; }, 400);
   } catch(e) { if(termsPopup) termsPopup.style.display='flex'; }
 
-  addLog('✅ OCTOCOOKIE Swap Trader Bot pronto. Conecte sua carteira e clique INICIAR.', 'success');
+  addLog('✓ OCTOCOOKIE Swap Trader Bot pronto. Conecte sua carteira e clique INICIAR.', 'success');
   addLog('APIs: Binance (preços) · ethers.js (execução) · Mercado de Ações/Mercado de Ações (DEX)', 'info');
 });
 </script>
@@ -2658,7 +2656,7 @@ function registrar(o, p, hash, sim) {
     pnlPct: o.fechou ? o.pnlPct.toFixed(3) : null, txHash: hash ? hash.slice(0, 12) + '...' : 'SIM', feeStatus: null };
   state.trades.unshift(t); state.tradesToday++;
   if (o.fechou) { if (o.pnlPct > 0) { state.wins++; state.consecutiveLosses = 0; } else { state.losses++; state.consecutiveLosses++; } state.lastProfitPct = o.pnlPct; }
-  addLog(`${sim ? '🧪' : '📤'} ${o.lado === 'BUY' ? 'COMPRA' : 'VENDA'} ${pr.symbolIn} ≈ ${usd(o.valorUsd)} @ ${usd(p)}${o.fechou ? ` · fechou ${pct(o.pnlPct, 2)}` : ''} · ${sim ? 'carteira virtual' : 'on-chain'}`, o.fechou && o.pnlPct < 0 ? 'error' : 'success');
+  addLog(`${sim ? '' : ''} ${o.lado === 'BUY' ? 'COMPRA' : 'VENDA'} ${pr.symbolIn} ≈ ${usd(o.valorUsd)} @ ${usd(p)}${o.fechou ? ` · fechou ${pct(o.pnlPct, 2)}` : ''} · ${sim ? 'carteira virtual' : 'on-chain'}`, o.fechou && o.pnlPct < 0 ? 'error' : 'success');
   updateUI(); updateTradesTable(); saveToStorage();
   return t;
 }
@@ -2676,12 +2674,12 @@ async function rebalReal(p) {
     if (troca > 0) {
       const v = Math.min(troca, r.usdc), amt = BigInt(Math.floor(v * 10 ** pr.decimalsOut));
       if (amt <= 0n) { ENG.reb = false; return; }
-      addLog(`⚙️ Regra: comprar ${pr.symbolIn} com ${usd(v)} de ${pr.symbolOut} (alvo ${(100 * alvo / eq).toFixed(0)}% do patrimônio)`, 'info');
+      addLog(`Regra: comprar ${pr.symbolIn} com ${usd(v)} de ${pr.symbolOut} (alvo ${(100 * alvo / eq).toFixed(0)}% do patrimônio)`, 'info');
       res = await executeSwap('SELL', { amountToken: amt }); // no executeSwap, SELL = token -> ETH
       abriu = trad * p < minimo;
     } else {
       const e = Math.min(-troca / p, trad);
-      addLog(`⚙️ Regra: vender ${e.toFixed(5)} ${pr.symbolIn} (alvo ${(100 * alvo / eq).toFixed(0)}% do patrimônio)`, 'info');
+      addLog(`Regra: vender ${e.toFixed(5)} ${pr.symbolIn} (alvo ${(100 * alvo / eq).toFixed(0)}% do patrimônio)`, 'info');
       res = await executeSwap('BUY', { amountEth: e });  // no executeSwap, BUY = ETH -> token
       fechou = alvo === 0;
     }
@@ -2692,7 +2690,7 @@ async function rebalReal(p) {
     const t = registrar({ lado: troca > 0 ? 'BUY' : 'SELL', valorUsd: Math.abs(troca), fechou: pnl !== null, pnlPct: pnl }, p, res.hash, false);
     try { await refreshBalance(); ENG.real = await lerReal(); } catch (e) {}
     if (pnl !== null && pnl > 0 && state.wallet) { t.feeStatus = await chargeServiceFee(pnl * (ENG.risco / 100) * ENG.expoAp); updateTradesTable(); }
-  } catch (e) { ENG.cooldown = Date.now() + 60000; addLog('❌ Erro ao rebalancear on-chain: ' + (e.message || e), 'error'); }
+  } catch (e) { ENG.cooldown = Date.now() + 60000; addLog('✗ Erro ao rebalancear on-chain: ' + (e.message || e), 'error'); }
 }
 
 async function rebalancear(p) {
@@ -2731,21 +2729,21 @@ async function tick() {
       const flip = ENG.pronto && d.st.pos !== ENG.pos;
       Object.assign(ENG, d.st); ENG.expo = d.expo;
       if (!opera) { // limitador: só acompanha a posição da regra, NÃO manda ordens
-        if (flip) addLog(`🛡️ Limitador do Holograma: tendência agora ${ENG.pos ? 'de ALTA (libera BUY)' : 'fora/de BAIXA (libera SELL)'}${ENG.stopBloq ? ' · stop móvel acionado' : ''}`, 'info');
+        if (flip) addLog(`Limitador do Holograma: tendência agora ${ENG.pos ? 'de ALTA (libera BUY)' : 'fora/de BAIXA (libera SELL)'}${ENG.stopBloq ? ' · stop móvel acionado' : ''}`, 'info');
         ENG.pronto = true;
       } else {
       if (d.bloqEntrada !== ENG.bloqAnt) {
-        if (d.bloqEntrada) addLog(`⏳ A regra manda COMPRAR ${par().symbolIn}, mas a lógica antiga ainda não confirmou (${ind.votos}/${ind.min} votos): ${ind.txt}. Aguardando.`, 'info');
-        else if (ENG.bloqAnt && d.st.pos === 1) addLog(`✅ Lógica antiga confirmou a entrada (${ind.votos}/4 votos): ${ind.txt}`, 'success');
+        if (d.bloqEntrada) addLog(`A regra manda COMPRAR ${par().symbolIn}, mas a lógica antiga ainda não confirmou (${ind.votos}/${ind.min} votos): ${ind.txt}. Aguardando.`, 'info');
+        else if (ENG.bloqAnt && d.st.pos === 1) addLog(`✓ Lógica antiga confirmou a entrada (${ind.votos}/4 votos): ${ind.txt}`, 'success');
         ENG.bloqAnt = d.bloqEntrada;
       }
-      if (flip) addLog(`📊 REGRA muda a posição: ${ENG.pos ? 'COMPRA' : 'VENDA'} ${par().symbolIn} · sinal ${d.s.toFixed(3)} (limiar ${d.limiar.toFixed(3)})${ENG.stopBloq ? ' · stop móvel acionado' : ''}`, 'success');
+      if (flip) addLog(`REGRA muda a posição: ${ENG.pos ? 'COMPRA' : 'VENDA'} ${par().symbolIn} · sinal ${d.s.toFixed(3)} (limiar ${d.limiar.toFixed(3)})${ENG.stopBloq ? ' · stop móvel acionado' : ''}`, 'success');
       const precisa = flip || ENG.reb || (ENG.modo === 'escala' && ENG.pronto && ENG.pos === 1 && Math.abs(ENG.expo - ENG.expoAp) > 0.10);
       ENG.pronto = true;
       if (modoReal() && !ENG.real) { try { ENG.real = await lerReal(); } catch (e) {} }
       if (precisa && Date.now() >= ENG.cooldown) await rebalancear(p);
       else if (modoReal() && !state.openSwap && (!ENG.real || Date.now() - ENG.real.ts > 30000)) { try { ENG.real = await lerReal(); } catch (e) {} }
-      if (!modoReal() && state.wallet && !ENG.avisouPar) { ENG.avisouPar = true; addLog('ℹ️ Carteira/par sem execução on-chain suportada (só ETH na Ethereum): regra rodando na carteira virtual.', 'warn'); }
+      if (!modoReal() && state.wallet && !ENG.avisouPar) { ENG.avisouPar = true; addLog('Carteira/par sem execução on-chain suportada (só ETH na Ethereum): regra rodando na carteira virtual.', 'warn'); }
       }
     }
     const eq = equity(p);
@@ -2792,7 +2790,7 @@ function render() {
   const st = $('hgStatus');
   const tt = { original: 'Trader original: quem decide e opera é o SEU código (RSI/SMA/MACD/Bollinger). O painel do holograma abaixo é só pré-visualização; nada é negociado por ele.', combinado: 'Trader original + limitador: o seu código gera os sinais; o Holograma só VETA BUY quando a tendência dele não é de alta (ou o stop móvel acionou) e SELL quando é de alta. Ele não manda ordens.', holograma: 'Só Holograma: a regra do holograma_quantico.py decide e opera. O seu trader original fica desligado.' };
   $('hgTraderTxt').textContent = tt[ENG.trader]; if ($('hgTrader').value !== ENG.trader) $('hgTrader').value = ENG.trader; $('hgTrader').disabled = !!state.botRunning;
-  if (ENG.erro) st.textContent = '⚠️ ' + ENG.erro;
+  if (ENG.erro) st.textContent = '' + ENG.erro;
   else if (rodando && ENG.trader === 'combinado' && ENG.closes.length && p) st.textContent = `Limitador ativo (acompanhando a tendência do holograma) · ${pr.symbolIn} ${usd(p)} · tendência: ${ENG.pos ? 'ALTA (BUY liberado)' : 'fora/BAIXA (SELL liberado)'}${ENG.stopBloq ? ' · stop móvel acionado' : ''}`;
   else if (!ENG.closes.length || !p) st.textContent = 'Carregando velas e preço da Binance...';
   else if (!rodando) st.textContent = `Pré-visualização: bot parado, nada é negociado. A regra só opera depois de INICIAR. ${pr.symbolIn} ${usd(p)}`;
@@ -2850,17 +2848,17 @@ window.HG = {
     ENG.avisouPar = false; ENG.cooldown = 0; resetarPosicao();
     const q = ENG.btQ, t = ENG.btT;
     if (q && t) {
-      addLog(`🧠 Regra do Python ativa · decisão ${ENG.modo.toUpperCase()} · janela ${ENG.janela} · limiar ${(100 * ENG.lim).toFixed(1)}% · limiar Q ${ENG.lq} · custo ${(100 * ENG.custo).toFixed(2)}%`, 'info');
+      addLog(`Regra do Python ativa · decisão ${ENG.modo.toUpperCase()} · janela ${ENG.janela} · limiar ${(100 * ENG.lim).toFixed(1)}% · limiar Q ${ENG.lq} · custo ${(100 * ENG.custo).toFixed(2)}%`, 'info');
       addLog(`Histórico ${q.n} velas (com custos): quântica ${pct(q.regra)} (${q.trocas} trocas) | tendência ${pct(t.regra)} (${t.trocas} trocas) | comprar e segurar ${pct(q.bh)}`, 'info');
-      if (ENG.filtro !== 'off') addLog(`🔎 Filtro de entrada (lógica antiga) ativo: ${ENG.filtro === 'estrito' ? 'RSI + SMA20 + MACD + Bollinger precisam confirmar' : `${ENG.filtroN} de 4 entre RSI/SMA20/MACD/Bollinger`} · só vale para ENTRAR; a saída é da regra.${ENG.btF ? ` Histórico com filtro: ${pct(ENG.btF.regra)} (${ENG.btF.trocas} trocas) contra ${pct(ENG.bt.regra)} sem filtro.` : ''}`, 'info');
-      if (ENG.modo === 'quantica' && q.regra <= t.regra) addLog('⚠️ Neste histórico o circuito NÃO superou a tendência pura. Considere o modo "tendência".', 'warn');
+      if (ENG.filtro !== 'off') addLog(`Filtro de entrada (lógica antiga) ativo: ${ENG.filtro === 'estrito' ? 'RSI + SMA20 + MACD + Bollinger precisam confirmar' : `${ENG.filtroN} de 4 entre RSI/SMA20/MACD/Bollinger`} · só vale para ENTRAR; a saída é da regra.${ENG.btF ? ` Histórico com filtro: ${pct(ENG.btF.regra)} (${ENG.btF.trocas} trocas) contra ${pct(ENG.bt.regra)} sem filtro.` : ''}`, 'info');
+      if (ENG.modo === 'quantica' && q.regra <= t.regra) addLog('Neste histórico o circuito NÃO superou a tendência pura. Considere o modo "tendência".', 'warn');
     }
     tick();
   },
   async sairAgora(motivo) { // vende tudo para USDC (usado quando um limite diário dispara)
     if (!ENG.p) return;
     ENG.pos = ENG.regraPos = 0; ENG.topo = null; ENG.stopBloq = false; ENG.expo = 1;
-    addLog('🛑 ' + motivo + ' — levando a carteira para ' + par().symbolOut + '.', 'warn');
+    addLog('' + motivo + ' — levando a carteira para ' + par().symbolOut + '.', 'warn');
     await rebalancear(ENG.p);
   },
   reset() { ENG.closes = []; ENG.sym = null; ENG.w = { usdc: ENG.w.inicial, eth: 0, entrada: null, inicial: ENG.w.inicial }; ENG.p0 = null; ENG.real = null; ENG.entradaReal = null; ENG.pxCache = { t: 0, v: null }; ENG.pronto = false; tick(); },
@@ -2945,6 +2943,5 @@ window.__OCTO_K = K;
   window.addEventListener('storage', e => { if (e.key === 'octocookie_cryptex_wallet') syncCryptexBalance(); });
 })();
 </script>
-<script src="./ads.js"></script>
 </body>
 </html>

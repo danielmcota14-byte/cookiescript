@@ -92,14 +92,14 @@
     api.active = true; api.feeConsent = !!feeConsent;
     try { updateAPIStatus(); } catch (e) {}
     const trunc = w.address.slice(0, 6) + '...' + w.address.slice(-4);
-    const wa = $('walletAddress'); if (wa) wa.textContent = '🤖 Executor 24/7: ' + trunc;
+    const wa = $('walletAddress'); if (wa) wa.textContent = 'Executor 24/7: ' + trunc;
     try { await refreshBalance(); updateBalance(); } catch (e) {}
     try { updateConnectionBar('connected', 'Executor 24/7 — ' + trunc); } catch (e) {}
     const a = $('tradeStartHour'), b = $('tradeEndHour'); // 24/7: janela de operação o dia todo
     if (a) a.value = 0; if (b) b.value = 24;
     CONFIG.tradeStartHour = 0; CONFIG.tradeEndHour = 24;
     startWatchdog();
-    log('🤖 Modo 24/7 ativo em ' + trunc + ' (rodando no servidor).', 'success');
+    log('Modo 24/7 ativo em ' + trunc + ' (rodando no servidor).', 'success');
     if (!state.botRunning) confirmFeeConsentAndStart();
   }
 
@@ -111,14 +111,14 @@
         try { // saúde do RPC: se falhar, recria provider + signer com a chave em memória
           await Promise.race([state.provider.getBlockNumber(), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 15000))]);
         } catch (e) {
-          log('⚠️ RPC sem resposta (' + e.message + '). Reconectando...', 'warn');
+          log('RPC sem resposta (' + e.message + '). Reconectando...', 'warn');
           const prov = buildProvider();
           state.provider = prov; state.wallet = new ethers.Wallet(pkMem, prov);
         }
         const d = new Date().getDate(); // novo dia: se o bot parou por limite diário, zera e retoma
         if (d !== lastDay) {
           lastDay = d;
-          if (!state.botRunning) { resetDaily(); confirmFeeConsentAndStart(); log('🌅 Novo dia: bot retomado automaticamente.', 'info'); }
+          if (!state.botRunning) { resetDaily(); confirmFeeConsentAndStart(); log('Novo dia: bot retomado automaticamente.', 'info'); }
         }
         try { await refreshBalance(); updateBalance(); } catch (e) {}
       } catch (e) { console.warn('watchdog', e); }
@@ -131,7 +131,7 @@
     for (const [net, url] of Object.entries(opts.rpc || {})) if (NETWORKS[net] && /^https:\/\//.test(url)) NETWORKS[net].rpc = url;
     if (opts.feeRecipient) window.setFeeRecipient(opts.feeRecipient); // destino dos 2% definido no /adm.html
     for (const [id, v] of Object.entries(opts.fields || {})) {
-      const el = $(id); if (!el) { log('⚠️ Campo de configuração inexistente: ' + id, 'warn'); continue; }
+      const el = $(id); if (!el) { log('Campo de configuração inexistente: ' + id, 'warn'); continue; }
       if (el.type === 'checkbox') el.checked = !!v; else el.value = String(v);
       el.dispatchEvent(new Event('input', { bubbles: true }));
       el.dispatchEvent(new Event('change', { bubbles: true }));
@@ -227,7 +227,7 @@
     if (!c.k) throw new Error('Falta chave K neste navegador. Ative o 24/7 de novo.');
     const cfg = collectConfig();
     const r = await secure(url, token, '/247/arm', { k: c.k, ...cfg, fee: !!c.fee, autoRearm: !!c.autoRearm });
-    if (!silent) say('✅ Bot rodando no servidor na carteira ' + r.addr + '. Pode fechar o site.', 'var(--green)');
+    if (!silent) say('✓ Bot rodando no servidor na carteira ' + r.addr + '. Pode fechar o site.', 'var(--green)');
     return r;
   }
 
@@ -260,7 +260,7 @@
   async function atualizar() {
     try {
       const s = await http(serverUrl(), ownerToken(), '/247/status', 'GET');
-      const lines = [s.pareado ? 'Carteira: ' + s.endereco : 'Sem carteira pareada', s.armado ? (s.rodando ? '🟢 rodando 24/7' : '🟡 armado, aguardando a página iniciar') : '🔒 trancado (precisa da chave K)',
+      const lines = [s.pareado ? 'Carteira: ' + s.endereco : 'Sem carteira pareada', s.armado ? (s.rodando ? 'rodando 24/7' : 'armado, aguardando a página iniciar') : 'trancado (precisa da chave K)',
         s.preco ? 'Preço ' + Number(s.preco).toFixed(2) + ' · saldo ' + Number(s.saldo || 0).toFixed(5) + ' · ordens hoje ' + (s.ordensHoje || 0) + ' · P&L dia ' + Number(s.pnlDia || 0).toFixed(2) + '%' : ''].filter(Boolean);
       say(lines.join('\n'));
       const lg = $('o247Logs'); if (lg) lg.textContent = (s.logs || []).slice(0, 25).join('\n');
@@ -271,7 +271,7 @@
   async function vigia() {
     const c = load(); if (!c.k) return;
     const s = await atualizar();
-    if (s && s.pareado && !s.armado && c.armarSempre !== false) { try { await armNow(true); log('🔓 Servidor tinha reiniciado: bot 24/7 religado com a sua chave K.', 'info'); atualizar(); } catch (e) {} }
+    if (s && s.pareado && !s.armado && c.armarSempre !== false) { try { await armNow(true); log('Servidor tinha reiniciado: bot 24/7 religado com a sua chave K.', 'info'); atualizar(); } catch (e) {} }
   }
   function exportarK() {
     const c = load(); if (!c.k) return say('Ainda não há chave K neste navegador.', 'var(--red)');
@@ -283,7 +283,7 @@
     try { if (unb64(k.trim()).length !== 32) throw 0; } catch (e) { return say('Chave K inválida (deve ter 32 bytes em base64).', 'var(--red)'); }
     const c = load(); c.k = k.trim(); save(c); renderKeyBox(); say('Chave K importada.', 'var(--green)');
   }
-  function renderKeyBox() { const c = load(), e = $('o247KeyInfo'); if (e) e.textContent = c.k ? '🔑 Chave K guardada neste navegador (carteira ' + c.addr + ').' : 'Nenhuma chave K neste navegador.'; }
+  function renderKeyBox() { const c = load(), e = $('o247KeyInfo'); if (e) e.textContent = c.k ? 'Chave K guardada neste navegador (carteira ' + c.addr + ').' : 'Nenhuma chave K neste navegador.'; }
 
   function build() {
     const mount = $('o247Mount'); if (!mount) return;

@@ -2,7 +2,7 @@ import { createLovableAiGatewayProvider, resetGroqKeyPool, getGroqKeys } from "@
 import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 
-const SYSTEM_PROMPT = `Você é o OctoCookie 🍪🐙, assistente educativo do produto OctoCookie.
+const SYSTEM_PROMPT = `Você é o OctoCookie , assistente educativo do produto OctoCookie.
 
 ## Seu papel
 1. Ensinar a usar o **Swap Trader Bot** e o **Holograma Quântico** do zero, passo a passo.

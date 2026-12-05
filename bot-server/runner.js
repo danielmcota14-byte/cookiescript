@@ -111,12 +111,12 @@ export class Runner {
     let backoff = 5, failures = 0;
     while (!this.stopping && id === this.loopId) {
       const started = Date.now();
-      try { await this.session(id); } catch (e) { this.lastError = e.message; this.log('⚠️ Sessão encerrada: ' + e.message); }
+      try { await this.session(id); } catch (e) { this.lastError = e.message; this.log('Sessão encerrada: ' + e.message); }
       try { await this.current?.ctx.close(); } catch {}
       this.current = null;
       if (this.stopping || id !== this.loopId) break;
       failures = Date.now() - started > 10 * 60 * 1000 ? 0 : failures + 1;
-      if (failures >= 10) { this.log('❌ Muitas falhas seguidas: bot parado. Religue pelo site.'); this.pk = null; this.stopping = true; break; }
+      if (failures >= 10) { this.log('✗ Muitas falhas seguidas: bot parado. Religue pelo site.'); this.pk = null; this.stopping = true; break; }
       backoff = failures === 0 ? 5 : Math.min(backoff * 2, 300);
       this.log(`Reiniciando em ${backoff}s...`);
       await new Promise((r) => setTimeout(r, backoff * 1000));

@@ -191,19 +191,19 @@ async function main() {
   const runner = new Runner({ appDir, dataDir, rpc, log, feeSource: () => vault.feeRecipient()?.recipient || null });
   const masterKey = process.env.SERVER_MASTER_KEY || '';
   const tokenCfg = loadTokenConfig(process.env), tokenChain = new ChainService(tokenCfg), tokenStore = new TokenStore(dataDir);
-  tokenChain.inspect().then((i) => log(i.ready ? `🪙 Token verificado: ${i.info.symbol} (${i.info.decimals} casas) em ${tokenCfg.contract}.` : '🪙 Token DESABILITADO: ' + i.issues.join(' | ')));
+  tokenChain.inspect().then((i) => log(i.ready ? `Token verificado: ${i.info.symbol} (${i.info.decimals} casas) em ${tokenCfg.contract}.` : 'Token DESABILITADO: ' + i.issues.join(' | ')));
   const app = createApp({ token: { cfg: tokenCfg, chain: tokenChain, store: tokenStore }, vault, runner, ownerToken: process.env.OWNER_TOKEN || '', masterKey, adminToken: process.env.ADMIN_TOKEN || '', adminUids: parseList(process.env.ADMIN_UIDS), adminEmails: parseList(process.env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAIL).map((e) => e.toLowerCase()), verifyIdToken: createFirebaseVerifier({ projectId: process.env.FIREBASE_PROJECT_ID || 'octo-10d4f' }), adsterraToken: process.env.ADSTERRA_TOKEN || '', origins: process.env.ALLOWED_ORIGINS || '*', logs });
   const port = process.env.PORT || 3000;
   app.listen(port, () => log(`Servidor 24/7 na porta ${port}. Carteira pareada: ${vault.address() || 'nenhuma'}.`));
-  if (!process.env.OWNER_TOKEN) log('⚠️ OWNER_TOKEN ausente: rotas /247 desativadas.');
-  log('🔐 Painel /adm.html: login único ' + (process.env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAIL) + (process.env.ADMIN_UIDS ? ' + UIDs configurados' : '') + '.');
+  if (!process.env.OWNER_TOKEN) log('OWNER_TOKEN ausente: rotas /247 desativadas.');
+  log('Painel /adm.html: login único ' + (process.env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAIL) + (process.env.ADMIN_UIDS ? ' + UIDs configurados' : '') + '.');
 
   // reinício sozinho (só se o usuário optou por isso e o servidor tem SERVER_MASTER_KEY)
   const k = await vault.loadRearm(masterKey);
   if (k && vault.paired()) {
-    try { const { pk } = await vault.open(k); await runner.start(pk, vault.loadConfig() || {}); log('🔓 Bot religado automaticamente após reinício.'); }
+    try { const { pk } = await vault.open(k); await runner.start(pk, vault.loadConfig() || {}); log('Bot religado automaticamente após reinício.'); }
     catch (e) { log('Falha ao religar sozinho: ' + e.message); }
-  } else if (vault.paired()) log('🔒 Carteira pareada, bot TRANCADO: aguardando a chave K (abra o site e a página reenvia).');
+  } else if (vault.paired()) log('Carteira pareada, bot TRANCADO: aguardando a chave K (abra o site e a página reenvia).');
 
   const bye = async (s) => { log(s + ': parando o bot...'); try { await runner.stop(); } catch {} process.exit(0); };
   process.on('SIGINT', () => bye('SIGINT')); process.on('SIGTERM', () => bye('SIGTERM'));

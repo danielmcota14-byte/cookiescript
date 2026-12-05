@@ -16,7 +16,6 @@ import { AuthModal } from "@/components/social/auth-modal";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { StockTicker } from "@/components/stock-ticker";
-import { AdSlot } from "@/components/ad-slot";
 import { Users, Flame, Clock } from "lucide-react";
 
 export const Route = createFileRoute("/community/$communityId")({
@@ -215,7 +214,6 @@ function CommunityPage() {
           </Button>
         </div>
 
-        <AdSlot slot={1} className="mb-3" />
 
         {loading ? (
           <p className="text-sm text-muted-foreground">Carregando...</p>
@@ -228,12 +226,10 @@ function CommunityPage() {
             {posts.map((p, i) => (
               <Fragment key={p.id}>
                 <PostCard post={p} onNeedAuth={() => setAuthOpen(true)} />
-                {i === Math.min(2, posts.length - 1) && <AdSlot slot={2} className="py-1" />}
               </Fragment>
             ))}
           </div>
         )}
-        {(loading || posts.length === 0) && <AdSlot slot={2} className="mt-3" />}
       </div>
 
       <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
