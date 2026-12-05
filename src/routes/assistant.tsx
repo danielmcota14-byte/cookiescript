@@ -3,7 +3,7 @@ import { useEffect } from "react";
 
 // Tudo do OctoCookie agora vive dentro do Cryptex (public/octocookie-app/cryptex.html).
 // Esta rota só redireciona para a aba certa; não existe mais menu lateral.
-const DEST = "/octocookie-app/cryptex.html#assist";
+const DEST = "/octocookie-app/cryptex.html";
 
 export const Route = createFileRoute("/assistant")({
   head: () => ({ meta: [{ title: "OctoCookie" }] }),

@@ -2455,7 +2455,6 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
 <menu id="oc-dock" aria-label="Navegação principal">
   <nav class="bottom-nav">
     <div class="nav-item active" data-page="home" onclick="switchInnerPage('home')"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M3 9.5 10 3l7 6.5V17H3z"/><path d="M8 17v-5h4v5"/></svg></span><span class="nav-label">Principal</span></div>
-    <div class="nav-item" data-page="assist" onclick="switchInnerPage('assist')"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M3 4h14v9H9l-4 3v-3H3z"/></svg></span><span class="nav-label">Assistente de IA</span></div>
     <div class="nav-item" data-page="cryptex" onclick="switchInnerPage(window.__ocLastCx||'wallet')"><span class="nav-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="2" y="5" width="16" height="11" rx="2"/><path d="M14 10.5h2"/><path d="M5 5V4a2 2 0 0 1 2-2h8"/></svg></span><span class="nav-label">Cryptex</span></div>
   </nav>
 </menu>
@@ -2493,7 +2492,6 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
               <button class="oc-tile" onclick="switchInnerPage('swap')"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></i><b>Trocar</b><em>Swap de ações tokenizadas.</em></button>
               <button class="oc-tile" onclick="switchInnerPage('market')"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.9-2.5 2s1.1 1.7 2.5 2 2.5.9 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6v2m0 8v2"/></svg></i><b>Mercado</b><em>Top moedas e tendências.</em></button>
               <button class="oc-tile" onclick="switchInnerPage('card')"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></i><b>Cartão</b><em>MetaMask Card.</em></button>
-              <button class="oc-tile t-mint" onclick="switchInnerPage('assist')"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></i><b>Assistente de IA</b><em>Aprenda o Trader Bot, o Holograma e finanças.</em></button>
               <button class="oc-tile" onclick="switchInnerPage('bot247')"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></i><b>Bot 24/7</b><em>Status do bot rodando no servidor.</em></button>
               <button class="oc-tile" onclick="switchInnerPage('community')"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></i><b>Comunidade</b><em>Posts e grupos do OctoCookie.</em></button>
               <a class="oc-tile t-adm" href="/adm.html"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></i><b>Administração</b><em>Painel do dono do site.</em></a>
@@ -2504,20 +2502,6 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
           <div class="inner-page" id="inner-trader">
             <div class="oc-frame-bar"><h2>Trader Bot</h2><a href="octocookie.html" target="_blank" rel="noopener">Tela cheia ↗</a></div>
             <iframe id="oc-trader-frame" title="Trader Bot" loading="lazy" data-src="octocookie.html"></iframe>
-          </div>
-
-          <!-- ===================== ASSISTENTE DE IA (chat geral) ===================== -->
-          <div class="inner-page" id="inner-assist">
-            <div class="oc-frame-bar"><h2>Assistente de IA</h2><button class="btn-ghost" style="padding:6px 12px;font-size:12px" onclick="ocaNew()">Nova conversa</button></div>
-            <div class="oc-chat">
-              <div id="oca-msgs"></div>
-              <div id="oca-err" class="oc-err" style="display:none;margin:0 14px 10px"></div>
-              <form class="oc-compose" onsubmit="event.preventDefault();ocaSend()">
-                <textarea id="oca-input" rows="1" placeholder="Pergunte sobre o Trader Bot, Holograma, perfis, finanças…"></textarea>
-                <button class="oc-round" id="oca-send" aria-label="Enviar"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
-              </form>
-            </div>
-            <p class="oc-note">Conteúdo educacional, sem recomendação de investimento. Nunca compartilhe senhas, chaves privadas ou seed phrase.</p>
           </div>
 
           <!-- ===================== BOT 24/7 (embutido) ===================== -->
@@ -3285,51 +3269,6 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
   }
   function lazy(id){ var f=$(id); if(f&&!f.getAttribute('src')) f.setAttribute('src',f.dataset.src); }
 
-  // ---- ASSISTENTE DE IA: usa /api/chat (stream) ----
-  var am=[], abusy=false;
-  function aerr(t){ var e=$('oca-err'); e.textContent=t||''; e.style.display=t?'block':'none'; }
-  function arender(){
-    var box=$('oca-msgs'); box.textContent='';
-    if(!am.length){
-      var w=document.createElement('div'); w.className='oc-empty';
-      w.innerHTML='<img src="mascot.png" alt=""><h3>Pergunte o que quiser sobre o OctoCookie</h3><p>Eu ensino o Trader Bot e o Holograma do zero, e explico conceitos de finanças (só educativo).</p>';
-      var c=document.createElement('div'); c.className='oc-chips';
-      ['Como uso o Trader Bot do zero?','O que é o Holograma?','Qual perfil combina comigo?'].forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.className='oc-chip'; b.textContent=t; b.onclick=function(){ocaSend(t)}; c.appendChild(b); });
-      w.appendChild(c); box.appendChild(w); return;
-    }
-    am.forEach(function(m){ var d=document.createElement('div'); d.className='oc-msg '+(m.role==='user'?'u':'a'); d.textContent=m.content; box.appendChild(d); });
-    if(abusy && !(am.length&&am[am.length-1].content)){ var t=document.createElement('div'); t.className='oc-typing'; t.textContent='Assistente pensando…'; box.appendChild(t); }
-    box.scrollTop=box.scrollHeight;
-  }
-  window.ocaNew=function(){ am=[]; aerr(''); arender(); };
-  window.ocaSend=function(text){
-    var inp=$('oca-input'); var m=(typeof text==='string'?text:inp.value).trim(); if(!m||abusy) return;
-    var payload=am.slice(-16).map(function(x,i){ return {id:'h'+i,role:x.role,parts:[{type:'text',text:x.content}]}; });
-    payload.push({id:'u'+Date.now(),role:'user',parts:[{type:'text',text:m}]});
-    am.push({role:'user',content:m}); var bot={role:'assistant',content:''}; am.push(bot);
-    inp.value=''; abusy=true; aerr(''); $('oca-send').disabled=true; arender();
-    fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:payload})})
-    .then(function(r){
-      if(!r.ok) return r.text().then(function(t){ throw new Error(t||('Erro HTTP '+r.status)); });
-      var rd=r.body.getReader(), dec=new TextDecoder(), buf='';
-      function pump(){ return rd.read().then(function(x){
-        if(x.done) return;
-        buf+=dec.decode(x.value,{stream:true});
-        var lines=buf.split('\n'); buf=lines.pop();
-        lines.forEach(function(l){
-          if(l.indexOf('data:')!==0) return; var j=l.slice(5).trim(); if(!j||j==='[DONE]') return;
-          try{ var o=JSON.parse(j); if(o.type==='text-delta') bot.content+=(o.delta!=null?o.delta:(o.textDelta||'')); else if(o.type==='error') throw new Error(o.errorText||'Erro da IA'); }catch(e){ if(e&&e.message&&/Erro da IA|IA/.test(e.message)) throw e; }
-        });
-        arender(); return pump();
-      }); }
-      return pump();
-    })
-    .then(function(){ if(!bot.content) bot.content='O serviço de IA não retornou resposta.'; })
-    .catch(function(e){ if(!bot.content) am.pop(); aerr((e&&e.message||'Não foi possível conectar ao assistente.').slice(0,300)); })
-    .then(function(){ abusy=false; $('oca-send').disabled=false; arender(); });
-  };
-  document.addEventListener('keydown',function(e){ if(e.target&&e.target.id==='oca-input'&&e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); ocaSend(); } });
-
   document.addEventListener('DOMContentLoaded',function(){
     var orig=window.switchInnerPage;
     window.switchInnerPage=function(page){
@@ -3337,9 +3276,8 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
       sync(page);
       if(page==='bot247') lazy('ocx-bot247-frame');
       if(page==='community') lazy('ocx-community-frame');
-      if(page==='assist') arender();
     };
-    sync(window.__ocTab||'home'); arender();
+    sync(window.__ocTab||'home');
   });
 })();
 </script>
