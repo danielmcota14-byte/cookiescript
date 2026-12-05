@@ -8,6 +8,7 @@ import {
   Sun,
   Moon,
   Coins,
+  Bot,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -20,6 +21,7 @@ type NavItem = { to: string; label: string; icon: LucideIcon; exact?: boolean; e
 const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   { title: "Principal", items: [
     { to: "/", label: "Cryptex", icon: Coins, exact: true },
+    { to: "/tecnico-ia", label: "Técnico de IA", icon: Bot },
   ] },
 ];
 

@@ -14,6 +14,7 @@ import { Route as ThreadIdRouteImport } from './routes/$threadId'
 import { Route as AdmRouteImport } from './routes/adm'
 import { Route as AnalyzerRouteImport } from './routes/analyzer'
 import { Route as AssistantRouteImport } from './routes/assistant'
+import { Route as TecnicoIaRouteImport } from './routes/tecnico-ia'
 import { Route as Bot24x7RouteImport } from './routes/bot-24x7'
 import { Route as CarteiraRouteImport } from './routes/carteira'
 import { Route as OctoAppRouteImport } from './routes/octo-app'
@@ -48,6 +49,11 @@ const AnalyzerRoute = AnalyzerRouteImport.update({
 const AssistantRoute = AssistantRouteImport.update({
   id: '/assistant',
   path: '/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TecnicoIaRoute = TecnicoIaRouteImport.update({
+  id: '/tecnico-ia',
+  path: '/tecnico-ia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Bot24x7Route = Bot24x7RouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/adm': typeof AdmRoute
   '/analyzer': typeof AnalyzerRoute
   '/assistant': typeof AssistantRoute
+  '/tecnico-ia': typeof TecnicoIaRoute
   '/bot-24x7': typeof Bot24x7Route
   '/carteira': typeof CarteiraRoute
   '/octo-app': typeof OctoAppRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/adm': typeof AdmRoute
   '/analyzer': typeof AnalyzerRoute
   '/assistant': typeof AssistantRoute
+  '/tecnico-ia': typeof TecnicoIaRoute
   '/bot-24x7': typeof Bot24x7Route
   '/carteira': typeof CarteiraRoute
   '/octo-app': typeof OctoAppRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/adm': typeof AdmRoute
   '/analyzer': typeof AnalyzerRoute
   '/assistant': typeof AssistantRoute
+  '/tecnico-ia': typeof TecnicoIaRoute
   '/bot-24x7': typeof Bot24x7Route
   '/carteira': typeof CarteiraRoute
   '/octo-app': typeof OctoAppRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/adm'
     | '/analyzer'
     | '/assistant'
+    | '/tecnico-ia'
     | '/bot-24x7'
     | '/carteira'
     | '/octo-app'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/adm'
     | '/analyzer'
     | '/assistant'
+    | '/tecnico-ia'
     | '/bot-24x7'
     | '/carteira'
     | '/octo-app'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/adm'
     | '/analyzer'
     | '/assistant'
+    | '/tecnico-ia'
     | '/bot-24x7'
     | '/carteira'
     | '/octo-app'
@@ -213,6 +225,7 @@ export interface RootRouteChildren {
   AdmRoute: typeof AdmRoute
   AnalyzerRoute: typeof AnalyzerRoute
   AssistantRoute: typeof AssistantRoute
+  TecnicoIaRoute: typeof TecnicoIaRoute
   Bot24x7Route: typeof Bot24x7Route
   CarteiraRoute: typeof CarteiraRoute
   OctoAppRoute: typeof OctoAppRoute
@@ -253,6 +266,13 @@ declare module '@tanstack/react-router' {
       path: '/assistant'
       fullPath: '/assistant'
       preLoaderRoute: typeof AssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tecnico-ia': {
+      id: '/tecnico-ia'
+      path: '/tecnico-ia'
+      fullPath: '/tecnico-ia'
+      preLoaderRoute: typeof TecnicoIaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/analyzer': {
@@ -341,6 +361,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdmRoute: AdmRoute,
   AnalyzerRoute: AnalyzerRoute,
   AssistantRoute: AssistantRoute,
+  TecnicoIaRoute: TecnicoIaRoute,
   Bot24x7Route: Bot24x7Route,
   CarteiraRoute: CarteiraRoute,
   OctoAppRoute: OctoAppRoute,
