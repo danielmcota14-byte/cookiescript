@@ -1,27 +1,25 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useEffect } from "react";
+
+// Tudo do OctoCookie agora vive dentro do Cryptex (public/octocookie-app/cryptex.html).
+// Esta rota só redireciona para a aba certa; não existe mais menu lateral.
+const DEST = "/octocookie-app/cryptex.html#wallet";
 
 export const Route = createFileRoute("/carteira")({
-  head: () => ({
-    meta: [
-      { title: "Cryptex — OctoCookie" },
-      {
-        name: "description",
-        content: "Cryptex: carteira e ferramentas do ecossistema OctoCookie.",
-      },
-    ],
-  }),
-  component: Carteira,
+  head: () => ({ meta: [{ title: "OctoCookie" }] }),
+  beforeLoad: () => {
+    if (typeof window === "undefined") throw redirect({ href: DEST });
+  },
+  component: Go,
 });
 
-function Carteira() {
+function Go() {
+  useEffect(() => {
+    window.location.replace(DEST);
+  }, []);
   return (
-    <main className="h-full min-h-0 w-full overflow-hidden bg-background">
-      <iframe
-        src="/octocookie-app/cryptex.html"
-        title="Cryptex"
-        className="h-full min-h-0 w-full border-0 bg-background"
-        allow="clipboard-read; clipboard-write"
-      />
-    </main>
+    <p className="p-6 text-sm">
+      Abrindo o OctoCookie… <a href={DEST} className="underline">clique aqui</a> se não abrir.
+    </p>
   );
 }
