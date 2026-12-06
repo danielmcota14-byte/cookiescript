@@ -6,7 +6,6 @@ import { ArrowUp } from "lucide-react";
 import mascot from "@/assets/octocookie-mascot.png";
 import { deriveTitle, loadThreads, saveThreads, type Thread } from "@/lib/threads";
 import { cn } from "@/lib/utils";
-import { AdSlot } from "@/components/ad-slot";
 
 type Props = {
   thread: Thread;
@@ -75,7 +74,6 @@ export function ChatWindow({ thread, onUpdate }: Props) {
   const isEmpty = messages.length === 0;
   // 1º anúncio logo depois da 1ª resposta da IA (ou do fim, enquanto ela não chegou); o 2º fica no fim da conversa.
   const firstReply = messages.findIndex((m) => m.role !== "user");
-  const adAfter = firstReply >= 0 ? firstReply : messages.length - 1;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -167,9 +165,7 @@ export function ChatWindow({ thread, onUpdate }: Props) {
               ))}
             </div>
             {/* anúncios "abraçam" o campo de digitação: um acima, outro abaixo */}
-            <AdSlot slot={1} className="mt-2" />
             <div className="flex w-full justify-center sm:px-6">{composer}</div>
-            <AdSlot slot={2} />
           </div>
         ) : (
           <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pb-40 pt-16 sm:px-6 md:pt-8">
@@ -190,7 +186,6 @@ export function ChatWindow({ thread, onUpdate }: Props) {
               return (
                 <Fragment key={m.id}>
                   {node}
-                  {i === adAfter && <AdSlot slot={1} />}
                 </Fragment>
               );
             })}
@@ -222,7 +217,6 @@ export function ChatWindow({ thread, onUpdate }: Props) {
                 })()}
               </div>
             )}
-            <AdSlot slot={2} />
           </div>
         )}
       </div>

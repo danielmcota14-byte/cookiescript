@@ -134,7 +134,7 @@ export function CreatePostForm({
 
       {type === "share_app_data" && initialAppData && (
         <div className="rounded border border-dashed border-primary/40 bg-primary/5 p-2 text-xs text-primary">
-          📊 Anexando: {initialAppData.label} ({initialAppData.source})
+          Anexando: {initialAppData.label} ({initialAppData.source})
         </div>
       )}
 

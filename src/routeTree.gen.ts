@@ -13,18 +13,15 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ThreadIdRouteImport } from './routes/$threadId'
 import { Route as AdmRouteImport } from './routes/adm'
 import { Route as AnalyzerRouteImport } from './routes/analyzer'
+import { Route as AssistantRouteImport } from './routes/assistant'
+import { Route as TecnicoIaRouteImport } from './routes/tecnico-ia'
 import { Route as Bot24x7RouteImport } from './routes/bot-24x7'
 import { Route as CarteiraRouteImport } from './routes/carteira'
-import { Route as FinanceRouteImport } from './routes/finance'
-import { Route as LaunchRouteImport } from './routes/launch'
 import { Route as OctoAppRouteImport } from './routes/octo-app'
-import { Route as PesquisaRouteImport } from './routes/pesquisa'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SimulatorRouteImport } from './routes/simulator'
-import { Route as StartRouteImport } from './routes/start'
 import { Route as ApiBotRouteImport } from './routes/api/bot'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
-import { Route as ApiEduChatRouteImport } from './routes/api/edu-chat'
 import { Route as CommunityIndexRouteImport } from './routes/community/index'
 import { Route as CommunityCommunityIdRouteImport } from './routes/community/$communityId'
 import { Route as PostPostIdRouteImport } from './routes/post/$postId'
@@ -49,6 +46,16 @@ const AnalyzerRoute = AnalyzerRouteImport.update({
   path: '/analyzer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TecnicoIaRoute = TecnicoIaRouteImport.update({
+  id: '/tecnico-ia',
+  path: '/tecnico-ia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Bot24x7Route = Bot24x7RouteImport.update({
   id: '/bot-24x7',
   path: '/bot-24x7',
@@ -59,24 +66,9 @@ const CarteiraRoute = CarteiraRouteImport.update({
   path: '/carteira',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FinanceRoute = FinanceRouteImport.update({
-  id: '/finance',
-  path: '/finance',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LaunchRoute = LaunchRouteImport.update({
-  id: '/launch',
-  path: '/launch',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const OctoAppRoute = OctoAppRouteImport.update({
   id: '/octo-app',
   path: '/octo-app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PesquisaRoute = PesquisaRouteImport.update({
-  id: '/pesquisa',
-  path: '/pesquisa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -89,11 +81,6 @@ const SimulatorRoute = SimulatorRouteImport.update({
   path: '/simulator',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StartRoute = StartRouteImport.update({
-  id: '/start',
-  path: '/start',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiBotRoute = ApiBotRouteImport.update({
   id: '/api/bot',
   path: '/api/bot',
@@ -102,11 +89,6 @@ const ApiBotRoute = ApiBotRouteImport.update({
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiEduChatRoute = ApiEduChatRouteImport.update({
-  id: '/api/edu-chat',
-  path: '/api/edu-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunityIndexRoute = CommunityIndexRouteImport.update({
@@ -130,18 +112,15 @@ export interface FileRoutesByFullPath {
   '/$threadId': typeof ThreadIdRoute
   '/adm': typeof AdmRoute
   '/analyzer': typeof AnalyzerRoute
+  '/assistant': typeof AssistantRoute
+  '/tecnico-ia': typeof TecnicoIaRoute
   '/bot-24x7': typeof Bot24x7Route
   '/carteira': typeof CarteiraRoute
-  '/finance': typeof FinanceRoute
-  '/launch': typeof LaunchRoute
   '/octo-app': typeof OctoAppRoute
-  '/pesquisa': typeof PesquisaRoute
   '/settings': typeof SettingsRoute
   '/simulator': typeof SimulatorRoute
-  '/start': typeof StartRoute
   '/api/bot': typeof ApiBotRoute
   '/api/chat': typeof ApiChatRoute
-  '/api/edu-chat': typeof ApiEduChatRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/post/$postId': typeof PostPostIdRoute
   '/community/': typeof CommunityIndexRoute
@@ -151,18 +130,15 @@ export interface FileRoutesByTo {
   '/$threadId': typeof ThreadIdRoute
   '/adm': typeof AdmRoute
   '/analyzer': typeof AnalyzerRoute
+  '/assistant': typeof AssistantRoute
+  '/tecnico-ia': typeof TecnicoIaRoute
   '/bot-24x7': typeof Bot24x7Route
   '/carteira': typeof CarteiraRoute
-  '/finance': typeof FinanceRoute
-  '/launch': typeof LaunchRoute
   '/octo-app': typeof OctoAppRoute
-  '/pesquisa': typeof PesquisaRoute
   '/settings': typeof SettingsRoute
   '/simulator': typeof SimulatorRoute
-  '/start': typeof StartRoute
   '/api/bot': typeof ApiBotRoute
   '/api/chat': typeof ApiChatRoute
-  '/api/edu-chat': typeof ApiEduChatRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/post/$postId': typeof PostPostIdRoute
   '/community': typeof CommunityIndexRoute
@@ -173,18 +149,15 @@ export interface FileRoutesById {
   '/$threadId': typeof ThreadIdRoute
   '/adm': typeof AdmRoute
   '/analyzer': typeof AnalyzerRoute
+  '/assistant': typeof AssistantRoute
+  '/tecnico-ia': typeof TecnicoIaRoute
   '/bot-24x7': typeof Bot24x7Route
   '/carteira': typeof CarteiraRoute
-  '/finance': typeof FinanceRoute
-  '/launch': typeof LaunchRoute
   '/octo-app': typeof OctoAppRoute
-  '/pesquisa': typeof PesquisaRoute
   '/settings': typeof SettingsRoute
   '/simulator': typeof SimulatorRoute
-  '/start': typeof StartRoute
   '/api/bot': typeof ApiBotRoute
   '/api/chat': typeof ApiChatRoute
-  '/api/edu-chat': typeof ApiEduChatRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/post/$postId': typeof PostPostIdRoute
   '/community/': typeof CommunityIndexRoute
@@ -196,18 +169,15 @@ export interface FileRouteTypes {
     | '/$threadId'
     | '/adm'
     | '/analyzer'
+    | '/assistant'
+    | '/tecnico-ia'
     | '/bot-24x7'
     | '/carteira'
-    | '/finance'
-    | '/launch'
     | '/octo-app'
-    | '/pesquisa'
     | '/settings'
     | '/simulator'
-    | '/start'
     | '/api/bot'
     | '/api/chat'
-    | '/api/edu-chat'
     | '/community/$communityId'
     | '/post/$postId'
     | '/community/'
@@ -217,18 +187,15 @@ export interface FileRouteTypes {
     | '/$threadId'
     | '/adm'
     | '/analyzer'
+    | '/assistant'
+    | '/tecnico-ia'
     | '/bot-24x7'
     | '/carteira'
-    | '/finance'
-    | '/launch'
     | '/octo-app'
-    | '/pesquisa'
     | '/settings'
     | '/simulator'
-    | '/start'
     | '/api/bot'
     | '/api/chat'
-    | '/api/edu-chat'
     | '/community/$communityId'
     | '/post/$postId'
     | '/community'
@@ -238,18 +205,15 @@ export interface FileRouteTypes {
     | '/$threadId'
     | '/adm'
     | '/analyzer'
+    | '/assistant'
+    | '/tecnico-ia'
     | '/bot-24x7'
     | '/carteira'
-    | '/finance'
-    | '/launch'
     | '/octo-app'
-    | '/pesquisa'
     | '/settings'
     | '/simulator'
-    | '/start'
     | '/api/bot'
     | '/api/chat'
-    | '/api/edu-chat'
     | '/community/$communityId'
     | '/post/$postId'
     | '/community/'
@@ -260,18 +224,15 @@ export interface RootRouteChildren {
   ThreadIdRoute: typeof ThreadIdRoute
   AdmRoute: typeof AdmRoute
   AnalyzerRoute: typeof AnalyzerRoute
+  AssistantRoute: typeof AssistantRoute
+  TecnicoIaRoute: typeof TecnicoIaRoute
   Bot24x7Route: typeof Bot24x7Route
   CarteiraRoute: typeof CarteiraRoute
-  FinanceRoute: typeof FinanceRoute
-  LaunchRoute: typeof LaunchRoute
   OctoAppRoute: typeof OctoAppRoute
-  PesquisaRoute: typeof PesquisaRoute
   SettingsRoute: typeof SettingsRoute
   SimulatorRoute: typeof SimulatorRoute
-  StartRoute: typeof StartRoute
   ApiBotRoute: typeof ApiBotRoute
   ApiChatRoute: typeof ApiChatRoute
-  ApiEduChatRoute: typeof ApiEduChatRoute
   CommunityCommunityIdRoute: typeof CommunityCommunityIdRoute
   PostPostIdRoute: typeof PostPostIdRoute
   CommunityIndexRoute: typeof CommunityIndexRoute
@@ -300,6 +261,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdmRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tecnico-ia': {
+      id: '/tecnico-ia'
+      path: '/tecnico-ia'
+      fullPath: '/tecnico-ia'
+      preLoaderRoute: typeof TecnicoIaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/analyzer': {
       id: '/analyzer'
       path: '/analyzer'
@@ -321,32 +296,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CarteiraRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/finance': {
-      id: '/finance'
-      path: '/finance'
-      fullPath: '/finance'
-      preLoaderRoute: typeof FinanceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/launch': {
-      id: '/launch'
-      path: '/launch'
-      fullPath: '/launch'
-      preLoaderRoute: typeof LaunchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/octo-app': {
       id: '/octo-app'
       path: '/octo-app'
       fullPath: '/octo-app'
       preLoaderRoute: typeof OctoAppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pesquisa': {
-      id: '/pesquisa'
-      path: '/pesquisa'
-      fullPath: '/pesquisa'
-      preLoaderRoute: typeof PesquisaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -363,13 +317,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SimulatorRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/start': {
-      id: '/start'
-      path: '/start'
-      fullPath: '/start'
-      preLoaderRoute: typeof StartRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/bot': {
       id: '/api/bot'
       path: '/api/bot'
@@ -382,13 +329,6 @@ declare module '@tanstack/react-router' {
       path: '/api/chat'
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/edu-chat': {
-      id: '/api/edu-chat'
-      path: '/api/edu-chat'
-      fullPath: '/api/edu-chat'
-      preLoaderRoute: typeof ApiEduChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/community/': {
@@ -420,18 +360,15 @@ const rootRouteChildren: RootRouteChildren = {
   ThreadIdRoute: ThreadIdRoute,
   AdmRoute: AdmRoute,
   AnalyzerRoute: AnalyzerRoute,
+  AssistantRoute: AssistantRoute,
+  TecnicoIaRoute: TecnicoIaRoute,
   Bot24x7Route: Bot24x7Route,
   CarteiraRoute: CarteiraRoute,
-  FinanceRoute: FinanceRoute,
-  LaunchRoute: LaunchRoute,
   OctoAppRoute: OctoAppRoute,
-  PesquisaRoute: PesquisaRoute,
   SettingsRoute: SettingsRoute,
   SimulatorRoute: SimulatorRoute,
-  StartRoute: StartRoute,
   ApiBotRoute: ApiBotRoute,
   ApiChatRoute: ApiChatRoute,
-  ApiEduChatRoute: ApiEduChatRoute,
   CommunityCommunityIdRoute: CommunityCommunityIdRoute,
   PostPostIdRoute: PostPostIdRoute,
   CommunityIndexRoute: CommunityIndexRoute,

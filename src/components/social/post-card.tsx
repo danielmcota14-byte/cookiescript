@@ -137,7 +137,7 @@ export function PostCard({ post, onNeedAuth }: Props) {
         {post.type === "share_app_data" && post.appData && (
           <div className="mt-2 rounded-md border border-dashed border-primary/40 bg-primary/5 p-2 text-xs">
             <span className="font-medium text-primary">
-              📊 Dados do app · {post.appData.label}
+              Dados do app · {post.appData.label}
             </span>
             <span className="ml-2 text-muted-foreground">
               (fonte: {post.appData.source})

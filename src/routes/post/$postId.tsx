@@ -6,7 +6,6 @@ import { AuthModal } from "@/components/social/auth-modal";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { StockTicker } from "@/components/stock-ticker";
-import { AdSlot } from "@/components/ad-slot";
 import {
   ArrowBigUp,
   ArrowBigDown,
@@ -188,7 +187,7 @@ function PostPage() {
             {post.type === "share_app_data" && post.appData && (
               <div className="mt-3 rounded-md border border-dashed border-primary/40 bg-primary/5 p-3 text-sm">
                 <p className="font-medium text-primary">
-                  📊 {post.appData.label}
+                  {post.appData.label}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Fonte: {post.appData.source}
@@ -205,7 +204,6 @@ function PostPage() {
           </div>
         </article>
 
-        <AdSlot slot={1} className="mt-4" />
 
         {/* Novo comentário */}
         <form onSubmit={handleComment} className="mt-4 space-y-2">
@@ -239,7 +237,6 @@ function PostPage() {
               </div>
             </div>
             {/* 2º anúncio no meio dos comentários: depois do 2º (ou do último) */}
-            {i === Math.min(1, comments.length - 1) && <AdSlot slot={2} className="py-1" />}
             </Fragment>
           ))}
           {comments.length === 0 && (
@@ -247,7 +244,6 @@ function PostPage() {
               Nenhum comentário ainda. Seja o primeiro!
             </p>
           )}
-          {comments.length === 0 && <AdSlot slot={2} className="py-1" />}
         </div>
       </div>
 

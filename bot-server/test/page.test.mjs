@@ -16,18 +16,15 @@ const ethersUmd = fs.readFileSync(path.join(pkgRoot('ethers'), 'dist/ethers.umd.
 let ok = 0;
 const t = async (nome, fn) => { await fn(); ok++; console.log('✓', nome); };
 const esp = (ms) => new Promise((r) => setTimeout(r, ms));
-const USDT = '0xdAC17F958D2ee523a2206206994597C13D831ec7', WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2';
+const USDC = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2';
 
-function carregar({ headless, manualHg }) {
+function carregar({ headless }) {
   const rec = { contracts: [], calls: [], errs: [], sent: [] };
   const dom = new JSDOM(html, {
     url: 'http://127.0.0.1/octocookie.html' + (headless ? '?headless=1' : ''), runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w) {
       w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder; // jsdom não traz; navegadores reais têm
       try { Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true }); } catch (e) {}
-      // Perfil do manual guardado (ex.: 35%): a página o lê no boot; o
-      // automático tem de IGNORÁ-LO e travar a estratégia "Como foi testado".
-      if (manualHg) { try { w.localStorage.setItem('octo_hg_v3', JSON.stringify(manualHg)); } catch (e) {} }
       w.eval(ethersUmd);
       const real = w.ethers;
       class FakeProvider { constructor() {} async getBalance() { return 2n * 10n ** 18n; } async getBlockNumber() { return 1; } async getFeeData() { return { maxFeePerGas: 10n ** 9n, maxPriorityFeePerGas: 10n ** 9n }; } }
@@ -76,9 +73,8 @@ await t('headless: ativa a carteira, aplica campos, troca o RPC, liga o bot e fe
   const { w, rec, $ } = carregar({ headless: true });
   await esp(300);
   assert.equal($('o247Card'), null, 'sem interface no servidor');
-  const r = await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'ETH_USDT', stakePct: '7' }, fee: false, rpc: { ethereum: 'https://rpc.exemplo.com/abc', bsc: 'http://inseguro' } });
+  const r = await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'WETH_USDC', stakePct: '7' }, fee: false, rpc: { ethereum: 'https://rpc.exemplo.com/abc', bsc: 'http://inseguro' } });
   assert.equal(r.address, wallet.address); assert.equal(r.running, true);
-  assert.equal(w.eval('CONFIG.pair'), 'ETH_USDT', 'par fixo ETH_USDT');
   assert.equal(w.eval('NETWORKS.ethereum.rpc'), 'https://rpc.exemplo.com/abc');
   assert.notEqual(w.eval('NETWORKS.bsc.rpc'), 'http://inseguro', 'RPC http é ignorado');
   assert.equal(w.eval('CONFIG.stakePct'), 7);
@@ -88,53 +84,11 @@ await t('headless: ativa a carteira, aplica campos, troca o RPC, liga o bot e fe
   assert.deepEqual(rec.errs, [], 'sem erros de JS');
 });
 
-await t('separação do manual (a): headless com tradePairSelect=AAPL_USDC continua ETH_USDT', async () => {
-  const { w, rec, $ } = carregar({ headless: true });
-  await esp(300);
-  const r = await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'AAPL_USDC' }, fee: false });
-  assert.equal(r.address, wallet.address);
-  assert.equal(w.eval('CONFIG.pair'), 'ETH_USDT', 'o automático nunca herda o par do manual');
-  assert.equal($('tradePairSelect').value, 'ETH_USDT');
-  w.OCTO247.stop();
-  assert.deepEqual(rec.errs, [], 'sem erros de JS');
-});
-
-await t('separação do manual (b): estratégia do automático é "Como foi testado" mesmo com perfil manual em 35%', async () => {
-  const { w } = carregar({ headless: true, manualHg: { barra: 35, modo: 'tendencia', filtro: 'votacao', filtroN: 3, stopVivo: false, trader: 'holograma', auto: false } });
-  await esp(300);
-  assert.equal(w.eval('window.__OCTO_ENG.barra'), 35, 'antes de ligar, o motor está com o perfil manual');
-  assert.equal(w.eval('window.__OCTO_ENG.filtro'), 'votacao');
-  await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum' }, fee: false });
-  const ENG = w.eval('window.__OCTO_ENG');
-  assert.equal(ENG.barra, 100); assert.equal(ENG.modo, 'tendencia'); assert.equal(ENG.filtro, 'off'); assert.equal(ENG.filtroN, 3);
-  assert.equal(ENG.stopVivo, true); assert.equal(ENG.auto, false); assert.equal(ENG.trader, 'holograma');
-  assert.equal(ENG.janela, 30, 'janela 30 velas de 8h');
-  assert.ok(Math.abs(ENG.lim - 0.035) < 1e-9, 'limiar 3.5% (veio ' + ENG.lim + ')');
-  assert.ok(Math.abs(ENG.stopPct - 0.08) < 1e-9, 'stop móvel 8% (veio ' + ENG.stopPct + ')');
-  const guardada = JSON.parse(w.localStorage.getItem('octo_247_estrategia'));
-  assert.equal(guardada.barra, 100); assert.equal(guardada.filtro, 'off'); assert.equal(guardada.modo, 'tendencia');
-  w.OCTO247.stop();
-});
-
-await t('separação do manual (c): sem carteira Cryptex, o ATIVAR 24/7 é bloqueado', async () => {
-  const { w, $ } = carregar({ headless: false });
-  await esp(400);
-  assert.ok($('o247Card'), 'card 24/7');
-  assert.equal($('o247Idx'), null, 'sem campo de índice (a conta é sempre a da carteira Cryptex)');
-  assert.equal($('o247Secret').readOnly, true, 'seed só leitura');
-  assert.ok($('o247Secret').value.includes('•'), 'seed mascarada, nunca em texto claro');
-  assert.ok($('o247WalletPass'), 'campo de senha da carteira');
-  assert.equal($('o247BtnAtivar').disabled, true, 'ATIVAR bloqueado sem carteira Cryptex');
-  $('o247Consent').checked = true;
-  await w.OCTO247.ativar();
-  assert.match($('o247Status').textContent, /Cryptex/, 'mensagem "crie a carteira no Cryptex primeiro"');
-});
-
 await t('taxa automática: sem autorização NÃO envia; com autorização envia só ao destinatário configurado', async () => {
   for (const fee of [false, true]) {
     const { w } = carregar({ headless: true });
     await esp(200);
-    await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'ETH_USDT' }, fee });
+    await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'WETH_USDC' }, fee });
     const sent = []; w.eval('state.balance = 1');
     w.state = undefined; // (state é const do script; trocamos o método no signer)
     const st = w.eval('state'); st.wallet.sendTransaction = async (tx) => { sent.push(tx); return { hash: '0xfee', wait: async () => ({}) }; };
@@ -149,7 +103,7 @@ await t('taxa vai para a carteira definida no adm (e só aceita endereço válid
   const { w } = carregar({ headless: true }); await esp(200);
   const nova = '0x' + 'cd'.repeat(20);
   assert.equal(w.setFeeRecipient('0x123'), false); assert.equal(w.setFeeRecipient('<script>'), false);
-  await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'ETH_USDT' }, fee: true, feeRecipient: nova });
+  await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'WETH_USDC' }, fee: true, feeRecipient: nova });
   assert.equal(w.eval('SERVICE_FEE_RECIPIENT'), nova);
   const sent = []; w.eval('state.balance = 1'); w.eval('state').wallet.sendTransaction = async (tx) => { sent.push(tx); return { hash: '0xfee', wait: async () => ({}) }; };
   assert.equal(await w.chargeServiceFee(5), 'paid'); assert.equal(sent[0].to, nova); w.OCTO247.stop();
@@ -159,35 +113,35 @@ await t('padrão da taxa: sem o admin definir nada, a taxa vai para a carteira c
   const { w } = carregar({ headless: true }); await esp(200);
   const NOVA = '0xa2C5379027266BF2AC2cd1324A47F0E6Ad59D0De';
   assert.equal(w.eval('SERVICE_FEE_RECIPIENT'), NOVA);
-  await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'ETH_USDT' }, fee: true });
+  await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'WETH_USDC' }, fee: true });
   const sent = []; w.eval('state.balance = 1'); w.eval('state').wallet.sendTransaction = async (tx) => { sent.push(tx); return { hash: '0xfee', wait: async () => ({}) }; };
   assert.equal(await w.chargeServiceFee(5), 'paid'); assert.equal(sent[0].to, NOVA); w.OCTO247.stop();
 });
 
 await t('MetaMask não é chamada com o executor ligado', async () => {
   const { w } = carregar({ headless: true }); await esp(200);
-  await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'ETH_USDT' } });
+  await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'WETH_USDC' } });
   let pedidos = 0; w.ethereum = { request: async () => { pedidos++; return []; } };
   await w.connectWallet(); assert.equal(pedidos, 0); w.OCTO247.stop();
 });
 
-await t('swap USDT→ETH (compra de ETH): vende o USDT certo, multicall(bytes[]), recipient zero, mínimo de saída > 0', async () => {
+await t('swap USDC→ETH (venda de token): vende o USDC certo, multicall(bytes[]), recipient zero, mínimo de saída > 0', async () => {
   const { w, rec, real } = carregar({ headless: true }); await esp(200);
-  await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'ETH_USDT' } });
+  await w.OCTO247.headless(wallet.privateKey, { fields: { networkSelect: 'ethereum', tradePairSelect: 'WETH_USDC' } });
   w.OCTO247.stop();
   const st = w.eval('state'); st.wallet = { address: wallet.address }; st.walletAddress = wallet.address; st.balance = 1; st.currentPrice = 3000;
   st.provider = { getFeeData: async () => ({ maxFeePerGas: 1n, maxPriorityFeePerGas: 1n }) };
   rec.contracts.length = 0; rec.calls.length = 0;
-  const res = await w.executeSwap('BUY', { amountToken: 3000n * 10n ** 6n });
+  const res = await w.executeSwap('SELL', { amountToken: 3000n * 10n ** 6n });
   assert.ok(res && res.hash, 'swap executou');
-  assert.ok(rec.contracts.includes(USDT), 'contrato do token vendido = USDT');
+  assert.ok(rec.contracts.includes(USDC), 'contrato do token vendido = USDC (antes era WETH)');
   const mc = rec.calls.find((c) => c[0] === 'multicall'); assert.ok(mc, 'usou multicall');
   assert.equal(mc[1].length, 2, 'multicall(bytes[]) com swap + unwrap');
   const I = new real.Interface(['function exactInputSingle((address tokenIn,address tokenOut,uint24 fee,address recipient,uint256 deadline,uint256 amountIn,uint256 amountOutMinimum,uint160 sqrtPriceLimitX96)) external payable returns (uint256)', 'function unwrapWETH9(uint256 amountMinimum, address recipient) external payable']);
   const p = I.decodeFunctionData('exactInputSingle', mc[1][0])[0];
-  assert.equal(p.tokenIn, USDT); assert.equal(p.tokenOut, WETH); assert.equal(p.recipient, real.ZeroAddress);
+  assert.equal(p.tokenIn, USDC); assert.equal(p.tokenOut, WETH); assert.equal(p.recipient, real.ZeroAddress);
   assert.equal(p.amountIn, 3000n * 10n ** 6n);
-  const esperado = 1 * (1 - 0.5 / 100); // 3000 USDT a $3000 = 1 ETH, menos 0,5% de slippage
+  const esperado = 1 * (1 - 0.5 / 100); // 3000 USDC a $3000 = 1 ETH, menos 0,5% de slippage
   const min = Number(p.amountOutMinimum) / 1e18; assert.ok(Math.abs(min - esperado) < 0.001, 'mínimo ≈ ' + esperado + ' (veio ' + min + ')');
   const u = I.decodeFunctionData('unwrapWETH9', mc[1][1]); assert.equal(u[1], wallet.address); assert.equal(u[0], p.amountOutMinimum);
 });

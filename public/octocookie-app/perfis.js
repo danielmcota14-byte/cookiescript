@@ -17,7 +17,7 @@
     {
       id: "defensivo",
       nome: "Defensivo",
-      emoji: "🛡️",
+      emoji: "",
       tagline: "Preservar capital, operar pouco",
       trader: "holograma",
       modo: "tendencia",
@@ -35,7 +35,7 @@
     {
       id: "cauteloso",
       nome: "Cauteloso",
-      emoji: "🌱",
+      emoji: "",
       tagline: "Crescimento lento com freios",
       trader: "holograma",
       modo: "tendencia",
@@ -53,7 +53,7 @@
     {
       id: "equilibrado",
       nome: "Equilibrado",
-      emoji: "⚖️",
+      emoji: "",
       tagline: "Meio-termo entre segurança e retorno",
       trader: "holograma",
       modo: "tendencia",
@@ -71,7 +71,7 @@
     {
       id: "crescimento",
       nome: "Crescimento",
-      emoji: "📈",
+      emoji: "",
       tagline: "Mais exposição, filtro desligado",
       trader: "holograma",
       modo: "tendencia",
@@ -89,7 +89,7 @@
     {
       id: "testado",
       nome: "Como foi testado",
-      emoji: "✅",
+      emoji: "",
       tagline: "Ponto de 100% validado nos testes",
       trader: "holograma",
       modo: "tendencia",
@@ -107,7 +107,7 @@
     {
       id: "quantico",
       nome: "Explorador quântico",
-      emoji: "⚛️",
+      emoji: "",
       tagline: "Circuito de 8 qubits decide o sinal",
       trader: "holograma",
       modo: "quantica",
@@ -125,7 +125,7 @@
     {
       id: "classico",
       nome: "Clássico assistido",
-      emoji: "🎯",
+      emoji: "",
       tagline: "Trader RSI/MACD com freio do Holograma",
       trader: "combinado",
       modo: "tendencia",

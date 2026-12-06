@@ -18,3 +18,5 @@ Arquivos de CÓDIGO alterados (não é só README):
    - Mesmo rodízio de chaves + modelos
 
 README NÃO foi a mudança principal.
+
+Remocao solicitada: foram excluidas as paginas React Explorar (/launch), Financas (/finance) e Start (/start), junto do chat educativo exclusivo e sua API (/api/edu-chat). A rota Pesquisa estava apenas como referencia obsoleta no arquivo gerado de rotas e foi removida dali; nao havia arquivo de pagina correspondente no projeto. As demais paginas e funcionalidades foram mantidas.
