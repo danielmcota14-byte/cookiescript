@@ -7,6 +7,7 @@
   <title>OCTOCOOKIE | Trader de Ações</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.9.1/dist/ethers.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script><!-- CryptoJS: só o card 24/7 usa, para destravar a seed da carteira Cryptex no navegador (mesma versão do cryptex.html) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
@@ -439,8 +440,25 @@ const NETWORKS = {
 // Catálogo completo xStocks (API) — carregado de xstocks-tokens.json
 // Fonte: https://api.xstocks.fi/api/v2/public/assets
 let XSTOCKS_CATALOG = null; // { ethereum: [{s,a,n,u,d}], bsc, arbitrum }
-let TOKEN_PAIRS = {};
-const QUOTE_STABLE = 'USDC'; // apenas USDC
+
+// Par ETH/USDT — existe desde o início (síncrono), ao lado dos pares Apple.
+// É o par do trader automático 24/7 (mesma definição do bot 24x7):
+// o manual continua só-Apple e nunca lista este par no select.
+const WETH_ADDRESS = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'; // WETH (ETH embrulhado, ERC-20)
+const USDT_ADDRESS = '0xdAC17F958D2ee523a2206206994597C13D831ec7'; // USDT (Tether, Ethereum)
+const ETH_USDT = {
+  tokenIn: WETH_ADDRESS,
+  tokenOut: USDT_ADDRESS,
+  symbolIn: 'ETH',
+  symbolOut: 'USDT',
+  cgIn: 'ethereum',
+  cgOut: 'tether',
+  decimalsIn: 18,
+  decimalsOut: 6,
+  name: 'Ethereum'
+};
+let TOKEN_PAIRS = { ETH_USDT };
+const QUOTE_STABLE = 'USDC'; // apenas USDC (manual)
 
 const STABLES = {
   ethereum: { USDC: { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', decimals: 6 } },
@@ -456,7 +474,7 @@ function netKey() {
 const ALLOWED_ASSETS = ['AAPLx','TSLAx','NVDAx','MSFTx','AMZNx']; // apenas estes 5
 
 function buildTokenPairs(filterText) {
-  TOKEN_PAIRS = {};
+  TOKEN_PAIRS = { ETH_USDT }; // o par do automático sobrevive à remontagem do catálogo
   const net = netKey();
   const list = (XSTOCKS_CATALOG && XSTOCKS_CATALOG[net]) || [];
   const stable = STABLES[net] && STABLES[net][QUOTE_STABLE]
@@ -510,10 +528,22 @@ function repopulatePairSelect(filterText) {
     opt.textContent = p.symbolIn + ' → USDC' + (p.name && p.name !== p.symbolIn ? ' — ' + p.name : '');
     sel.appendChild(opt);
   }
-  if (prev && TOKEN_PAIRS[prev]) sel.value = prev;
+  // Opção oculta do automático: o headless (modo247.js) define
+  // sel.value='ETH_USDT'; sem uma option correspondente o valor some
+  // (''). Ela é hidden, então o dropdown continua mostrando só Apple.
+  const ethOpt = document.createElement('option');
+  ethOpt.value = 'ETH_USDT';
+  ethOpt.textContent = 'ETH → USDT';
+  ethOpt.hidden = true;
+  sel.appendChild(ethOpt);
+  // O select só mostra os pares Apple: ETH_USDT nunca é opção aqui.
+  // E se o automático já forçou CONFIG.pair='ETH_USDT' (headless), o
+  // catálogo não pode sobrescrevê-lo com o par do manual ao carregar.
+  if (typeof CONFIG !== 'undefined' && CONFIG.pair === 'ETH_USDT') sel.value = 'ETH_USDT';
+  else if (prev && prev !== 'ETH_USDT' && TOKEN_PAIRS[prev]) sel.value = prev;
   else if (TOKEN_PAIRS['AAPLx_USDC']) sel.value = 'AAPLx_USDC';
   else if (keys.length) sel.value = keys[0];
-  if (typeof CONFIG !== 'undefined') CONFIG.pair = sel.value;
+  if (typeof CONFIG !== 'undefined' && CONFIG.pair !== 'ETH_USDT') CONFIG.pair = sel.value;
 }
 
 function changeQuoteStable() { /* apenas USDC */ }
@@ -527,12 +557,13 @@ async function loadXStocksCatalog() {
     if (typeof addLog === 'function') addLog(`Catálogo xStocks: ${Object.keys(TOKEN_PAIRS).length} ativos carregados`, 'success');
   } catch (e) {
     console.error('loadXStocksCatalog', e);
-    // fallback mínimo
+    // fallback mínimo (o par do automático sobrevive ao fallback)
     TOKEN_PAIRS = {
+      ETH_USDT,
       AAPL_USDC: { tokenIn:'0x9d275685dC284C8eB1C79f6ABA7a63Dc75ec890a', tokenOut:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', symbolIn:'AAPLx', symbolOut:'USDC', cgIn:'apple', cgOut:'usd-coin', decimalsIn:18, decimalsOut:6 }
     };
     const sel = document.getElementById('tradePairSelect');
-    if (sel) sel.innerHTML = '<option value="AAPL_USDC">AAPLx → USDC (fallback)</option>';
+    if (sel) sel.innerHTML = '<option value="AAPL_USDC">AAPLx → USDC (fallback)</option><option value="ETH_USDT" hidden>ETH → USDT</option>';
   }
 }
 
@@ -794,12 +825,20 @@ function assertActivePair() {
   if (!pair.tokenIn || !/^0x[a-fA-F0-9]{40}$/.test(pair.tokenIn))
     throw new Error('Contrato do ativo inválido: ' + pair.symbolIn);
   if (!pair.tokenOut || !/^0x[a-fA-F0-9]{40}$/.test(pair.tokenOut))
-    throw new Error('Contrato USDC inválido no par ' + pair.symbolIn);
+    throw new Error('Contrato da quote inválido no par ' + pair.symbolIn);
+  if (key === 'ETH_USDT') {
+    // Par do automático 24/7: quote é USDT e o ativo é WETH de propósito
+    // (ETH embrulhado) — não é confusão de catálogo.
+    if (pair.symbolOut !== 'USDT')
+      throw new Error('Quote deve ser USDT, recebido: ' + pair.symbolOut);
+    if (pair.tokenIn.toLowerCase() !== WETH_ADDRESS.toLowerCase())
+      throw new Error('Par ETH_USDT sem WETH como tokenIn.');
+    return { key, pair };
+  }
   if (pair.symbolOut !== 'USDC')
     throw new Error('Quote deve ser USDC, recebido: ' + pair.symbolOut);
-  // bloqueia confusão ETH/WETH legado
-  const WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'.toLowerCase();
-  if (pair.tokenIn.toLowerCase() === WETH)
+  // bloqueia confusão ETH/WETH legado (só vale para os pares Apple)
+  if (pair.tokenIn.toLowerCase() === WETH_ADDRESS.toLowerCase())
     throw new Error('Par aponta para WETH em vez do ativo — recarregue o catálogo.');
   return { key, pair };
 }
@@ -1019,6 +1058,7 @@ async function executeSwap(direction, opts) {
   }
 
   const net = NETWORKS[CONFIG.network];
+  const isEth = CONFIG.pair === 'ETH_USDT'; // par do automático 24/7
   state.openSwap = true;
   showPendingSwap(`Executando ${direction} ${pair.symbolIn}/${pair.symbolOut}...`);
 
@@ -1054,7 +1094,9 @@ async function executeSwap(direction, opts) {
       "function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts)"
     ];
     const routerABIv3 = [
-      "function exactInputSingle((address tokenIn,address tokenOut,uint24 fee,address recipient,uint256 deadline,uint256 amountIn,uint256 amountOutMinimum,uint160 sqrtPriceLimitX96)) external payable returns (uint256 amountOut)"
+      "function exactInputSingle((address tokenIn,address tokenOut,uint24 fee,address recipient,uint256 deadline,uint256 amountIn,uint256 amountOutMinimum,uint160 sqrtPriceLimitX96)) external payable returns (uint256 amountOut)",
+      "function multicall(bytes[] calldata data) external payable returns (bytes[] memory results)",
+      "function unwrapWETH9(uint256 amountMinimum, address recipient) external payable"
     ];
     const router = new ethers.Contract(net.router, isV3 ? routerABIv3 : routerABIv2, state.wallet);
     const gasPrice = await state.provider.getFeeData();
@@ -1066,10 +1108,10 @@ async function executeSwap(direction, opts) {
 
     let tx;
     if (direction === 'BUY') {
-      // USDC → ativo
+      // quote → ativo (USDC → ação no manual, USDT → ETH no automático)
       const usdcBal = await usdc.balanceOf(state.walletAddress);
       if (usdcBal === 0n) {
-        addLog('Saldo USDC insuficiente para BUY.', 'error');
+        addLog('Saldo ' + pair.symbolOut + ' insuficiente para BUY.', 'error');
         state.openSwap = false; hidePendingSwap(); return null;
       }
       let amountIn = usdcBal;
@@ -1081,7 +1123,7 @@ async function executeSwap(direction, opts) {
       if (allow < amountIn) {
         const approveTx = await usdc.approve(net.router, amountIn);
         await approveTx.wait();
-        addLog('Approve USDC ok', 'info');
+        addLog('Approve ' + pair.symbolOut + ' ok', 'info');
       }
       let amountOutMin = 0n;
       if (priceAtExec > 0) {
@@ -1093,15 +1135,18 @@ async function executeSwap(direction, opts) {
       addLog(`BUY path: ${pair.tokenOut.slice(0,10)}… → ${pair.tokenIn.slice(0,10)}… amountIn=${amountIn}`, 'swap');
       if (isV3) {
         const baseParams = {
-          tokenIn: pair.tokenOut,   // USDC
+          tokenIn: pair.tokenOut,   // quote
           tokenOut: pair.tokenIn,   // ativo
-          recipient: state.walletAddress,
+          recipient: isEth ? ethers.ZeroAddress : state.walletAddress, // no ETH, fica no router para o unwrap
           deadline,
           amountIn,
           amountOutMinimum: amountOutMin,
           sqrtPriceLimitX96: 0n
         };
-        tx = await trySwapV3ExactInputSingle(router, baseParams, FEE_TIERS_V3, gasOpts);
+        // ETH é comprado como WETH e entregue como ETH nativo (unwrapWETH9).
+        tx = isEth
+          ? await trySwapV3Multicall(router, baseParams, FEE_TIERS_V3, deadline, state.walletAddress, gasOpts)
+          : await trySwapV3ExactInputSingle(router, baseParams, FEE_TIERS_V3, gasOpts);
       } else {
         tx = await router.swapExactTokensForTokens(
           amountIn, amountOutMin,
@@ -1110,16 +1155,48 @@ async function executeSwap(direction, opts) {
         );
       }
     } else {
-      // SELL: ativo → USDC
-      const stockBal = await stock.balanceOf(state.walletAddress);
-      if (stockBal === 0n) {
-        addLog(`Saldo de ${pair.symbolIn} insuficiente para SELL.`, 'error');
-        state.openSwap = false; hidePendingSwap(); return null;
-      }
-      let amountIn = stockBal;
-      if (opts.amountToken != null) amountIn = opts.amountToken < stockBal ? opts.amountToken : stockBal;
-      else if (CONFIG.stakePct && CONFIG.stakePct < 100) {
-        amountIn = (stockBal * BigInt(Math.floor(CONFIG.stakePct * 100))) / 10000n;
+      // SELL: ativo → quote (ação → USDC no manual, ETH → USDT no automático)
+      let amountIn;
+      if (isEth) {
+        // ETH → USDT. A carteira guarda ETH nativo (o BUY entrega ETH
+        // nativo via unwrap), por isso o necessário é embrulhado em WETH
+        // (deposit) antes do swap WETH → USDT.
+        const weth = stock; // contrato WETH
+        if (opts.amountEth != null) amountIn = ethers.parseUnits(String(opts.amountEth), pair.decimalsIn || 18);
+        else if (opts.amountToken != null) amountIn = opts.amountToken;
+        else {
+          const wethBal0 = await weth.balanceOf(state.walletAddress);
+          amountIn = wethBal0;
+          if (CONFIG.stakePct && CONFIG.stakePct < 100) amountIn = (wethBal0 * BigInt(Math.floor(CONFIG.stakePct * 100))) / 10000n;
+        }
+        if (amountIn === 0n) {
+          addLog('Saldo de ETH insuficiente para SELL.', 'error');
+          state.openSwap = false; hidePendingSwap(); return null;
+        }
+        const wethBal = await weth.balanceOf(state.walletAddress);
+        if (wethBal < amountIn) {
+          const falta = amountIn - wethBal;
+          const nativeBal = await state.provider.getBalance(state.walletAddress);
+          if (nativeBal < falta) {
+            addLog('Saldo de ETH insuficiente para SELL (nem nativo nem WETH).', 'error');
+            state.openSwap = false; hidePendingSwap(); return null;
+          }
+          addLog('Embrulhando ' + ethers.formatEther(falta) + ' ETH em WETH para o swap...', 'info');
+          const wethWrap = new ethers.Contract(pair.tokenIn, ['function deposit() payable'], state.wallet);
+          const wrapTx = await wethWrap.deposit({ value: falta });
+          await wrapTx.wait();
+        }
+      } else {
+        const stockBal = await stock.balanceOf(state.walletAddress);
+        if (stockBal === 0n) {
+          addLog(`Saldo de ${pair.symbolIn} insuficiente para SELL.`, 'error');
+          state.openSwap = false; hidePendingSwap(); return null;
+        }
+        amountIn = stockBal;
+        if (opts.amountToken != null) amountIn = opts.amountToken < stockBal ? opts.amountToken : stockBal;
+        else if (CONFIG.stakePct && CONFIG.stakePct < 100) {
+          amountIn = (stockBal * BigInt(Math.floor(CONFIG.stakePct * 100))) / 10000n;
+        }
       }
       const allow = await stock.allowance(state.walletAddress, net.router);
       if (allow < amountIn) {
@@ -1155,7 +1232,7 @@ async function executeSwap(direction, opts) {
       }
     }
 
-    addLog(`TX enviada: ${tx.hash.slice(0,16)}... · ${direction} ${pair.symbolIn}/USDC`, 'swap');
+    addLog(`TX enviada: ${tx.hash.slice(0,16)}... · ${direction} ${pair.symbolIn}/${pair.symbolOut}`, 'swap');
     state.apiStatus.dex = true;
     updateAPIStatus();
     const receipt = await tx.wait();
@@ -1468,13 +1545,15 @@ function closeFeeConsent() {
 
 function confirmFeeConsentAndStart() {
   closeFeeConsent();
+  const pair0 = TOKEN_PAIRS[CONFIG.pair];
+  if (!pair0) throw new Error('Par não encontrado: ' + CONFIG.pair);
   addLog('Iniciando bot de swap...', 'info');
   addLog((window.OCTO247 && OCTO247.active)
     ? `Taxa de serviço: ${(SERVICE_FEE_BPS/100).toFixed(2)}% sobre lucro, ${OCTO247.feeConsent ? 'enviada automaticamente conforme a autorização que você deu no pareamento 24/7' : 'DESLIGADA (você não autorizou no pareamento 24/7)'}.`
     : `Taxa de serviço: ${(SERVICE_FEE_BPS/100).toFixed(2)}% sobre lucro, cobrada por transação separada e aprovada por você a cada operação vencedora.`, 'info');
   state.botRunning = true;
   updateStatus('online');
-  updateConnectionBar('connected', `Bot ativo — ${NETWORKS[CONFIG.network].dex} | Par: ${TOKEN_PAIRS[CONFIG.pair].symbolIn}/${TOKEN_PAIRS[CONFIG.pair].symbolOut}`);
+  updateConnectionBar('connected', `Bot ativo — ${NETWORKS[CONFIG.network].dex} | Par: ${pair0.symbolIn}/${pair0.symbolOut}`);
   updateAPIStatus();
   startPriceFeed();
   startTradingStrategy();
@@ -2573,7 +2652,7 @@ const ENG = {
 try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j) { ['barra', 'auto', 'qmax', 'modo', 'lq', 'stopVivo', 'filtro', 'filtroN', 'trader'].forEach((k) => { if (j[k] !== undefined) ENG[k] = j[k]; }); if (j.w) ENG.w = j.w; if (j.p0) ENG.p0 = j.p0; } } catch (e) {}
 const salvar = () => { try { localStorage.setItem(LS, JSON.stringify({ barra: ENG.barra, auto: ENG.auto, qmax: ENG.qmax, modo: ENG.modo, lq: ENG.lq, stopVivo: ENG.stopVivo, filtro: ENG.filtro, filtroN: ENG.filtroN, trader: ENG.trader, w: ENG.w, p0: ENG.p0 })); } catch (e) {} };
 
-const par = () => TOKEN_PAIRS[CONFIG.pair];
+const par = () => TOKEN_PAIRS[CONFIG.pair] || TOKEN_PAIRS.ETH_USDT; // fallback evita o crash se um valor antigo estiver guardado
 const simbolo = () => BINANCE_SYMBOLS[par().cgIn];
 const cfg = () => ({ janela: ENG.janela, lim: ENG.lim, modo: ENG.modo, lq: ENG.lq, stopPct: ENG.stopPct, stopVivo: ENG.stopVivo });
 const modoReal = () => !!(state.wallet && state.apiStatus.provider && state.balance > 0.001 && CONFIG.network === 'ethereum' && par().symbolIn === 'ETH');
@@ -2675,12 +2754,12 @@ async function rebalReal(p) {
       const v = Math.min(troca, r.usdc), amt = BigInt(Math.floor(v * 10 ** pr.decimalsOut));
       if (amt <= 0n) { ENG.reb = false; return; }
       addLog(`Regra: comprar ${pr.symbolIn} com ${usd(v)} de ${pr.symbolOut} (alvo ${(100 * alvo / eq).toFixed(0)}% do patrimônio)`, 'info');
-      res = await executeSwap('SELL', { amountToken: amt }); // no executeSwap, SELL = token -> ETH
+      res = await executeSwap('BUY', { amountToken: amt }); // BUY = quote -> ETH (executeSwap)
       abriu = trad * p < minimo;
     } else {
       const e = Math.min(-troca / p, trad);
       addLog(`Regra: vender ${e.toFixed(5)} ${pr.symbolIn} (alvo ${(100 * alvo / eq).toFixed(0)}% do patrimônio)`, 'info');
-      res = await executeSwap('BUY', { amountEth: e });  // no executeSwap, BUY = ETH -> token
+      res = await executeSwap('SELL', { amountEth: e }); // SELL = ETH -> quote (executeSwap)
       fechou = alvo === 0;
     }
     if (!res) { ENG.cooldown = Date.now() + 60000; addLog('Ordem não executada; nova tentativa em 60s.', 'warn'); return; }

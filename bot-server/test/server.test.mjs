@@ -6,7 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { ethers } from 'ethers';
-import { createApp, FEE_MSG_HEAD, DEFAULT_ADMIN_EMAIL } from '../server.js';
+import { createApp, FEE_MSG_HEAD, DEFAULT_ADMIN_EMAIL, ESTRATEGIA_247 } from '../server.js';
 import { Vault } from '../vault.js';
 import crypto from 'node:crypto';
 import { createFirebaseVerifier } from '../firebase-auth.js';
@@ -96,11 +96,14 @@ await t('arm com K certa liga o bot (campos desconhecidos são descartados); K e
   const { k } = await (await s.secure('/247/pair', { pk: wallet.privateKey })).open();
   const ruim = await s.secure('/247/arm', { k: Buffer.alloc(32, 1).toString('base64'), fields: {} });
   assert.equal(ruim.status, 400); assert.match(ruim.json.erro, /não abre/); assert.equal(s.runner.armed(), false);
-  const a = await s.secure('/247/arm', { k, fields: { stakePct: '5', networkSelect: 'ethereum', evil: '<script>' }, hg: { barra: 55, filtro: 'votacao', hack: 1 }, fee: true });
+  const a = await s.secure('/247/arm', { k, fields: { stakePct: '5', networkSelect: 'ethereum', tradePairSelect: 'AAPL_USDC', evil: '<script>' }, hg: { barra: 55, filtro: 'votacao', hack: 1 }, fee: true });
   assert.equal(a.status, 200); assert.equal((await a.open()).addr, wallet.address);
   assert.equal(s.runner.pk, wallet.privateKey);
-  assert.deepEqual(s.runner.cfg.fields, { stakePct: '5', networkSelect: 'ethereum' });
-  assert.deepEqual(s.runner.cfg.hg, { barra: 55, filtro: 'votacao' });
+  // Separação do manual: o par do manual é sobrescrito para ETH_USDT e o
+  // perfil enviado pelo cliente é ignorado — vale a estratégia travada.
+  assert.deepEqual(s.runner.cfg.fields, { stakePct: '5', networkSelect: 'ethereum', tradePairSelect: 'ETH_USDT' });
+  assert.deepEqual(s.runner.cfg.hg, { ...ESTRATEGIA_247 });
+  assert.equal(s.runner.cfg.hg.barra, 100); assert.equal(s.runner.cfg.hg.filtro, 'off'); assert.equal(s.runner.cfg.hg.modo, 'tendencia');
   assert.equal(s.runner.cfg.fee, true);
   const st = (await s.call('/247/status', 'GET')).json;
   assert.equal(st.armado, true); assert.equal(st.rodando, true); assert.equal(st.endereco, wallet.address);
@@ -145,7 +148,28 @@ await t('reiniciar sozinho (opt-in): K fica cifrada com a chave mestra e só ent
   const k2 = (await (await s2.secure('/247/pair', { pk: wallet.privateKey })).open()).k;
   const r = await s2.secure('/247/arm', { k: k2, fields: {}, autoRearm: true });
   assert.equal(r.status, 400); assert.match(r.json.erro, /SERVER_MASTER_KEY/);
+  assert.match(r.json.erro, /openssl rand -base64 32/); assert.match(r.json.erro, /desmarque/);
   s2.close();
+});
+
+// O site precisa de saber ANTES de tentar ligar o bot se "reiniciar sozinho"
+// existe neste servidor — por isso o status expõe o booleano (nunca a chave).
+await t('status expõe reiniciaSozinhoDisponivel (com e sem chave mestra; chave inválida conta como sem)', async () => {
+  const com = await boot(); // MASTER = base64 de 32 bytes
+  assert.equal((await com.call('/status', 'GET', null, null)).json.reiniciaSozinhoDisponivel, true, 'status público');
+  assert.equal((await com.call('/247/status', 'GET')).json.reiniciaSozinhoDisponivel, true, 'status /247');
+  com.close();
+  for (const master of ['', 'curta-demais', Buffer.alloc(16, 1).toString('base64')]) {
+    const sem = await boot({ master });
+    assert.equal((await sem.call('/status', 'GET', null, null)).json.reiniciaSozinhoDisponivel, false, 'status público sem chave: ' + JSON.stringify(master));
+    assert.equal((await sem.call('/247/status', 'GET')).json.reiniciaSozinhoDisponivel, false, 'status /247 sem chave: ' + JSON.stringify(master));
+    const k = (await (await sem.secure('/247/pair', { pk: wallet.privateKey })).open()).k;
+    const r = await sem.secure('/247/arm', { k, fields: {}, autoRearm: true });
+    assert.equal(r.status, 400); assert.match(r.json.erro, /SERVER_MASTER_KEY/);
+    // Sem o opt-in o bot liga normalmente mesmo sem chave mestra.
+    assert.equal((await sem.secure('/247/arm', { k, fields: {} })).status, 200);
+    sem.close();
+  }
 });
 
 await t('rotas públicas não vazam endereço, saldo nem logs', async () => {

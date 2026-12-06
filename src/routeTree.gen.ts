@@ -21,6 +21,7 @@ import { Route as OctoAppRouteImport } from './routes/octo-app'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SimulatorRouteImport } from './routes/simulator'
 import { Route as ApiBotRouteImport } from './routes/api/bot'
+import { Route as ApiQuoteRouteImport } from './routes/api/quote'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as CommunityIndexRouteImport } from './routes/community/index'
 import { Route as CommunityCommunityIdRouteImport } from './routes/community/$communityId'
@@ -86,6 +87,11 @@ const ApiBotRoute = ApiBotRouteImport.update({
   path: '/api/bot',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiQuoteRoute = ApiQuoteRouteImport.update({
+  id: '/api/quote',
+  path: '/api/quote',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/simulator': typeof SimulatorRoute
   '/api/bot': typeof ApiBotRoute
+  '/api/quote': typeof ApiQuoteRoute
   '/api/chat': typeof ApiChatRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/post/$postId': typeof PostPostIdRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/simulator': typeof SimulatorRoute
   '/api/bot': typeof ApiBotRoute
+  '/api/quote': typeof ApiQuoteRoute
   '/api/chat': typeof ApiChatRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/post/$postId': typeof PostPostIdRoute
@@ -157,6 +165,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/simulator': typeof SimulatorRoute
   '/api/bot': typeof ApiBotRoute
+  '/api/quote': typeof ApiQuoteRoute
   '/api/chat': typeof ApiChatRoute
   '/community/$communityId': typeof CommunityCommunityIdRoute
   '/post/$postId': typeof PostPostIdRoute
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/simulator'
     | '/api/bot'
+    | '/api/quote'
     | '/api/chat'
     | '/community/$communityId'
     | '/post/$postId'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/simulator'
     | '/api/bot'
+    | '/api/quote'
     | '/api/chat'
     | '/community/$communityId'
     | '/post/$postId'
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/simulator'
     | '/api/bot'
+    | '/api/quote'
     | '/api/chat'
     | '/community/$communityId'
     | '/post/$postId'
@@ -232,6 +244,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SimulatorRoute: typeof SimulatorRoute
   ApiBotRoute: typeof ApiBotRoute
+  ApiQuoteRoute: typeof ApiQuoteRoute
   ApiChatRoute: typeof ApiChatRoute
   CommunityCommunityIdRoute: typeof CommunityCommunityIdRoute
   PostPostIdRoute: typeof PostPostIdRoute
@@ -324,6 +337,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBotRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/quote': {
+      id: '/api/quote'
+      path: '/api/quote'
+      fullPath: '/api/quote'
+      preLoaderRoute: typeof ApiQuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -368,6 +388,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SimulatorRoute: SimulatorRoute,
   ApiBotRoute: ApiBotRoute,
+  ApiQuoteRoute: ApiQuoteRoute,
   ApiChatRoute: ApiChatRoute,
   CommunityCommunityIdRoute: CommunityCommunityIdRoute,
   PostPostIdRoute: PostPostIdRoute,

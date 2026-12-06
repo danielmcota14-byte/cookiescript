@@ -2086,6 +2086,34 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
 .ocx-sub button.active{background:var(--rh-brand);color:#26150d;transform:translateY(-1px)}
 .ocx-embed{padding:0;gap:0}
 .ocx-embed iframe{width:100%;height:calc(100vh - 290px);min-height:520px;border:3px solid var(--ink);border-radius:22px;background:var(--rh-surface);box-shadow:var(--hard-sm)}
+/* ---- Analisador de Investimentos ---- */
+.an-search{display:flex;gap:8px;margin:10px 0}
+.an-search input{flex:1;min-width:0;padding:10px 14px;border-radius:999px;border:2.5px solid var(--ink);background:var(--rh-surface);color:var(--rh-ink);font:inherit}
+.an-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.an-chip{flex:none;padding:6px 12px;border-radius:999px;border:2px solid var(--ink);background:var(--rh-surface);color:var(--rh-ink);font:700 11px var(--rh-sans);cursor:pointer}
+.an-chip:hover{background:var(--rh-brand)}
+.an-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:12px 0}
+.an-grid .metric{padding:12px}
+.an-grid .metric .value{font-size:18px}
+.an-chart{height:230px;background:var(--rh-surface);border:2.5px solid var(--ink);border-radius:14px;padding:10px;margin:10px 0}
+.an-chart canvas{width:100%!important;height:100%!important}
+.an-fator{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--rh-surface);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.an-fator span{display:block;font-size:11px;color:var(--rh-muted);margin-top:2px}
+.an-fav{color:var(--rh-ok)}
+.an-des{color:var(--rh-err)}
+.an-neu{color:var(--rh-warn)}
+.an-note{font-size:11px;color:var(--rh-muted);line-height:1.5}
+.an-plan{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.an-plan>div{background:var(--rh-surface);border:2px solid var(--ink);border-radius:12px;padding:10px}
+.an-plan span{display:block;font-size:11px;color:var(--rh-muted)}
+.an-plan b{font-size:14px}
+.an-field{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:12px}
+.an-field input{padding:9px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--rh-surface);color:var(--rh-ink);font:inherit}
+.an-pergunta{margin-bottom:12px}
+.an-pergunta label{display:block;font-size:12px;margin:4px 0}
+.an-score{font-size:28px;font-weight:800}
+.an-ia-box{background:var(--rh-surface);border:2px solid var(--ink);border-radius:12px;padding:12px;white-space:pre-wrap;font-size:12px;line-height:1.6;min-height:80px}
+.an-ia-box:empty:before{content:'A resposta da Jetruge aparece aqui.';color:var(--rh-muted)}
 @media(max-width:640px){.ocx-embed iframe{height:calc(100vh - 260px)}}
 </style>
 </head>
@@ -2369,6 +2397,7 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
             <button data-sub="market" onclick="switchInnerPage('market')">Mercado</button>
             <button data-sub="ia" onclick="switchInnerPage('ia')">Técnico de IA</button>
             <button data-sub="bot247" onclick="switchInnerPage('bot247')">Bot 24/7</button>
+            <button data-sub="analisador" onclick="switchInnerPage('analisador');window.__OCTO_ANALISADOR&&__OCTO_ANALISADOR.open()">Analisador</button>
             <button data-sub="trader" onclick="switchInnerPage('trader')">Trader</button>
             <button data-sub="community" onclick="switchInnerPage('community')">Comunidade</button>
             <button data-sub="settings" onclick="switchInnerPage('settings')">Ajustes</button>
@@ -2493,6 +2522,7 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
               <button class="oc-tile" onclick="switchInnerPage('market')"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.9-2.5 2s1.1 1.7 2.5 2 2.5.9 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6v2m0 8v2"/></svg></i><b>Mercado</b><em>Top moedas e tendências.</em></button>
               <button class="oc-tile" onclick="switchInnerPage('card')"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></i><b>Cartão</b><em>MetaMask Card.</em></button>
               <button class="oc-tile" onclick="switchInnerPage('bot247')"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></i><b>Bot 24/7</b><em>Status do bot rodando no servidor.</em></button>
+              <button class="oc-tile t-brand" onclick="switchInnerPage('analisador');window.__OCTO_ANALISADOR&&__OCTO_ANALISADOR.open()"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><polyline points="7 14 11 10 14 12 21 5"/></svg></i><b>Analisador</b><em>Análise de ações, day trade e simulador.</em></button>
               <button class="oc-tile" onclick="switchInnerPage('community')"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></i><b>Comunidade</b><em>Posts e grupos do OctoCookie.</em></button>
               <a class="oc-tile t-adm" href="/adm.html"><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></i><b>Administração</b><em>Painel do dono do site.</em></a>
             </div>
@@ -2529,6 +2559,112 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
               </form>
             </div>
             <p class="oc-note">Não compartilhe senhas, chaves privadas ou seed phrase. O técnico só orienta: não altera saldo nem transações.</p>
+          </div>
+
+          <!-- ===================== ANALISADOR DE INVESTIMENTOS ===================== -->
+          <div class="inner-page" id="inner-analisador">
+            <div class="oc-frame-bar"><h2>Analisador de Investimentos</h2><span class="badge">Educacional</span></div>
+            <p class="an-note">Análise de ações da bolsa com gráficos, indicadores e simulador. Conteúdo educacional — não é recomendação de compra ou venda. A OctoCookie nunca pede seed phrase nem chave privada nesta aba.</p>
+            <div class="an-search">
+              <input id="an-ticker" type="text" value="" placeholder="Ticker: PETR4, AAPL, VALE3…" aria-label="Ticker da ação" style="text-transform:uppercase">
+              <button class="btn-primary" id="an-buscar" style="width:auto;white-space:nowrap">Analisar</button>
+            </div>
+            <p class="an-note" id="an-regiao">Mostrando primeiro as ações da sua região.</p>
+            <p><button class="btn-ghost" id="an-trocar-regiao" type="button" style="width:auto;padding:6px 12px;font-size:12px">Ver ações da outra região</button></p>
+            <div class="an-chips" id="an-chips">
+              <button class="an-chip" data-an-ticker="AAPL">AAPL</button>
+              <button class="an-chip" data-an-ticker="MSFT">MSFT</button>
+              <button class="an-chip" data-an-ticker="NVDA">NVDA</button>
+              <button class="an-chip" data-an-ticker="TSLA">TSLA</button>
+              <button class="an-chip" data-an-ticker="AMZN">AMZN</button>
+              <button class="an-chip" data-an-ticker="GOOGL">GOOGL</button>
+              <button class="an-chip" data-an-ticker="META">META</button>
+              <button class="an-chip" data-an-ticker="PETR4">PETR4</button>
+              <button class="an-chip" data-an-ticker="VALE3">VALE3</button>
+              <button class="an-chip" data-an-ticker="ITUB4">ITUB4</button>
+              <button class="an-chip" data-an-ticker="BBAS3">BBAS3</button>
+              <button class="an-chip" data-an-ticker="BOVA11">BOVA11</button>
+            </div>
+            <p class="an-note" id="an-status">Busque um ativo para analisar.</p>
+            <p class="an-note" id="an-fonte">Fonte: —</p>
+
+            <div class="tab-row">
+              <button class="tab-btn active" onclick="switchTab(this,'an-visao')">Visão geral</button>
+              <button class="tab-btn" onclick="switchTab(this,'an-day')">Day Trade</button>
+              <button class="tab-btn" onclick="switchTab(this,'an-sim')">Simulador</button>
+              <button class="tab-btn" onclick="switchTab(this,'an-perfil')">Perfil</button>
+              <button class="tab-btn" onclick="switchTab(this,'an-ia')">IA Jetruge</button>
+            </div>
+
+            <div class="tab-content active" id="an-visao">
+              <p class="an-note">Conteúdo educacional — não é recomendação de compra ou venda.</p>
+              <div class="an-plan">
+                <div><span>Preço</span><b id="an-preco">—</b></div>
+                <div><span>Retorno no período</span><b id="an-variacao">—</b></div>
+                <div><span>Score de fatores</span><b class="an-score" id="an-score">—</b></div>
+                <div><span>Leitura geral</span><b id="an-score-txt">—</b></div>
+              </div>
+              <div class="an-grid" id="an-metricas"></div>
+              <div class="section-title">Preço · SMA20 · SMA50</div>
+              <div class="an-chart"><canvas id="an-chart-preco"></canvas></div>
+              <div class="section-title">RSI(14) · faixas 30 / 70</div>
+              <div class="an-chart"><canvas id="an-chart-rsi"></canvas></div>
+              <div class="section-title">Fatores importantes</div>
+              <div id="an-fatores"><p class="an-note">Busque um ativo para ver os fatores ponderados.</p></div>
+              <p class="an-note" id="an-benchmark">Benchmark: —</p>
+              <p class="an-note">Os fatores são ponderados: tendência 30%, RSI 20%, MACD 15%, Bollinger 15%, volume 10%, volatilidade 10%. O score vai de 0 a 100 e resume esses fatores — não é garantia de resultado.</p>
+            </div>
+
+            <div class="tab-content" id="an-day">
+              <p class="an-note">Plano do dia a partir do último fechamento + ATR(14). Conteúdo educacional — não é ordem nem recomendação. Day trade tem risco alto e pode gerar perda rápida.</p>
+              <label class="an-field">Risco por operação (R$)
+                <input id="an-risco-dia" type="number" value="100" min="1" step="10">
+              </label>
+              <div id="an-plano"><p class="an-note">Busque um ativo para montar o plano do dia.</p></div>
+              <div class="section-title">Intraday 5min — simulação</div>
+              <div class="an-chart"><canvas id="an-chart-intraday"></canvas></div>
+              <p class="an-note">O gráfico intraday é simulado a partir do último fechamento e do ATR — não são cotações ao vivo de 5 minutos.</p>
+            </div>
+
+            <div class="tab-content" id="an-sim">
+              <p class="an-note">Conteúdo educacional — não é recomendação de compra ou venda.</p>
+              <p class="an-note">Backtest da regra tendência + RSI nos fechamentos buscados, contra buy &amp; hold. Resultado passado não garante resultado futuro.</p>
+              <label class="an-field">Capital inicial (R$)
+                <input id="an-cap-inicial" type="number" value="10000" min="100" step="500">
+              </label>
+              <label class="an-field">Risco por operação (%)
+                <input id="an-risco-op" type="number" value="1" min="0.1" max="10" step="0.5">
+              </label>
+              <button class="btn-primary" id="an-simular" style="width:auto">Rodar simulação</button>
+              <div id="an-sim-res" style="margin-top:12px"><p class="an-note">Busque um ativo para simular.</p></div>
+              <div class="section-title">Curva de patrimônio</div>
+              <div class="an-chart"><canvas id="an-chart-patrimonio"></canvas></div>
+              <div class="section-title">Últimos trades</div>
+              <div id="an-trades"></div>
+            </div>
+
+            <div class="tab-content" id="an-perfil">
+              <p class="an-note">Conteúdo educacional — não é recomendação de compra ou venda.</p>
+              <p class="an-note">Quiz do perfil do investidor. A resposta fica salva só neste navegador e não é recomendação de investimento.</p>
+              <div id="an-quiz"></div>
+              <button class="btn-primary" id="an-quiz-btn" style="width:auto">Ver meu perfil</button>
+              <div id="an-perfil-res" style="margin-top:12px"></div>
+            </div>
+
+            <div class="tab-content" id="an-ia">
+              <p class="an-note">A Jetruge explica os indicadores calculados nesta aba. Conteúdo educacional — não é recomendação de compra ou venda. Nunca envie seed, senha ou chave privada.</p>
+              <p class="an-note" id="an-ia-resumo">Busque um ativo para a Jetruge analisar.</p>
+              <div class="an-chips">
+                <button class="an-chip" data-an-pergunta="Explique o RSI atual">Explique o RSI atual</button>
+                <button class="an-chip" data-an-pergunta="Quais os maiores riscos aqui?">Quais os maiores riscos aqui?</button>
+                <button class="an-chip" data-an-pergunta="O que o score significa?">O que o score significa?</button>
+              </div>
+              <div class="an-search">
+                <input id="an-ia-input" type="text" placeholder="Pergunte sobre esta análise…" aria-label="Pergunta para a Jetruge">
+                <button class="btn-primary" id="an-ia-enviar" style="width:auto">Perguntar</button>
+              </div>
+              <div class="an-ia-box" id="an-ia-resposta"></div>
+            </div>
           </div>
 
           <!-- ===================== SEND INNER PAGE ===================== -->
@@ -2937,6 +3073,8 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
     </div>
   </div>
 
+  <script src="analisador.js" defer></script>
+
   <!-- EXTRA JS: new features -->
   <script>
   // ========== ENHANCED SOCIAL ==========
@@ -3162,7 +3300,7 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
   var TABS=['home','trader','ia'];
   // ---- aba inicial (links antigos: #trader, #ia, #inicio) ----
   var h=(location.hash||'').replace('#','').toLowerCase();
-  window.__ocTab=h==='inicio'||h==='principal'?'home':h==='cryptex'?'wallet':(['trader','ia','wallet','market','settings','swap','card','assist','bot247','community'].indexOf(h)>-1?h:'home');
+  window.__ocTab=h==='inicio'||h==='principal'?'home':h==='cryptex'?'wallet':(['trader','ia','wallet','market','settings','swap','card','assist','bot247','community','analisador'].indexOf(h)>-1?h:'home');
 
   // quando o dashboard aparece (depois do login) abre a aba escolhida
   function watchDash(){
@@ -3256,8 +3394,8 @@ body.ocx-in-cryptex .ocx-sub{display:flex}
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var CX=['wallet','market','ia','bot247','trader','community','settings','send','receive','swap','card'];
-  var SUB=['wallet','market','ia','bot247','trader','community','settings'];
+  var CX=['wallet','market','ia','bot247','trader','community','settings','send','receive','swap','card','analisador'];
+  var SUB=['wallet','market','ia','bot247','trader','community','settings','analisador'];
   function area(p){ return p==='home'?'home':p==='assist'?'assist':'cryptex'; }
   function sync(page){
     var a=area(page);
