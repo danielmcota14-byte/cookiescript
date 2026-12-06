@@ -64,6 +64,23 @@
     return { pk: w.privateKey, addr: w.address };
   }
 
+  const MSG_AUTO_INDISPONIVEL = 'Reiniciar sozinho indisponível neste servidor: configure SERVER_MASTER_KEY no Render com `openssl rand -base64 32` e reinicie o serviço, ou desmarque "Reiniciar sozinho" para ligar o bot sem ele.';
+
+  // Desabilita/desmarca o checkbox quando o servidor avisa (via /247/status)
+  // que não tem chave mestra válida, e mostra o motivo no próprio card.
+  // Sem isto o usuário só descobria o problema depois do pareamento, no /247/arm.
+  function aplicarDisponibilidadeReinicio(disponivel) {
+    const el = $('o247Auto'), nota = $('o247AutoNota');
+    if (!el) return;
+    if (disponivel === false) {
+      el.disabled = true; el.checked = false;
+      if (nota) nota.style.display = 'block';
+    } else if (disponivel === true) {
+      el.disabled = false;
+      if (nota) nota.style.display = 'none';
+    }
+  }
+
   const api = { _crypto: { newPair, channelKeys, seal, openReply, deriveKey, b64, unb64 }, active: false, feeConsent: false };
   globalThis.OCTO247 = api;
   if (typeof document === 'undefined') return; // ambiente de teste (sem DOM)
@@ -235,6 +252,15 @@
     try {
       const url = serverUrl(), token = ownerToken();
       if (!$('o247Consent').checked) throw new Error('Marque a autorização para o servidor assinar sozinho.');
+      // Falha rápida, ANTES do pareamento: se "Reiniciar sozinho" está
+      // marcado e o servidor não tem SERVER_MASTER_KEY válida, avisar já
+      // aqui em vez de falhar no /247/arm depois de parear a carteira.
+      if ($('o247Auto') && $('o247Auto').checked) {
+        let disponivel;
+        try { disponivel = (await http(url, token, '/247/status', 'GET')).reiniciaSozinhoDisponivel; } catch (e) { disponivel = undefined; }
+        aplicarDisponibilidadeReinicio(disponivel);
+        if (disponivel === false) throw new Error(MSG_AUTO_INDISPONIVEL);
+      }
       const { pk, addr } = deriveKey($('o247Secret').value, $('o247Idx').value);
       if (!confirm('Enviar a chave da carteira ' + addr + ' ao servidor ' + url + '?\n\nSó a chave DESTA conta viaja (não a seed), cifrada por Diffie-Hellman + AES-256. Use uma carteira dedicada ao bot, com pouco saldo.')) return;
       say('Pareando (Diffie-Hellman + AES-256)...');
@@ -260,7 +286,9 @@
   async function atualizar() {
     try {
       const s = await http(serverUrl(), ownerToken(), '/247/status', 'GET');
+      aplicarDisponibilidadeReinicio(s.reiniciaSozinhoDisponivel);
       const lines = [s.pareado ? 'Carteira: ' + s.endereco : 'Sem carteira pareada', s.armado ? (s.rodando ? 'rodando 24/7' : 'armado, aguardando a página iniciar') : 'trancado (precisa da chave K)',
+        s.reiniciaSozinhoDisponivel === false ? 'Reiniciar sozinho: indisponível neste servidor (sem SERVER_MASTER_KEY).' : '',
         s.preco ? 'Preço ' + Number(s.preco).toFixed(2) + ' · saldo ' + Number(s.saldo || 0).toFixed(5) + ' · ordens hoje ' + (s.ordensHoje || 0) + ' · P&L dia ' + Number(s.pnlDia || 0).toFixed(2) + '%' : ''].filter(Boolean);
       say(lines.join('\n'));
       const lg = $('o247Logs'); if (lg) lg.textContent = (s.logs || []).slice(0, 25).join('\n');
@@ -300,6 +328,7 @@
       <label style="text-transform:none;letter-spacing:0;margin-top:8px;display:flex;gap:6px;align-items:flex-start;font-size:11px"><input type="checkbox" id="o247Consent" style="width:auto;margin-top:2px"><span>Autorizo o servidor a assinar swaps sozinho com esta carteira, sem pedir aprovação a cada transação.</span></label>
       <label style="text-transform:none;letter-spacing:0;margin-top:6px;display:flex;gap:6px;align-items:flex-start;font-size:11px"><input type="checkbox" id="o247Fee" ${c.fee ? 'checked' : ''} style="width:auto;margin-top:2px"><span>Autorizo o envio automático da taxa de serviço (${(SERVICE_FEE_BPS / 100).toFixed(2)}% do lucro de cada operação vencedora) para <code class="fee-recipient" style="font-size:9px">${SERVICE_FEE_RECIPIENT}</code>.</span></label>
       <label style="text-transform:none;letter-spacing:0;margin-top:6px;display:flex;gap:6px;align-items:flex-start;font-size:11px"><input type="checkbox" id="o247Auto" ${c.autoRearm ? 'checked' : ''} style="width:auto;margin-top:2px"><span>Reiniciar sozinho se o servidor cair (o servidor guarda a chave K cifrada com a chave mestra DELE — menos seguro; desmarcado, o bot espera esta página reenviar K).</span></label>
+      <div id="o247AutoNota" style="display:none;font-size:11px;color:var(--red);line-height:1.5;margin-top:4px">Reiniciar sozinho indisponível neste servidor: configure SERVER_MASTER_KEY no Render com <code>openssl rand -base64 32</code> e reinicie o serviço.</div>
       <div class="grid-3col" style="margin-top:10px;margin-bottom:8px">
         <button class="success" onclick="OCTO247.ativar()"><i class="fas fa-play"></i> ATIVAR 24/7</button>
         <button class="danger" onclick="OCTO247.desativar()"><i class="fas fa-stop"></i> PARAR</button>
