@@ -93,7 +93,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -119,13 +118,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  useEffect(() => {
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
-  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        {/* Os banners ficam DENTRO de cada página (<AdSlot />), nunca no topo nem no rodapé. As páginas usam h-full. */}
         <div className="flex w-full flex-col" style={{ height: "100dvh" }}>
           <div className="relative min-h-0 flex-1 overflow-auto">
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

@@ -22,14 +22,14 @@ if (existsSync(envFile)) {
   }
 }
 if (!env.GROQ_API_KEYS && !env.GROQ_API_KEY)
-  console.log(" Sem GROQ_API_KEYS: o site abre, mas a IA (chats, Finance, Start) não responde.\n   Crie um arquivo .env com:  GROQ_API_KEYS=chave1,chave2\n");
+  console.log("⚠️  Sem GROQ_API_KEYS: o site abre, mas a IA (chats, Finance, Start) não responde.\n   Crie um arquivo .env com:  GROQ_API_KEYS=chave1,chave2\n");
 
 const rodar = (cmd, args, opts = {}) => spawnSync(cmd, args, { stdio: "inherit", shell: win, ...opts });
 
 
 // 1) dependências do site
 if (!existsSync(join(raiz, "node_modules"))) {
-  console.log("Instalando dependências do site (só na primeira vez)...");
+  console.log("📦 Instalando dependências do site (só na primeira vez)...");
   if (rodar("npm", ["install", "--legacy-peer-deps", "--no-audit", "--no-fund"], { cwd: raiz }).status !== 0) process.exit(1);
 }
 
@@ -48,14 +48,14 @@ let botUrl = "";
 if (comBot) {
   const dir = join(raiz, "bot-server");
   if (!existsSync(join(dir, "node_modules"))) {
-    console.log("Instalando bot-server + Chromium (demora na primeira vez)...");
+    console.log("📦 Instalando bot-server + Chromium (demora na primeira vez)...");
     rodar("npm", ["install", "--no-audit", "--no-fund"], { cwd: dir });
     rodar("npx", ["playwright", "install", "chromium"], { cwd: dir });
   }
   const token = env.OWNER_TOKEN || randomBytes(16).toString("hex");
   botUrl = `http://localhost:${P.bot}`;
   iniciar("bot24x7", "node", ["server.js"], { cwd: dir, env: { ...env, PORT: String(P.bot), OWNER_TOKEN: token } });
-  console.log(`Bot 24/7 local — OWNER_TOKEN desta sessão: ${token}`);
+  console.log(`🤖 Bot 24/7 local — OWNER_TOKEN desta sessão: ${token}`);
 }
 
 // 3) Site
@@ -65,7 +65,7 @@ iniciar("site", "npx", ["vite", "dev", "--port", String(P.site), "--host", "loca
 });
 
 setTimeout(() => {
-  console.log(`\n✓ Tudo no ar:\n   Site          http://localhost:${P.site}\n   Universo      http://localhost:${P.site}/universo.html\n${comBot ? `   Bot 24/7      ${botUrl}\n` : ""}   (Ctrl+C para parar tudo)\n`);
+  console.log(`\n✅ Tudo no ar:\n   Site          http://localhost:${P.site}\n   Universo      http://localhost:${P.site}/universo.html\n${comBot ? `   Bot 24/7      ${botUrl}\n` : ""}   (Ctrl+C para parar tudo)\n`);
 }, 6000);
 
 let saindo = false;

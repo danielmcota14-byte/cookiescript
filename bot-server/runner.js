@@ -83,9 +83,13 @@ export class Runner {
     page.on('console', (m) => { const t = m.text(); if (t.startsWith('[bot]')) this.log(t); });
     await this.route(ctx);
     const hg = this.cfg.hg && typeof this.cfg.hg === 'object' ? JSON.stringify(this.cfg.hg) : null;
-    await page.addInitScript((hgJson) => { try { localStorage.setItem('termsAcceptedSwap', '1'); if (hgJson) localStorage.setItem('octo_hg_v3', hgJson); } catch (e) {} }, hg);
+    // A página headless é um navegador isolado (perfil próprio do
+    // Playwright): o 'octo_hg_v3' dela recebe a estratégia travada do
+    // automático. O perfil do manual, no navegador do usuário, não é
+    // tocado. 'octo_247_estrategia' registra a mesma estratégia travada.
+    await page.addInitScript((hgJson) => { try { localStorage.setItem('termsAcceptedSwap', '1'); if (hgJson) { localStorage.setItem('octo_hg_v3', hgJson); localStorage.setItem('octo_247_estrategia', hgJson); } } catch (e) {} }, hg);
     await page.goto(`http://127.0.0.1:${this.appPort}/octocookie.html?headless=1`, { waitUntil: 'load', timeout: 90000 });
-    await page.waitForFunction(() => window.OCTO247 && OCTO247.headless && typeof ethers !== 'undefined' && typeof state !== 'undefined', null, { timeout: 90000 });
+    await page.waitForFunction(() => window.OCTO247 && OCTO247.headless && typeof ethers !== 'undefined' && typeof state !== 'undefined' && typeof TOKEN_PAIRS !== 'undefined' && TOKEN_PAIRS['ETH_USDT'], null, { timeout: 90000 });
     await page.evaluate(() => { const o = window.addLog; window.addLog = function (m, t) { try { console.log('[bot][' + (t || 'info') + '] ' + m); } catch (e) {} return o.apply(this, arguments); }; });
     const r = await page.evaluate(([k, o]) => OCTO247.headless(k, o), [this.pk, { fields: this.cfg.fields || {}, fee: !!this.cfg.fee, rpc: this.rpc, feeRecipient: this.feeSource() }]);
     this.log(`Executor ativo: ${r.address} | rodando: ${r.running} | taxa automática: ${this.cfg.fee ? 'sim' : 'não'}`);
@@ -111,12 +115,12 @@ export class Runner {
     let backoff = 5, failures = 0;
     while (!this.stopping && id === this.loopId) {
       const started = Date.now();
-      try { await this.session(id); } catch (e) { this.lastError = e.message; this.log('Sessão encerrada: ' + e.message); }
+      try { await this.session(id); } catch (e) { this.lastError = e.message; this.log('⚠️ Sessão encerrada: ' + e.message); }
       try { await this.current?.ctx.close(); } catch {}
       this.current = null;
       if (this.stopping || id !== this.loopId) break;
       failures = Date.now() - started > 10 * 60 * 1000 ? 0 : failures + 1;
-      if (failures >= 10) { this.log('✗ Muitas falhas seguidas: bot parado. Religue pelo site.'); this.pk = null; this.stopping = true; break; }
+      if (failures >= 10) { this.log('❌ Muitas falhas seguidas: bot parado. Religue pelo site.'); this.pk = null; this.stopping = true; break; }
       backoff = failures === 0 ? 5 : Math.min(backoff * 2, 300);
       this.log(`Reiniciando em ${backoff}s...`);
       await new Promise((r) => setTimeout(r, backoff * 1000));

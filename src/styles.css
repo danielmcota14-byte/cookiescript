@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap");
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -40,73 +39,73 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-sans: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Outfit", system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 /* Robin Hood · sistema visual único (mesmos valores de public/octo.css) */
 :root {
-  --radius: 1.15rem;
-  --background: #ffffff;
-  --foreground: #151515;
-  --card: #ffffff;
-  --card-foreground: #151515;
-  --popover: #ffffff;
-  --popover-foreground: #151515;
-  --primary: #ff5b1a;
+  --radius: 0.625rem;
+  --background: #eef2ec;
+  --foreground: #16281f;
+  --card: #f9fbf7;
+  --card-foreground: #16281f;
+  --popover: #f9fbf7;
+  --popover-foreground: #16281f;
+  --primary: #9a5206;
   --primary-foreground: #ffffff;
-  --secondary: #fff0e9;
-  --secondary-foreground: #171717;
-  --muted: #f5f5f4;
-  --muted-foreground: #77736f;
-  --accent: #fff0e9;
-  --accent-foreground: #171717;
-  --destructive: #dc2626;
+  --secondary: #e3eae2;
+  --secondary-foreground: #16281f;
+  --muted: #e3eae2;
+  --muted-foreground: #3f5348;
+  --accent: #d7e1d6;
+  --accent-foreground: #16281f;
+  --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --border: #ece9e6;
-  --input: #e8e4e0;
-  --ring: #ff5b1a;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #171717;
-  --sidebar-primary: #ff5b1a;
+  --border: #cbd6cb;
+  --input: #a9bcae;
+  --ring: #2d6a4f;
+  --sidebar: #e3eae2;
+  --sidebar-foreground: #16281f;
+  --sidebar-primary: #2d6a4f;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #fff0e9;
-  --sidebar-accent-foreground: #171717;
-  --sidebar-border: #f0ece9;
-  --sidebar-ring: #ff5b1a;
-  --link: #f45112;
+  --sidebar-accent: #d7e1d6;
+  --sidebar-accent-foreground: #16281f;
+  --sidebar-border: #cbd6cb;
+  --sidebar-ring: #2d6a4f;
+  --link: #2d6a4f;
 }
 
 .dark {
-  --background: #151515;
-  --foreground: #f7f5f3;
-  --card: #202020;
-  --card-foreground: #f7f5f3;
-  --popover: #202020;
-  --popover-foreground: #f7f5f3;
-  --primary: #ff6a2b;
-  --primary-foreground: #ffffff;
-  --secondary: #30251f;
-  --secondary-foreground: #f7f5f3;
-  --muted: #292929;
-  --muted-foreground: #aaa39e;
-  --accent: #38271f;
-  --accent-foreground: #ffffff;
+  --background: #0e1a15;
+  --foreground: #e9f1ea;
+  --card: #15251e;
+  --card-foreground: #e9f1ea;
+  --popover: #15251e;
+  --popover-foreground: #e9f1ea;
+  --primary: #f0b24a;
+  --primary-foreground: #1b2f26;
+  --secondary: #1c3027;
+  --secondary-foreground: #e9f1ea;
+  --muted: #1c3027;
+  --muted-foreground: #a9bbb0;
+  --accent: #24392f;
+  --accent-foreground: #e9f1ea;
   --destructive: #f87171;
-  --destructive-foreground: #151515;
-  --border: #393431;
-  --input: #49413c;
-  --ring: #ff7a45;
-  --sidebar: #1d1d1d;
-  --sidebar-foreground: #f7f5f3;
-  --sidebar-primary: #ff6a2b;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #30251f;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #393431;
-  --sidebar-ring: #ff7a45;
-  --link: #ff8b5c;
+  --destructive-foreground: #0e1a15;
+  --border: #2b4036;
+  --input: #3d5a4b;
+  --ring: #6fcf9f;
+  --sidebar: #15251e;
+  --sidebar-foreground: #e9f1ea;
+  --sidebar-primary: #6fcf9f;
+  --sidebar-primary-foreground: #1b2f26;
+  --sidebar-accent: #24392f;
+  --sidebar-accent-foreground: #e9f1ea;
+  --sidebar-border: #2b4036;
+  --sidebar-ring: #6fcf9f;
+  --link: #6fcf9f;
 }
 
 @layer base {
@@ -120,7 +119,6 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    letter-spacing: -0.015em;
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3 {
@@ -137,22 +135,3 @@
     }
   }
 }
-
-/* OctoCookie — linguagem visual Cryptex */
-:root { font-family: "Outfit", system-ui, sans-serif; }
-button, a, input, textarea { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease; }
-main h1, main h2, main h3 { font-family: "Outfit", system-ui, sans-serif; letter-spacing: -.04em; }
-
-/* Cryptex home — mosaico branco/laranja baseado no mockup de referência */
-.cryptex-hero { background: #ededed; isolation: isolate; }
-.cryptex-tile { position: absolute; width: 22%; aspect-ratio: 1; border-radius: 22px; background: #fafafa; box-shadow: 0 7px 18px rgba(0,0,0,.09); }
-.tile-a { left: -3%; top: -28%; }
-.tile-b { left: 25%; top: -38%; background: #f7f7f7; }
-.tile-c { left: 54%; top: -24%; }
-.tile-d { right: -4%; top: -30%; background: #f7f7f7; }
-.tile-e { left: 5%; top: 42%; background: #f8f8f8; }
-.tile-f { right: 8%; top: 48%; }
-.tile-g { left: 38%; bottom: -48%; background: #f7f7f7; }
-.cryptex-orange { position: absolute; z-index: 1; left: 40%; top: 28%; width: 17%; aspect-ratio: 1; border-radius: 23px; background: linear-gradient(145deg,#ff9a4d 0%,#ff4f00 58%,#e53e00 100%); box-shadow: 0 12px 24px rgba(255,79,0,.25); }
-.cryptex-pills { scrollbar-width: none; }
-.cryptex-pills::-webkit-scrollbar { display: none; }

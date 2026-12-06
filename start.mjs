@@ -29,7 +29,7 @@ process.on("uncaughtException", (err) => {
 process.on("unhandledRejection", (err) => console.error("[proxy] rejection", err));
 
 const PUBLIC_PORT = Number(process.env.PORT) || 3000;
-const PORTS = { site: 3100, bot: 3101, jertruge: 3102 };
+const PORTS = { site: 3100, bot: 3101 };
 const isWin = process.platform === "win32";
 const log = (...a) => console.log("[octo]", ...a);
 const sh = (cmd, args, opts = {}) =>
@@ -97,13 +97,6 @@ const services = [
     args: ["server.js"],
     cwd: path.join(ROOT, "bot-server"),
     env: { PORT: PORTS.bot, DATA_DIR: dataDir, OWNER_TOKEN: ownerToken() },
-  },
-  {
-    name: "jertruge",
-    cmd: process.env.PYTHON || (isWin ? "python" : "python3"),
-    args: ["cookie_ide_app.py"],
-    cwd: path.join(ROOT, "jetruge assistente"),
-    env: { PORT: PORTS.jertruge, PYTHONUNBUFFERED: "1", COOKIE_DATA_DIR: process.env.COOKIE_DATA_DIR || path.join(ROOT, "jetruge assistente", "data") },
   },
 ];
 
@@ -262,12 +255,11 @@ function alive(port) {
 const server = http.createServer(async (req, res) => {
   const url = req.url || "/";
   if (url === "/healthz") {
-    const stt = { site: await alive(PORTS.site), bot: await alive(PORTS.bot), jertruge: await alive(PORTS.jertruge) };
+    const stt = { site: await alive(PORTS.site), bot: await alive(PORTS.bot) };
     res.writeHead(stt.site ? 200 : 503, { "content-type": "application/json" });
     return res.end(JSON.stringify(stt));
   }
   if (under(url, "/bot")) return forward(req, res, PORTS.bot, "/bot");
-  if (under(url, "/jertruge")) return forward(req, res, PORTS.jertruge, "/jertruge");
 
   const pathOnly = url.split("?")[0];
   const accept = String(req.headers.accept || "");
@@ -308,6 +300,7 @@ const server = http.createServer(async (req, res) => {
       <li><a href="/octocookie-app/cryptex.html">Cryptex (carteira)</a></li>
       <li><a href="/healthz">Status /healthz</a></li>
     </ul>
+    <p>Perfil financeiro: rota <code>/finance</code> (volta quando o site React estabilizar).</p>
   </body></html>`);
 });
 
@@ -380,7 +373,7 @@ server.on("upgrade", (req, socket, head) => {
   socket.on("close", () => { try { t.destroy(); } catch (_) {} });
 });
 
-server.listen(PUBLIC_PORT, "0.0.0.0", () => log(`pronto em http://localhost:${PUBLIC_PORT}  (site /, bot /bot, Jertruge /jertruge)`));
+server.listen(PUBLIC_PORT, "0.0.0.0", () => log(`pronto em http://localhost:${PUBLIC_PORT}  (site /, bot /bot)`));
 
 function shutdown() {
   if (stopping) return;

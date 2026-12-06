@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { CreatePostForm } from "@/components/social/create-post-form";
 import { Users, Flame, Clock, Trophy, Plus } from "lucide-react";
 import { StockTicker } from "@/components/stock-ticker";
+import { AdSlot } from "@/components/ad-slot";
 
 
 const CRYPTO_COMMUNITY_BLOCK = new Set([
@@ -116,7 +117,7 @@ function CommunityHome() {
             <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
               ← OctoCookie
             </Link>
-            <span className="text-sm font-bold">OctoCommunity</span>
+            <span className="text-sm font-bold">🐙 OctoCommunity</span>
           </div>
           <div className="flex items-center gap-2">
             {!authLoading &&
@@ -217,6 +218,7 @@ function CommunityHome() {
             )}
           </div>
 
+          <AdSlot slot={1} className="py-1" />
 
           {loading ? (
             <p className="text-sm text-muted-foreground">Carregando feed...</p>
@@ -229,9 +231,11 @@ function CommunityHome() {
               <Fragment key={p.id}>
                 <PostCard post={p} onNeedAuth={() => setAuthOpen(true)} />
                 {/* 2º anúncio no meio do feed: depois do 3º post (ou do último, se houver menos) */}
+                {i === Math.min(2, posts.length - 1) && <AdSlot slot={2} className="py-1" />}
               </Fragment>
             ))
           )}
+          {(loading || posts.length === 0) && <AdSlot slot={2} className="py-1" />}
         </main>
 
         <aside className="hidden w-64 shrink-0 space-y-3 lg:block">

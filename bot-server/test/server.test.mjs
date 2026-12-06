@@ -6,7 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { ethers } from 'ethers';
-import { createApp, FEE_MSG_HEAD, DEFAULT_ADMIN_EMAIL } from '../server.js';
+import { createApp, FEE_MSG_HEAD, DEFAULT_ADMIN_EMAIL, ESTRATEGIA_247 } from '../server.js';
 import { Vault } from '../vault.js';
 import crypto from 'node:crypto';
 import { createFirebaseVerifier } from '../firebase-auth.js';
@@ -96,11 +96,14 @@ await t('arm com K certa liga o bot (campos desconhecidos são descartados); K e
   const { k } = await (await s.secure('/247/pair', { pk: wallet.privateKey })).open();
   const ruim = await s.secure('/247/arm', { k: Buffer.alloc(32, 1).toString('base64'), fields: {} });
   assert.equal(ruim.status, 400); assert.match(ruim.json.erro, /não abre/); assert.equal(s.runner.armed(), false);
-  const a = await s.secure('/247/arm', { k, fields: { stakePct: '5', networkSelect: 'ethereum', evil: '<script>' }, hg: { barra: 55, filtro: 'votacao', hack: 1 }, fee: true });
+  const a = await s.secure('/247/arm', { k, fields: { stakePct: '5', networkSelect: 'ethereum', tradePairSelect: 'AAPL_USDC', evil: '<script>' }, hg: { barra: 55, filtro: 'votacao', hack: 1 }, fee: true });
   assert.equal(a.status, 200); assert.equal((await a.open()).addr, wallet.address);
   assert.equal(s.runner.pk, wallet.privateKey);
-  assert.deepEqual(s.runner.cfg.fields, { stakePct: '5', networkSelect: 'ethereum' });
-  assert.deepEqual(s.runner.cfg.hg, { barra: 55, filtro: 'votacao' });
+  // Separação do manual: o par do manual é sobrescrito para ETH_USDT e o
+  // perfil enviado pelo cliente é ignorado — vale a estratégia travada.
+  assert.deepEqual(s.runner.cfg.fields, { stakePct: '5', networkSelect: 'ethereum', tradePairSelect: 'ETH_USDT' });
+  assert.deepEqual(s.runner.cfg.hg, { ...ESTRATEGIA_247 });
+  assert.equal(s.runner.cfg.hg.barra, 100); assert.equal(s.runner.cfg.hg.filtro, 'off'); assert.equal(s.runner.cfg.hg.modo, 'tendencia');
   assert.equal(s.runner.cfg.fee, true);
   const st = (await s.call('/247/status', 'GET')).json;
   assert.equal(st.armado, true); assert.equal(st.rodando, true); assert.equal(st.endereco, wallet.address);

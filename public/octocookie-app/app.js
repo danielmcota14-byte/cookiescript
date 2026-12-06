@@ -21,7 +21,7 @@ const MOONPAY_SELL_WIDGET_URL = process.env.MOONPAY_SELL_WIDGET_URL ||
   (MOONPAY_WIDGET_URL.includes('sandbox') ? 'https://sell-sandbox.moonpay.com' : 'https://sell.moonpay.com');
 const MOONPAY_WEBHOOK_SECRET  = process.env.MOONPAY_WEBHOOK_KEY     || process.env.MOONPAY_WEBHOOK_SECRET || '';
 
-if (!MOONPAY_PUBLIC_KEY) console.warn('[OCTOCOOKIE]  MOONPAY_PUBLIC_KEY não definida.');
+if (!MOONPAY_PUBLIC_KEY) console.warn('[OCTOCOOKIE] ⚠️  MOONPAY_PUBLIC_KEY não definida.');
 
 // ─── Constantes do Bot API ────────────────────────────────────────────────────
 const MAX_SNAPSHOTS  = 5000;
@@ -86,12 +86,12 @@ async function recordCircuitFailure(success) {
 
   if (success) {
     cb.failures = 0;
-    if (cb.state !== 'CLOSED') { console.log('[CB] ✓ Circuito FECHADO'); cb.state = 'CLOSED'; }
+    if (cb.state !== 'CLOSED') { console.log('[CB] ✅ Circuito FECHADO'); cb.state = 'CLOSED'; }
   } else {
     cb.failures++;
     if (cb.failures >= cb.threshold && cb.state === 'CLOSED') {
       cb.state = 'OPEN'; cb.openedAt = Date.now();
-      console.error(`[CB] Circuito ABERTO após ${cb.failures} falhas`);
+      console.error(`[CB] ⚡ Circuito ABERTO após ${cb.failures} falhas`);
       const stats = await loadObject(S_STATS);
       stats.watchdog_alerts = (stats.watchdog_alerts || 0) + 1;
       await saveObject(S_STATS, stats);
@@ -241,10 +241,10 @@ app.post('/api/moonpay-webhook', (req, res) => {
       .update(req.rawBody)
       .digest('base64');
     if (signature !== expected) {
-      console.error('[MoonPay] ✗ Assinatura inválida');
+      console.error('[MoonPay] ❌ Assinatura inválida');
       return res.status(401).json({ error: 'Invalid signature' });
     }
-    console.log('[MoonPay] ✓ Assinatura verificada');
+    console.log('[MoonPay] ✅ Assinatura verificada');
   }
 
   const event = req.body;
@@ -430,7 +430,7 @@ app.post('/api/repair', async (req, res) => {
     const stats = await loadObject(S_STATS);
     stats.watchdog_alerts = 0;
     await saveObject(S_STATS, stats);
-    console.log('[REPAIR] Auto-reparo executado');
+    console.log('[REPAIR] ♻️ Auto-reparo executado');
     res.json({ ok: true, repaired: true });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -457,14 +457,14 @@ async function _logLatency(t0) {
         const st = await loadObject(S_STATS);
         st.auto_cleanups = (st.auto_cleanups || 0) + 1;
         await saveObject(S_STATS, st);
-        console.warn('[WD] Heap alto — limpei snapshots antigos');
+        console.warn('[WD] ⚠️ Heap alto — limpei snapshots antigos');
       }
     }
 
     // Watchdog: dados stale
     const ld = await loadObject(S_LAST_DATA);
     if (ld.ts && (Date.now() - ld.ts) > STALE_DATA_MS) {
-      console.warn('[WD] Sem dados do bot há mais de 60s');
+      console.warn('[WD] ⚠️ Sem dados do bot há mais de 60s');
       const st = await loadObject(S_STATS);
       st.watchdog_alerts = (st.watchdog_alerts || 0) + 1;
       await saveObject(S_STATS, st);

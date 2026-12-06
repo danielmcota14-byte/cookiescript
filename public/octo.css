@@ -2,13 +2,13 @@
    Claro = sálvia · Escuro = musgo noturno. Todas as páginas leem os tokens daqui.
    O tema é aplicado por /octo.js em <html data-theme>. */
 :root{
-  --octo-sans:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --octo-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --octo-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   --octo-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --rh-bg:#ffffff;--rh-surface:#ffffff;--rh-surface-2:#f7f6f4;--rh-surface-3:#fff0e9;--rh-ink:#151515;--rh-ink-2:#292522;--rh-muted:#77716c;--rh-faint:#99918b;
---rh-line:#eee9e5;--rh-line-2:#ded7d1;--rh-brand:#ff5b1a;--rh-brand-soft:rgba(255,91,26,.12);--rh-accent:#ff5b1a;--rh-on-accent:#ffffff;--rh-accent-soft:#fff0e9;
---rh-solid:#151515;--rh-ok:#1f7a4d;--rh-warn:#8a5a00;--rh-err:#b42318;--rh-info:#1d5fa8;--rh-overlay:rgba(22,40,31,.5);--rh-shadow:0 12px 30px -20px rgba(0,0,0,.24);--rh-r:16px;--rh-r-lg:22px;--rh-tap:44px;--rh-ease:cubic-bezier(.2,.8,.2,1);
---rh-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--rh-sans:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;--rh-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --rh-bg:#eef2ec;--rh-surface:#f9fbf7;--rh-surface-2:#e3eae2;--rh-surface-3:#d7e1d6;--rh-ink:#16281f;--rh-ink-2:#2a3d33;--rh-muted:#3f5348;--rh-faint:#566b5e;
+--rh-line:#cbd6cb;--rh-line-2:#a9bcae;--rh-brand:#2d6a4f;--rh-brand-soft:rgba(45,106,79,.13);--rh-accent:#9a5206;--rh-on-accent:#ffffff;--rh-accent-soft:#f3e2c4;
+--rh-solid:#16281f;--rh-ok:#1f7a4d;--rh-warn:#8a5a00;--rh-err:#b42318;--rh-info:#1d5fa8;--rh-overlay:rgba(22,40,31,.5);--rh-shadow:0 10px 30px -18px rgba(22,40,31,.45);--rh-r:10px;--rh-r-lg:14px;--rh-tap:44px;--rh-ease:cubic-bezier(.2,.8,.2,1);
+--rh-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--rh-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--rh-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --o-bg:var(--rh-bg);--o-bg2:var(--rh-surface-2);--o-surface:var(--rh-surface);--o-surface2:#f1f5ef;
   --o-ink:var(--rh-ink);--o-mut:var(--rh-muted);--o-faint:var(--rh-faint);
   --o-line:var(--rh-line);--o-line2:var(--rh-line-2);
@@ -20,14 +20,14 @@
   color-scheme:light}
 :root[data-theme="dark"]{
   --rh-bg:#0e1a15;--rh-surface:#15251e;--rh-surface-2:#1c3027;--rh-surface-3:#24392f;--rh-ink:#e9f1ea;--rh-ink-2:#d4e2d7;--rh-muted:#a9bbb0;--rh-faint:#8aa095;
---rh-line:#2b4036;--rh-line-2:#3d5a4b;--rh-brand:#ff7843;--rh-brand-soft:rgba(255,120,67,.16);--rh-accent:#ff7843;--rh-on-accent:#1b2f26;--rh-accent-soft:#3a2c14;
+--rh-line:#2b4036;--rh-line-2:#3d5a4b;--rh-brand:#6fcf9f;--rh-brand-soft:rgba(111,207,159,.15);--rh-accent:#f0b24a;--rh-on-accent:#1b2f26;--rh-accent-soft:#3a2c14;
 --rh-solid:#24392f;--rh-ok:#4ade80;--rh-warn:#fbbf24;--rh-err:#f87171;--rh-info:#7cb6f0;--rh-overlay:rgba(0,0,0,.6);--rh-shadow:0 14px 34px -18px rgba(0,0,0,.8);
   --o-surface2:#1a2d24;--o-gold-soft:rgba(240,178,74,.15);
   --o-overlay:rgba(255,255,255,.04);--o-overlay2:rgba(255,255,255,.08);--o-overlay3:rgba(255,255,255,.13);
   color-scheme:dark}
 @media(prefers-color-scheme:dark){:root:not([data-theme]){
   --rh-bg:#0e1a15;--rh-surface:#15251e;--rh-surface-2:#1c3027;--rh-surface-3:#24392f;--rh-ink:#e9f1ea;--rh-ink-2:#d4e2d7;--rh-muted:#a9bbb0;--rh-faint:#8aa095;
---rh-line:#2b4036;--rh-line-2:#3d5a4b;--rh-brand:#ff7843;--rh-brand-soft:rgba(255,120,67,.16);--rh-accent:#ff7843;--rh-on-accent:#1b2f26;--rh-accent-soft:#3a2c14;
+--rh-line:#2b4036;--rh-line-2:#3d5a4b;--rh-brand:#6fcf9f;--rh-brand-soft:rgba(111,207,159,.15);--rh-accent:#f0b24a;--rh-on-accent:#1b2f26;--rh-accent-soft:#3a2c14;
 --rh-solid:#24392f;--rh-ok:#4ade80;--rh-warn:#fbbf24;--rh-err:#f87171;--rh-info:#7cb6f0;--rh-overlay:rgba(0,0,0,.6);--rh-shadow:0 14px 34px -18px rgba(0,0,0,.8);
   --o-surface2:#1a2d24;--o-gold-soft:rgba(240,178,74,.15);
   --o-overlay:rgba(255,255,255,.04);--o-overlay2:rgba(255,255,255,.08);--o-overlay3:rgba(255,255,255,.13);color-scheme:dark}}
@@ -41,76 +41,3 @@
 ::selection{background:var(--rh-brand-soft)}
 @media(pointer:coarse){button,.btn,[role=button]{min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-
-/* =====================================================================
-   OCTOCOOKIE · identidade visual própria  —  "adesivo de padaria"
-   Contorno grosso de tinta (igual ao polvo do mascote), cores chapadas
-   de massa de cookie, sombra dura deslocada. Um único arquivo de tokens
-   que todas as páginas (cryptex, trader, adm) leem.
-   ===================================================================== */
-@font-face{font-family:"Bricolage";src:url("/fonts/bricolage.woff2") format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:"JetBrainsLocal";src:url("/fonts/jetbrains.woff2") format("woff2");font-weight:100 800;font-display:swap}
-
-:root{
-  /* massa (claro) */
-  --rh-bg:#f2e3c6;            /* massa crua */
-  --rh-surface:#fff8e8;       /* creme */
-  --rh-surface-2:#f8ecd2;
-  --rh-surface-3:#ffe3a3;     /* manteiga */
-  --rh-ink:#26150d;           /* chocolate amargo = cor do contorno */
-  --rh-ink-2:#40261a;
-  --rh-muted:#7a5f4b;
-  --rh-faint:#a38b76;
-  --rh-line:#26150d;          /* linhas AGORA são tinta: é o traço da marca */
-  --rh-line-2:#26150d;
-  --rh-brand:#ff8a1f;         /* caramelo */
-  --rh-brand-soft:rgba(255,138,31,.2);
-  --rh-accent:#ff8a1f;
-  --rh-on-accent:#26150d;
-  --rh-accent-soft:#ffe3a3;
-  --rh-solid:#26150d;
-  --rh-ok:#1f8a5b;
-  --rh-warn:#b06a00;
-  --rh-err:#d23a22;
-  --rh-info:#2a6fb0;
-  --rh-mint:#7fd8c0;          /* cor do polvo */
-  --rh-overlay:rgba(38,21,13,.55);
-  --rh-shadow:4px 4px 0 var(--rh-ink);
-  --rh-r:14px;--rh-r-lg:22px;--rh-tap:44px;
-  --rh-sans:"Bricolage",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --rh-serif:"Bricolage",Georgia,serif;
-  --rh-mono:"JetBrainsLocal",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --octo-sans:var(--rh-sans);--octo-mono:var(--rh-mono);
-  --o-surface2:#f8ecd2;--o-gold-soft:rgba(255,138,31,.2);
-  --o-overlay:rgba(38,21,13,.05);--o-overlay2:rgba(38,21,13,.09);--o-overlay3:rgba(38,21,13,.14);
-  --ink:var(--rh-ink);--hard:4px 4px 0 var(--rh-ink);--hard-sm:2px 2px 0 var(--rh-ink);
-}
-:root[data-theme="dark"]{
-  /* forno (escuro) */
-  --rh-bg:#170d08;
-  --rh-surface:#251610;
-  --rh-surface-2:#321f16;
-  --rh-surface-3:#4a2d1c;
-  --rh-ink:#fdeccb;
-  --rh-ink-2:#f1d9ac;
-  --rh-muted:#c4a98a;
-  --rh-faint:#957d63;
-  --rh-line:#fdeccb;
-  --rh-line-2:#fdeccb;
-  --rh-brand:#ffa23d;
-  --rh-brand-soft:rgba(255,162,61,.2);
-  --rh-accent:#ffa23d;
-  --rh-on-accent:#26150d;
-  --rh-accent-soft:#4a2d1c;
-  --rh-solid:#321f16;
-  --rh-ok:#5be3a0;--rh-warn:#ffc65c;--rh-err:#ff7a63;--rh-info:#7fb9f0;
-  --rh-mint:#7fd8c0;
-  --rh-overlay:rgba(0,0,0,.65);
-  --rh-shadow:4px 4px 0 #000;
-  --o-surface2:#321f16;
-  --o-overlay:rgba(255,255,255,.04);--o-overlay2:rgba(255,255,255,.08);--o-overlay3:rgba(255,255,255,.13);
-  --hard:4px 4px 0 #000;--hard-sm:2px 2px 0 #000;
-  color-scheme:dark;
-}
-:root[data-theme="dark"] .oc-sticker,:root[data-theme="dark"] .card,:root[data-theme="dark"] .wallet-card{--ink:#fdeccb}
-

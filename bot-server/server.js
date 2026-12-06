@@ -26,7 +26,15 @@ import { createTokenRouters } from './token/router.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FIELD_IDS = new Set(['networkSelect', 'tradePairSelect', 'stakePct', 'slPct', 'tpPct', 'maxTradesInput', 'securityLevel', 'riskLevel', 'usarLimDia']);
-const HG_KEYS = { barra: 'number', auto: 'boolean', qmax: 'number', modo: 'string', lq: 'number', stopVivo: 'boolean', filtro: 'string', filtroN: 'number', trader: 'string' };
+
+// Estratégia ÚNICA do automático 24/7, travada: perfil "Como foi testado"
+// (perfis.js id "testado") — Só Holograma, tendência, barra 100, filtro
+// off, stop móvel. paramsBarra(100): exposição 100%, stop 8%, limiar
+// 3.5%, janela 30 velas de 8h. O servidor IGNORA qualquer perfil (hg)
+// enviado pelo cliente e qualquer par que não seja ETH_USDT: o automático
+// nunca herda o par nem o perfil do manual.
+export const ESTRATEGIA_247 = Object.freeze({ trader: 'holograma', modo: 'tendencia', barra: 100, filtro: 'off', filtroN: 3, stopVivo: true, auto: false });
+function estrategia247() { return { ...ESTRATEGIA_247 }; }
 
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
 const sameToken = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
@@ -48,13 +56,6 @@ function cleanFields(f) {
   }
   return out;
 }
-function cleanHg(h) {
-  if (!h || typeof h !== 'object') return null;
-  const out = {};
-  for (const [k, t] of Object.entries(HG_KEYS)) if (typeof h[k] === t) out[k] = h[k];
-  return Object.keys(out).length ? out : null;
-}
-
 export const DEFAULT_ADMIN_EMAIL = 'danimcota@gmail.com'; // login único do painel /adm (troque com ADMIN_EMAILS no servidor)
 export const FEE_MSG_HEAD = 'OctoCookie — destino da taxa de serviço (2%)';
 const ADSTERRA_BASE = 'https://api3.adsterratools.com/publisher';
@@ -174,7 +175,9 @@ export function createApp({ vault, runner, ownerToken, masterKey, adminToken = '
   app.post('/247/arm', wrap(async (req, res) => {
     const { payload, reply } = await openRequest(req.body);
     const { pk, addr } = await vault.open(payload.k);
-    const cfg = { fields: cleanFields(payload.fields), hg: cleanHg(payload.hg), fee: payload.fee === true };
+    const fields = cleanFields(payload.fields);
+    fields.tradePairSelect = 'ETH_USDT'; // automático: só ETH/USDT — ignora o par do manual
+    const cfg = { fields, hg: estrategia247(), fee: payload.fee === true }; // hg do cliente é ignorado: estratégia travada
     if (payload.autoRearm === true) {
       if (!masterKeyValid) throw new Error('Este servidor não tem SERVER_MASTER_KEY válida: "reiniciar sozinho" indisponível. Configure SERVER_MASTER_KEY no Render com `openssl rand -base64 32`, reinicie o serviço e tente de novo — ou desmarque "Reiniciar sozinho" para ligar o bot sem ele.');
       await vault.saveRearm(payload.k, effectiveMasterKey);
