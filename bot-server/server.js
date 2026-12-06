@@ -31,6 +31,15 @@ const HG_KEYS = { barra: 'number', auto: 'boolean', qmax: 'number', modo: 'strin
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
 const sameToken = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
 
+// SERVER_MASTER_KEY tem de ser base64 de 32 bytes (ex.: `openssl rand -base64 32`).
+// Uma chave ausente, vazia ou com outro tamanho deixa "reiniciar sozinho"
+// indisponível — o servidor nunca inventa uma chave sozinho, para não
+// escrever no disco uma K que depois não conseguiria decifrar noutro boot.
+export function isValidMasterKey(v) {
+  if (typeof v !== 'string' || !v.trim()) return false;
+  try { return Buffer.from(v.trim(), 'base64').length === 32; } catch { return false; }
+}
+
 function cleanFields(f) {
   const out = {};
   for (const [k, v] of Object.entries(f && typeof f === 'object' ? f : {})) {
@@ -56,7 +65,13 @@ export function createApp({ vault, runner, ownerToken, masterKey, adminToken = '
   app.use(cors({ origin: origins === '*' ? true : origins.split(',').map((s) => s.trim()), allowedHeaders: ['Content-Type', 'Authorization'] }));
   app.use(express.json({ limit: '64kb' }));
 
-  const publicStatus = () => ({ ok: true, status: 'ok', running: runner.armed() && !!runner.snap?.running, armed: runner.armed(), symbol: 'ETHUSDT', price: runner.snap?.price || null, lastError: runner.lastError || null });
+  // Só uma chave mestra válida habilita "reiniciar sozinho". O valor em si
+  // nunca sai do servidor: o status expõe apenas este booleano, para o
+  // site poder desativar o checkbox antes de o usuário tentar ligar o bot.
+  const masterKeyValid = isValidMasterKey(masterKey);
+  const effectiveMasterKey = masterKeyValid ? String(masterKey).trim() : '';
+
+  const publicStatus = () => ({ ok: true, status: 'ok', running: runner.armed() && !!runner.snap?.running, armed: runner.armed(), symbol: 'ETHUSDT', price: runner.snap?.price || null, lastError: runner.lastError || null, reiniciaSozinhoDisponivel: masterKeyValid });
   app.get('/', (_q, r) => r.json(publicStatus()));
   app.get('/health', (_q, r) => r.json({ ok: true }));
   app.get('/status', (_q, r) => r.json(publicStatus()));
@@ -161,8 +176,8 @@ export function createApp({ vault, runner, ownerToken, masterKey, adminToken = '
     const { pk, addr } = await vault.open(payload.k);
     const cfg = { fields: cleanFields(payload.fields), hg: cleanHg(payload.hg), fee: payload.fee === true };
     if (payload.autoRearm === true) {
-      if (!masterKey) throw new Error('Este servidor não tem SERVER_MASTER_KEY: "reiniciar sozinho" indisponível.');
-      await vault.saveRearm(payload.k, masterKey);
+      if (!masterKeyValid) throw new Error('Este servidor não tem SERVER_MASTER_KEY válida: "reiniciar sozinho" indisponível. Configure SERVER_MASTER_KEY no Render com `openssl rand -base64 32`, reinicie o serviço e tente de novo — ou desmarque "Reiniciar sozinho" para ligar o bot sem ele.');
+      await vault.saveRearm(payload.k, effectiveMasterKey);
     } else vault.clearRearm();
     vault.saveConfig(cfg);
     await runner.start(pk, cfg);
@@ -175,7 +190,7 @@ export function createApp({ vault, runner, ownerToken, masterKey, adminToken = '
   app.get('/247/status', wrap(async (_q, res) => {
     const s = runner.snap || {};
     res.json({ pareado: vault.paired(), endereco: vault.address(), armado: runner.armed(), rodando: !!s.running, preco: s.price || null, saldo: s.balance ?? null,
-      ordensHoje: s.trades ?? 0, pnlDia: s.pnlDia ?? 0, ultimoErro: runner.lastError || null, reiniciaSozinho: !!vault.read(vault.rearmFile), logs: logs.slice(0, 40) });
+      ordensHoje: s.trades ?? 0, pnlDia: s.pnlDia ?? 0, ultimoErro: runner.lastError || null, reiniciaSozinho: !!vault.read(vault.rearmFile), reiniciaSozinhoDisponivel: masterKeyValid, logs: logs.slice(0, 40) });
   }));
 
   return app;
@@ -190,6 +205,12 @@ async function main() {
   const vault = new Vault(dataDir);
   const runner = new Runner({ appDir, dataDir, rpc, log, feeSource: () => vault.feeRecipient()?.recipient || null });
   const masterKey = process.env.SERVER_MASTER_KEY || '';
+  // Validação no boot (fail-fast no log, não no arranque): sem chave válida o
+  // bot continua a funcionar normalmente, só "reiniciar sozinho" fica
+  // indisponível — e o site passa a saber disso pelo /status e /247/status.
+  if (!masterKey) log('AVISO: SERVER_MASTER_KEY ausente: "reiniciar sozinho" indisponível. Configure-a no Render com `openssl rand -base64 32` e reinicie o serviço para ativar o recurso.');
+  else if (!isValidMasterKey(masterKey)) log('AVISO: SERVER_MASTER_KEY inválida (precisa ser base64 de 32 bytes, ex.: `openssl rand -base64 32`): "reiniciar sozinho" indisponível. Corrija o valor no Render e reinicie o serviço.');
+  else log('SERVER_MASTER_KEY configurada: "reiniciar sozinho" disponível.');
   const tokenCfg = loadTokenConfig(process.env), tokenChain = new ChainService(tokenCfg), tokenStore = new TokenStore(dataDir);
   tokenChain.inspect().then((i) => log(i.ready ? `Token verificado: ${i.info.symbol} (${i.info.decimals} casas) em ${tokenCfg.contract}.` : 'Token DESABILITADO: ' + i.issues.join(' | ')));
   const app = createApp({ token: { cfg: tokenCfg, chain: tokenChain, store: tokenStore }, vault, runner, ownerToken: process.env.OWNER_TOKEN || '', masterKey, adminToken: process.env.ADMIN_TOKEN || '', adminUids: parseList(process.env.ADMIN_UIDS), adminEmails: parseList(process.env.ADMIN_EMAILS || DEFAULT_ADMIN_EMAIL).map((e) => e.toLowerCase()), verifyIdToken: createFirebaseVerifier({ projectId: process.env.FIREBASE_PROJECT_ID || 'octo-10d4f' }), adsterraToken: process.env.ADSTERRA_TOKEN || '', origins: process.env.ALLOWED_ORIGINS || '*', logs });
