@@ -1,3 +1,222 @@
+
+# CookieScript
+
+### More possibilities. Less code.
+
+**CookieScript é uma linguagem de programação completa criada para simplificar o desenvolvimento de software, reduzir a quantidade de código e reunir diferentes tecnologias em um único ambiente.**
+
+Em vez de obrigar o desenvolvedor a organizar cada tecnologia como um projeto separado, CookieScript oferece uma estrutura unificada, com módulos Native, Backend e Frontend, além de interpretação própria e tradução assistida por inteligência artificial.
+
+## Principais diferenciais
+
+- **Menos código:** simplificação da escrita e redução de código repetitivo.
+- **Facilidade de desenvolvimento:** uma estrutura unificada para trabalhar com diferentes tecnologias.
+- **Arquitetura híbrida:** combine Native, Backend e Frontend no mesmo arquivo.
+- **Tradução por IA:** transforme descrições e instruções em código de outras linguagens.
+- **Flexibilidade:** escolha as tecnologias utilizadas em cada módulo.
+- **Execução simples:** trabalhe com arquivos `.cookiescript`.
+- **IDE própria:** ambiente web integrado para editar e desenvolver.
+
+## Os três módulos
+
+Um projeto pode utilizar apenas um módulo ou combinar os três.
+
+| Módulo | Tecnologias disponíveis |
+|---|---|
+| Native | C++, Assembly e Rust |
+| Backend | Python, JavaScript/Node e Go |
+| Frontend | React e HTML |
+
+### Native
+
+Para processamento nativo e operações que utilizam linguagens compiladas.
+
+### Backend
+
+Para APIs, processamento, lógica de servidor e serviços.
+
+### Frontend
+
+Para interfaces, páginas e aplicações web.
+
+## Como funciona a tradução por IA?
+
+O modo híbrido utiliza o `CookieAIGenerator`, integrado ao DeepSeek local.
+
+O desenvolvedor pode escrever instruções dentro dos blocos e deixar que a IA gere o código correspondente.
+
+Também é possível especificar diretamente a linguagem de destino.
+
+O sistema ainda aceita blocos com código já escrito, sem precisar utilizar a tradução por IA.
+
+## Exemplos de estrutura
+
+Um projeto híbrido pode seguir esta organização:
+
+```text
+app "Meu App"
+porta 3000
+
+nativo "processamento" {
+    imprima a soma de 1 a 100
+}
+
+back "api" {
+    rota GET /api/soma ...
+}
+
+front "interface" {
+    botão que chama /api/soma
+}
+```
+
+O exemplo ilustra a organização dos módulos; os blocos precisam conter instruções ou código válidos para serem executados.
+
+## Modo clássico
+
+CookieScript também possui um modo clássico, interpretado pela `CookieScriptVM`.
+
+Esse modo oferece recursos como:
+
+- Variáveis e operações.
+- Condicionais `if/else`.
+- Repetições `for` e `while`.
+- Funções e controle de fluxo.
+- Manipulação de strings e listas.
+- Operações matemáticas.
+- Arquivos, JSON e XML.
+- Rede, banco de dados e outros módulos.
+
+## Código direto
+
+Além da tradução assistida por IA, você pode inserir código diretamente nos blocos:
+
+```text
+python {
+    print("Olá")
+}
+
+js {
+    console.log("Olá")
+}
+
+cpp {
+    #include <iostream>
+    int main() {
+        std::cout << "Olá";
+        return 0;
+    }
+}
+```
+
+Outros formatos disponíveis incluem `asm`, `html`, `react`, `go` e `rust`.
+
+## Instalação
+
+### Windows
+
+Execute:
+
+```bat
+instalar.bat
+```
+
+O instalador prepara as dependências necessárias para os modos clássico e híbrido.
+
+Também existe o instalador gráfico `CookieScriptSetup.exe`, que associa arquivos `.cookiescript` ao programa e disponibiliza o comando `cookie`.
+
+### Linux / macOS
+
+```bash
+chmod +x instalar.sh
+./instalar.sh
+```
+
+## Comandos
+
+```bash
+cookie doctor
+```
+Verifica as dependências instaladas.
+
+```bash
+cookie init ola.cookiescript
+```
+Cria um projeto clássico.
+
+```bash
+cookie init app.cookiescript --hibrido
+```
+Cria um exemplo híbrido.
+
+```bash
+cookie run arquivo.cookiescript
+```
+Executa um arquivo, identificando automaticamente o modo clássico ou híbrido.
+
+```bash
+cookie build arquivo.cookiescript
+```
+Traduz e compila os blocos híbridos sem executar o aplicativo.
+
+```bash
+cookie ide
+```
+Abre a IDE web em `localhost:8080`.
+
+No Windows, após a instalação e associação da extensão, também é possível executar um arquivo `.cookiescript` com dois cliques.
+
+## Inteligência artificial
+
+O projeto oferece integração com:
+
+- DeepSeek local.
+- Ollama.
+- Claude Code.
+- Groq.
+- Grok.
+- OmniRoute.
+
+A disponibilidade depende da configuração e das dependências instaladas.
+
+## IDE
+
+O CookieScript possui uma IDE web própria, com editor, chat e integração com os mecanismos de IA do projeto.
+
+Para iniciá-la:
+
+```bash
+cookie ide
+```
+
+## Testes
+
+Para executar os testes automatizados:
+
+```bash
+pip install -r requirements-dev.txt
+python3 -m pytest tests/ -v
+```
+
+Para testar a integração real de tradução por IA:
+
+```bash
+RUN_AI_TESTS=1 python3 -m pytest tests/test_ai_integration.py -v -s
+```
+
+## Filosofia
+
+CookieScript nasceu com uma proposta: tornar a programação mais simples e eficiente.
+
+A ideia é permitir que desenvolvedores escrevam menos código, combinem diferentes tecnologias e desenvolvam aplicações sem precisar lidar com a complexidade de vários ambientes separados.
+
+**Uma linguagem. Três módulos. Diferentes tecnologias. Menos código.**
+
+## Desenvolvedor
+
+Criado por [danielmcota14-byte](https://github.com/danielmcota14-byte).
+
+**GitHub:** https://github.com/danielmcota14-byte/cookiescript
 # 🍪 CookieScript IDE
 
 IDE web para a linguagem **CookieScript**. A `cookiescript_vm.py` interpreta os
