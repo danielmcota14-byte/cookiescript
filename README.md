@@ -23,7 +23,7 @@ Em vez de obrigar o desenvolvedor a organizar cada tecnologia como um projeto se
 no programa final, memória automática e segura) ou **núcleo Python** (rota, tela, GPU, tente/pega, módulos).
 Detalhes e lista completa de funções: [PRONTO.md](PRONTO.md) e [NATIVO.md](NATIVO.md).
 
-```
+``` 
 // ola.cookie
 fn fatorial(n) {
   se n <= 1 { retorna 1 }
@@ -42,6 +42,7 @@ Um arquivo `.cookie` descreve **compute (GPU), backend e frontend**, compilado d
 com um motor de tensores que funde operações para reduzir passadas pela memória da GPU.
 Veja **[NUCLEO.md](NUCLEO.md)** e `exemplos/app.cookie`. Rodar: `python cookie.py run exemplos/app.cookie` ·
 medir na sua GPU: `python cookie.py bench`.
+
 
 # 🍪 CookieScript IDE
 
