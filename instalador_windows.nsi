@@ -58,10 +58,12 @@ Section "CookieScript (núcleo)" SecNucleo
   ; --- Associação do arquivo .cookiescript -------------------------------------------------
   WriteRegStr HKCU "Software\Classes\.cookiescript" "" "CookieScript.File"
   WriteRegStr HKCU "Software\Classes\.cookiescript" "Content Type" "text/plain"
+  WriteRegStr HKCU "Software\Classes\.cookie" "" "CookieScript.File"
+  WriteRegStr HKCU "Software\Classes\.cookie" "Content Type" "text/plain"
   WriteRegStr HKCU "Software\Classes\CookieScript.File" "" "Codigo CookieScript"
   WriteRegStr HKCU "Software\Classes\CookieScript.File\DefaultIcon" "" "$INSTDIR\assets\cookie.ico"
   WriteRegStr HKCU "Software\Classes\CookieScript.File\shell\open" "" "Executar com CookieScript"
-  WriteRegStr HKCU "Software\Classes\CookieScript.File\shell\open\command" "" '"$INSTDIR\cookie.bat" run "%1"'
+  WriteRegStr HKCU "Software\Classes\CookieScript.File\shell\open\command" "" 'cmd.exe /c ""$INSTDIR\cookie.bat" run "%1" & pause"'
   WriteRegStr HKCU "Software\Classes\CookieScript.File\shell\editar" "" "Editar"
   WriteRegStr HKCU "Software\Classes\CookieScript.File\shell\editar\command" "" 'notepad.exe "%1"'
 
@@ -90,6 +92,7 @@ SectionEnd
 
 Section "Uninstall"
   DeleteRegKey HKCU "Software\Classes\.cookiescript"
+  DeleteRegKey HKCU "Software\Classes\.cookie"
   DeleteRegKey HKCU "Software\Classes\CookieScript.File"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\CookieScript"
   DeleteRegKey HKCU "Software\CookieScript"

@@ -1,3 +1,48 @@
+
+# CookieScript
+
+### More possibilities. Less code.
+
+**CookieScript é uma linguagem de programação completa criada para simplificar o desenvolvimento de software, reduzir a quantidade de código e reunir diferentes tecnologias em um único ambiente.**
+
+Em vez de obrigar o desenvolvedor a organizar cada tecnologia como um projeto separado, CookieScript oferece uma estrutura unificada, com módulos Native, Backend e Frontend, além de interpretação própria e tradução assistida por inteligência artificial.
+
+## Principais diferenciais
+
+- **Menos código:** simplificação da escrita e redução de código repetitivo.
+- **Facilidade de desenvolvimento:** uma estrutura unificada para trabalhar com diferentes tecnologias.
+- **Arquitetura híbrida:** combine Native, Backend e Frontend no mesmo arquivo.
+- **Tradução por IA:** transforme descrições e instruções em código de outras linguagens.
+- **Flexibilidade:** escolha as tecnologias utilizadas em cada módulo.
+- **Execução simples:** trabalhe com arquivos `.cookiescript`.
+- **IDE própria:** ambiente web integrado para editar e desenvolver.
+
+## ⚡ Motor nativo e comando único (novo)
+
+`python3 cookie.py run arquivo.cookie` escolhe sozinho o motor: **nativo** (compila para binário, sem Python
+no programa final, memória automática e segura) ou **núcleo Python** (rota, tela, GPU, tente/pega, módulos).
+Detalhes e lista completa de funções: [PRONTO.md](PRONTO.md) e [NATIVO.md](NATIVO.md).
+
+```
+// ola.cookie
+fn fatorial(n) {
+  se n <= 1 { retorna 1 }
+  retorna n * fatorial(n - 1)
+}
+nome = entrada("seu nome? ")
+mostra("Oi, ${maiusculas(nome)}! 10! = ${fatorial(10)}")
+palavras = dividir("um dois tres", " ")
+para p em palavras { mostra(p, tamanho(p)) }
+```
+`cookie compile ola.cookie -o ola` gera um programa nativo independente.
+
+## Núcleo único (novo)
+
+Um arquivo `.cookie` descreve **compute (GPU), backend e frontend**, compilado de forma determinística, sem IA no caminho,
+com um motor de tensores que funde operações para reduzir passadas pela memória da GPU.
+Veja **[NUCLEO.md](NUCLEO.md)** e `exemplos/app.cookie`. Rodar: `python cookie.py run exemplos/app.cookie` ·
+medir na sua GPU: `python cookie.py bench`.
+
 # 🍪 CookieScript IDE
 
 IDE web para a linguagem **CookieScript**. A `cookiescript_vm.py` interpreta os
