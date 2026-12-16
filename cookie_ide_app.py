@@ -721,31 +721,6 @@ class CookieIDEHandler(SimpleHTTPRequestHandler):
             self.send_json({'success': False, 'error': 'Mensagem vazia.'})
             return
 
-        # Pergunta sobre o criador/desenvolvedor: chama o fallback (CookieAIGenerator) em vez da IA externa
-        if CookieAIGenerator and message and not files_in:
-            try:
-                _gen = CookieAIGenerator()
-                if _gen.eh_pergunta_desenvolvedor(message):
-                    _resp = _gen._fallback_resposta(message)
-                    _sid = session_id
-                    if memory_store:
-                        try:
-                            _sid = memory_store.ensure_session(session_id) if session_id else memory_store.ensure_session()
-                            memory_store.append_message(_sid, 'user', message)
-                            memory_store.append_message(_sid, 'assistant', _resp)
-                        except Exception as e:
-                            print(f'[fallback/memory] {e}')
-                    self.send_json({
-                        'success': True, 'resposta': _resp, 'raw': _resp, 'model': 'fallback',
-                        'session_id': _sid, 'files': [], 'saved_files': [], 'analyzed': [],
-                        'council': [], 'mode': 'single', 'memory_learned': [], 'memory_count': 0,
-                        'memory_block_preview': '', 'memories': [], 'estado': None,
-                        'context': self._context_info([], message),
-                    })
-                    return
-            except Exception as e:
-                print(f'[fallback/desenvolvedor] {e}')
-
         # Controle de entrada: acima do limite de usuários ativos, espera na fila
         if ADMISSION:
             adm = ADMISSION.enter(self._queue_uid(data))
