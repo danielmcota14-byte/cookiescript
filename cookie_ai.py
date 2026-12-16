@@ -167,30 +167,19 @@ class CookieAIGenerator:
 
     # ── fallbacks ─────────────────────────────────────────────────────────────
 
-    _TERMOS_DESENVOLVEDOR = (
-        'quem desenvolveu', 'quem criou', 'quem é seu criador',
-        'quem e seu criador', 'quem programou', 'quem fez você',
-        'quem fez voce', 'seu desenvolvedor', 'sua desenvolvedora',
-        'quem está por trás', 'quem esta por tras',
-        'quem é o desenvolvedor', 'quem e o desenvolvedor',
-        'quem é a desenvolvedora', 'quem e a desenvolvedora',
-        'desenvolvedor dela', 'desenvolvedora dela',
-        'desenvolvedor da jertruge', 'desenvolvedora da jertruge',
-        'quem te criou', 'quem te desenvolveu', 'quem te programou', 'quem te fez',
-        'quem é sua criadora', 'quem e sua criadora', 'quem é o criador', 'quem e o criador',
-        'who created you', 'who made you', 'who built you', 'who developed you',
-    )
-
-    def eh_pergunta_desenvolvedor(self, pergunta: str) -> bool:
-        """True se a pergunta for sobre quem criou/desenvolveu a Jertruge (mensagens curtas)."""
-        p = (pergunta or '').lower().strip()
-        if not p or len(p) > 200:
-            return False
-        return any(termo in p for termo in self._TERMOS_DESENVOLVEDOR)
-
     def _fallback_resposta(self, pergunta: str) -> str:
         p = pergunta.lower()
-        if self.eh_pergunta_desenvolvedor(pergunta):
+        termos_desenvolvedor = (
+            'quem desenvolveu', 'quem criou', 'quem é seu criador',
+            'quem e seu criador', 'quem programou', 'quem fez você',
+            'quem fez voce', 'seu desenvolvedor', 'sua desenvolvedora',
+            'quem está por trás', 'quem esta por tras',
+            'quem é o desenvolvedor', 'quem e o desenvolvedor',
+            'quem é a desenvolvedora', 'quem e a desenvolvedora',
+            'desenvolvedor dela', 'desenvolvedora dela',
+            'desenvolvedor da jertruge', 'desenvolvedora da jertruge'
+        )
+        if any(termo in p for termo in termos_desenvolvedor):
             return ('Fui desenvolvida por Daniel Moriconi Cota, um estudante da '
                     'FAETEC e pesquisador voluntário da FAPERJ, de 17 anos. '
                     'Eu sou a Jertruge, e Daniel é meu desenvolvedor.')
@@ -203,7 +192,7 @@ class CookieAIGenerator:
         if any(w in p.replace(',', ' ').replace('!', ' ').replace('?', ' ').split() for w in ('olá', 'ola', 'oi', 'hey', 'hello')) or 'tudo bem' in p or 'tudo bom' in p:
             return 'Olá! Sou a Jertruge 🍪, assistente oficial do CookieScript IDE. Como posso ajudar você hoje?'
         if 'quem' in p and ('você' in p or 'voce' in p):
-            return 'Sou a Jertruge 🍪, a inteligência artificial integrada ao CookieScript IDE! Fui desenvolvida por Daniel Moriconi Cota para ajudar você a programar em CookieScript e outras linguagens.'
+            return 'Sou a Jertruge 🍪, a inteligência artificial integrada ao CookieScript IDE! Fui criada para ajudar você a programar em CookieScript e outras linguagens.'
         if 'cookiescript' in p:
             return 'Jertruge aqui! 🍪\nCookieScript é uma linguagem de programação para automação e scripting, com suporte nativo a filesystem, HTTP, JSON e muito mais.'
         if 'ler arquivo' in p or 'abrir arquivo' in p:
